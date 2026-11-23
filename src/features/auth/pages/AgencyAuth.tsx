@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { roleHomePath } from '@/features/auth/lib/roleHome';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useToast } from '@/shared/hooks/use-toast';
 import { setRememberMe } from '@/integrations/supabase/client';
@@ -22,11 +23,8 @@ const AgencyAuth = () => {
 
   useEffect(() => {
     if (user && !loading && userRole) {
-      if (userRole.role === 'agency') navigate('/agency');
-      else if (userRole.role === 'manager') navigate('/');
-      else if (userRole.role === 'landlord') navigate('/landlord/dashboard');
-      else if (userRole.role === 'tenant') navigate('/portal');
-      else if (userRole.role === 'webhost') navigate('/webhost');
+      const home = roleHomePath(userRole.role);
+      if (home) navigate(home);
     }
   }, [user, loading, userRole, navigate]);
 

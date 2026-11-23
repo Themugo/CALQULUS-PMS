@@ -17,6 +17,8 @@ import {
   Mail,
   Palette,
   Receipt,
+  Banknote,
+  ClipboardCheck,
   Rocket,
   ScrollText,
   Settings,
@@ -64,6 +66,8 @@ export const MANAGER_NAV_GROUPS: PortalDeskNavGroup[] = [
       { label: "Billing", href: "/billing", icon: CreditCard, permission: "view_invoices" },
       { label: "Water Billing", href: "/water-billing", icon: Droplets, permission: "view_invoices" },
       { label: "Statements", href: "/statements", icon: FileSpreadsheet, permission: "view_invoices" },
+      { label: "Owner payouts", href: "/payouts", icon: Banknote, permission: "view_invoices" },
+      { label: "Approvals", href: "/approvals", icon: ClipboardCheck, permission: "view_invoices" },
       { label: "Payment History", href: "/payments", icon: Receipt, permission: "view_invoices" },
     ],
   },
@@ -89,6 +93,7 @@ export const AGENCY_NAV_GROUPS: PortalDeskNavGroup[] = [
     label: "Overview",
     items: [
       { label: "Dashboard", href: AGENCY_ROUTES.dashboard, icon: LayoutDashboard },
+      { label: "Approvals", href: AGENCY_ROUTES.approvals, icon: ClipboardCheck },
     ],
   },
   {
@@ -106,6 +111,7 @@ export const AGENCY_NAV_GROUPS: PortalDeskNavGroup[] = [
       { label: "Billing", href: AGENCY_ROUTES.billing, icon: CreditCard },
       { label: "Water Billing", href: AGENCY_OPS_ROUTES.waterBilling, icon: Droplets },
       { label: "Statements", href: AGENCY_OPS_ROUTES.statements, icon: FileSpreadsheet },
+      { label: "Payouts", href: AGENCY_ROUTES.payouts, icon: Banknote },
     ],
   },
   {

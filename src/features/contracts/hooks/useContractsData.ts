@@ -133,6 +133,8 @@ export function useContractsData() {
     uploadedDocuments: uploadsQuery.data    ?? [],
     tenants:           tenantsQuery.data    ?? [],
     isLoading,
+    isError: contractsQuery.isError,
+    refetch: () => contractsQuery.refetch(),
     invalidateContracts,
   };
 }

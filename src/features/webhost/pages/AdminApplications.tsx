@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, CheckCircle2, ChevronRight, CircleAlert, XCircle } from "lucide-react";
+import { ErrorState } from "@/shared/components/ui/error-state";
 import WebhostLayout from "@/features/webhost/components/WebhostLayout";
 import { useAdminHealthProbes } from "@/features/webhost/hooks/useAdminHealthProbes";
 import {
@@ -18,7 +19,7 @@ import { cn } from "@/shared/lib/utils";
 
 
 export default function AdminApplications() {
-  const { data: probes = [], isLoading } = useAdminHealthProbes();
+  const { data: probes = [], isLoading, isError, refetch } = useAdminHealthProbes();
 
   const facts = useMemo(
     () =>
@@ -36,6 +37,7 @@ export default function AdminApplications() {
       title="Applications"
       description="Deployed applications on this platform. One application is served by this desk."
     >
+      {isError ? <ErrorState title="Couldn't load platform health" onRetry={() => void refetch()} className="mb-6" /> : null}
       <div className="space-y-6">
         <section className="rounded-xl border border-border bg-card">
           <div className="overflow-x-auto">

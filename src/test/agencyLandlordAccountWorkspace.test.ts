@@ -45,9 +45,9 @@ describe("Agency landlord account workspace", () => {
     expect(layout).toContain("agencyClientPath(client.id)");
   });
 
-  it("keeps dashboard command tabs tied to canonical routes", () => {
+  it("keeps dashboard jump bar in-page and operations tied to canonical routes", () => {
     const dashboard = read("src/features/agency/pages/AgencyDashboard.tsx");
-    expect(dashboard).toContain("Agency command tabs");
+    expect(dashboard).toContain("Jump to a section of this dashboard");
     expect(dashboard).toContain("Operational pulse");
     expect(dashboard).toContain("AGENCY_OPS_ROUTES.maintenance");
     expect(dashboard).toContain("AGENCY_ROUTES.settings");

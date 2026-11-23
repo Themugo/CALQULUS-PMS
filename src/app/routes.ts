@@ -3,6 +3,11 @@ import type { AdminLevel } from "@/features/auth/AuthContext";
 
 // ── Lazy-loaded page components ─────────────────────────────────────
 const Dashboard = lazy(() => import("@/features/dashboard/pages/Dashboard"));
+const SubmanagerHome = lazy(() => import("@/features/dashboard/pages/SubmanagerHome"));
+const AccountantDashboard = lazy(() => import("@/features/dashboard/pages/AccountantDashboard"));
+const LeasingDashboard = lazy(() => import("@/features/dashboard/pages/LeasingDashboard"));
+const MaintenanceDashboard = lazy(() => import("@/features/dashboard/pages/MaintenanceDashboard"));
+const SupportDashboard = lazy(() => import("@/features/dashboard/pages/SupportDashboard"));
 const Tenants = lazy(() => import("@/features/tenants/pages/Tenants"));
 const TenantScreening = lazy(() => import("@/features/tenants/pages/TenantScreening"));
 const Leases = lazy(() => import("@/features/leases/pages/Leases"));
@@ -74,6 +79,8 @@ const ManagementControl = lazy(() => import("@/features/manager/pages/Management
 const ManagementRules = lazy(() => import("@/features/manager/pages/ManagementRules"));
 const Invites = lazy(() => import("@/features/tenants/pages/Invites"));
 const WaterBilling = lazy(() => import("@/features/water/pages/WaterBilling"));
+const ManagerOwnerPayouts = lazy(() => import("@/features/payments/pages/ManagerOwnerPayouts"));
+const ManagerApprovals = lazy(() => import("@/features/payments/pages/ManagerApprovals"));
 const Statements = lazy(() => import("@/features/statements/pages/Statements"));
 const LandlordPortalAuth = lazy(() => import("@/features/auth/pages/LandlordPortalAuth"));
 const LandlordDashboard = lazy(() => import("@/features/landlord/pages/LandlordDashboard"));
@@ -106,6 +113,8 @@ const AgencyVacationNotices = lazy(() => import("@/features/agency/pages/AgencyV
 const AgencyWaterBilling = lazy(() => import("@/features/agency/pages/AgencyWaterBilling"));
 const AgencyInvites = lazy(() => import("@/features/agency/pages/AgencyInvites"));
 const AgencyStatements = lazy(() => import("@/features/agency/pages/AgencyStatements"));
+const AgencyPayouts = lazy(() => import("@/features/agency/pages/AgencyPayouts"));
+const AgencyApprovals = lazy(() => import("@/features/agency/pages/AgencyApprovals"));
 const AgencyAuth = lazy(() => import("@/features/auth/pages/AgencyAuth"));
 const PublicLandingPage = lazy(() => import("@/features/marketing/PublicLandingPage"));
 const PortalAccessPage = lazy(() => import("@/features/marketing/PortalAccessPage"));
@@ -329,10 +338,11 @@ export const roleRouteConfigs: RoleRouteConfig[] = [
       ...CROSS_PORTAL_REDIRECTS.submanager,
       { path: "/auth", redirect: "/" },
       { path: "/landlord", redirect: "/" },
-      { path: "/", element: Dashboard, protected: true },
-      { path: "/dashboard/maintenance", redirect: "/" },
-      { path: "/dashboard/leasing", redirect: "/" },
-      { path: "/dashboard/support", redirect: "/" },
+      { path: "/", element: SubmanagerHome, protected: true },
+      { path: "/dashboard/accountant", element: AccountantDashboard, protected: true, permission: "view_invoices" },
+      { path: "/dashboard/maintenance", element: MaintenanceDashboard, protected: true, permission: "view_maintenance" },
+      { path: "/dashboard/leasing", element: LeasingDashboard, protected: true, permission: "view_leases" },
+      { path: "/dashboard/support", element: SupportDashboard, protected: true, permission: "view_tenants" },
       { path: "/payments", element: ManagerPaymentHistory, protected: true, permission: "view_invoices" },
       { path: "/communications", redirect: "/" },
       { path: "/properties", element: Properties, protected: true, permission: "view_properties" },
@@ -351,6 +361,8 @@ export const roleRouteConfigs: RoleRouteConfig[] = [
       { path: "/invites", element: Invites, protected: true, permission: "view_tenants" },
       { path: "/water-billing", element: WaterBilling, protected: true, permission: "view_invoices" },
       { path: "/statements", element: Statements, protected: true, permission: "view_invoices" },
+      { path: "/payouts", element: ManagerOwnerPayouts, protected: true, permission: "view_invoices" },
+      { path: "/approvals", element: ManagerApprovals, protected: true, permission: "view_invoices" },
       { path: "/settings", element: Settings, protected: true },
       { path: "*", element: NotFoundPage },
     ],
@@ -431,6 +443,8 @@ export const roleRouteConfigs: RoleRouteConfig[] = [
       { path: "/agency/invites", element: AgencyInvites, protected: true },
       { path: "/agency/water-billing", element: AgencyWaterBilling, protected: true },
       { path: "/agency/statements", element: AgencyStatements, protected: true },
+      { path: "/agency/payouts", element: AgencyPayouts, protected: true },
+      { path: "/agency/approvals", element: AgencyApprovals, protected: true },
       { path: "/agency/settings", element: AgencySettings, protected: true },
       { path: "*", redirect: "/agency" },
     ],
@@ -459,10 +473,10 @@ export const roleRouteConfigs: RoleRouteConfig[] = [
       { path: "/", element: Dashboard, protected: true },
       { path: "/onboarding", element: OnboardingPage, protected: true },
       { path: "/onboarding/manager", element: ManagerOnboardingPage, protected: true },
-      { path: "/dashboard/accountant", redirect: "/" },
-      { path: "/dashboard/maintenance", redirect: "/" },
-      { path: "/dashboard/leasing", redirect: "/" },
-      { path: "/dashboard/support", redirect: "/" },
+      { path: "/dashboard/accountant", element: AccountantDashboard, protected: true },
+      { path: "/dashboard/maintenance", element: MaintenanceDashboard, protected: true },
+      { path: "/dashboard/leasing", element: LeasingDashboard, protected: true },
+      { path: "/dashboard/support", element: SupportDashboard, protected: true },
       { path: "/payments", element: ManagerPaymentHistory, protected: true },
       { path: "/communications", redirect: "/" },
       { path: "/platform-billing", element: ManagerPlatformBilling, protected: true },
@@ -484,6 +498,8 @@ export const roleRouteConfigs: RoleRouteConfig[] = [
       { path: "/invites", element: Invites, protected: true },
       { path: "/water-billing", element: WaterBilling, protected: true },
       { path: "/statements", element: Statements, protected: true },
+      { path: "/payouts", element: ManagerOwnerPayouts, protected: true },
+      { path: "/approvals", element: ManagerApprovals, protected: true },
       { path: "/management-control", element: ManagementControl, protected: true },
       { path: "/management-rules", element: ManagementRules, protected: true },
       { path: "/settings", element: Settings, protected: true },

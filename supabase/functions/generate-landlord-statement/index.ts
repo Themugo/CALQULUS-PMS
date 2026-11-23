@@ -89,12 +89,16 @@ serve(async (req) => {
     const { data: payments, error: paymentsError } = await paymentsQuery;
     if (paymentsError) throw paymentsError;
 
-    // Fetch deductions (commissions, expenses) for the period
-    const { data: deductions } = await supabase
+    // Deductions (commissions, expenses) are configured per property: active, recurring rows
+    // on this landlord's properties. (The table has no landlord or date columns, so the
+    // old landlord-scoped query matched nothing and silently overstated the net.)
+    const { data: deductions, error: deductionsError } = await supabase
       .from("property_deductions")
-      .select("*")
-      .eq("landlord_id", landlordId)
-      .or(`is_recurring.eq.true,and(effective_date.gte.${start},effective_date.lte.${end})`);
+      .select("deduction_name, deduction_type, amount, property_id")
+      .in("property_id", propIds)
+      .eq("is_active", true)
+      .eq("is_recurring", true);
+    if (deductionsError) throw deductionsError;
 
     // Landlord's share of each payment (co-owners split by revenue_share_pct).
     const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -109,7 +113,7 @@ serve(async (req) => {
         ? (totalIncome * Number(d.amount)) / 100
         : Number(d.amount);
       totalDeductions += amount;
-      deductionItems.push({ name: d.name, type: d.deduction_type, raw: d.amount, computed: amount });
+      deductionItems.push({ name: d.deduction_name, type: d.deduction_type, raw: d.amount, computed: amount });
     }
 
     totalDeductions = round2(totalDeductions);

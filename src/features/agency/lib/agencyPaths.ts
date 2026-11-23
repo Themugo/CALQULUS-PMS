@@ -8,6 +8,8 @@ export const AGENCY_ROUTES = {
   billing: "/agency/billing",
   reports: "/agency/reports",
   settings: "/agency/settings",
+  payouts: "/agency/payouts",
+  approvals: "/agency/approvals",
 } as const;
 
 /** Operational screens — also linked from the primary agency nav. */

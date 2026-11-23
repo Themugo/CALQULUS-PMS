@@ -1,3 +1,6 @@
+import type { ReactNode } from "react";
+import AgencyMoneyFlow from "@/features/agency/components/AgencyMoneyFlow";
+import AgencyArrearsAgeing from "@/features/agency/components/AgencyArrearsAgeing";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -56,6 +59,15 @@ const ATTENTION_ICON: Record<string, typeof CreditCard> = {
   Leases: FileChartColumn,
   "Unlinked buildings": Building2,
 };
+
+/** In-page anchors scroll natively; everything else is a router link. */
+function Tile({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
+  return href.startsWith("#") ? (
+    <a href={href} className={className}>{children}</a>
+  ) : (
+    <Link to={href} className={className}>{children}</Link>
+  );
+}
 
 export default function AgencyDashboard() {
   const { user } = useAuth();
@@ -127,19 +139,18 @@ export default function AgencyDashboard() {
         </section>
       ) : null}
 
-      {/* Command tabs — the dashboard is an operations centre, while detailed work stays in the same canonical routes. */}
-      <nav aria-label="Agency command tabs" className="mb-6 flex min-w-0 gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1">
+      {/* In-page jump bar — the sidebar owns navigation to other pages, so this only moves within the dashboard. */}
+      <nav aria-label="Jump to a section of this dashboard" className="mb-6 flex min-w-0 gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1">
         {[
-          ["Overview", AGENCY_ROUTES.dashboard],
-          ["Landlords", AGENCY_ROUTES.clients],
-          ["Properties", AGENCY_ROUTES.portfolio],
-          ["Collections", AGENCY_ROUTES.billing],
-          ["Operations", AGENCY_OPS_ROUTES.maintenance],
-          ["Controls", AGENCY_ROUTES.settings],
+          ["Summary", "#agency-dashboard-kpi"],
+          ["Needs attention", "#agency-dashboard-attention"],
+          ["Clients", "#agency-dashboard-clients"],
+          ["Properties", "#agency-dashboard-properties"],
+          ["Activity", "#agency-dashboard-activity"],
         ].map(([label, href]) => (
-          <Link key={href} to={href} className={cn("whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition", href === AGENCY_ROUTES.dashboard ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+          <a key={href} href={href} className="min-h-11 whitespace-nowrap rounded-lg px-3 py-2.5 text-xs font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground">
             {label}
-          </Link>
+          </a>
         ))}
       </nav>
 
@@ -211,17 +222,17 @@ export default function AgencyDashboard() {
         {[
           { label: "Collections", value: data ? formatKes(data.collectedMtd) : "—", detail: "recorded this month", tone: "border-border bg-card", icon: CreditCard, href: AGENCY_ROUTES.billing },
           { label: "Occupancy", value: data ? `${data.occupancyRate}%` : "—", detail: "portfolio occupied", tone: "border-primary/25 bg-primary/[0.045]", icon: Home, href: AGENCY_ROUTES.portfolio },
-          { label: "Attention", value: isLoading ? "—" : String(attentionCount), detail: attentionCount ? "items need action" : "nothing urgent", tone: attentionCount ? "border-amber-500/25 bg-amber-500/[0.045]" : "border-border bg-card", icon: attentionCount ? ShieldAlert : Home, href: attentionCount ? AGENCY_ROUTES.dashboard : AGENCY_ROUTES.clients },
+          { label: "Attention", value: isLoading ? "—" : String(attentionCount), detail: attentionCount ? "items need action" : "nothing urgent", tone: attentionCount ? "border-amber-500/25 bg-amber-500/[0.045]" : "border-border bg-card", icon: attentionCount ? ShieldAlert : Home, href: attentionCount ? "#agency-dashboard-attention" : AGENCY_ROUTES.clients },
           { label: "Maintenance", value: isLoading ? "—" : String(openMaintenance), detail: "open requests", tone: openMaintenance ? "border-orange-500/25 bg-orange-500/[0.045]" : "border-border bg-card", icon: Wrench, href: AGENCY_OPS_ROUTES.maintenance },
         ].map((item) => {
           const Icon = item.icon;
           return (
-            <Link key={item.label} to={item.href} className={cn("group rounded-xl border p-4 transition hover:-translate-y-0.5 hover:shadow-sm", item.tone)}>
+            <Tile key={item.label} href={item.href} className={cn("group rounded-xl border p-4 transition hover:-translate-y-0.5 hover:shadow-sm", item.tone)}>
               <div className="flex items-start justify-between gap-3">
                 <div><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{item.label}</p><p className="mt-1 font-heading text-xl font-bold text-foreground">{item.value}</p><p className="mt-0.5 text-[10px] text-muted-foreground">{item.detail}</p></div>
                 <span className="rounded-lg bg-background/80 p-2 text-primary shadow-sm"><Icon className="h-4 w-4" aria-hidden /></span>
               </div>
-            </Link>
+            </Tile>
           );
         })}
       </section>
@@ -347,6 +358,11 @@ export default function AgencyDashboard() {
       </div>
 
       {/* Needs attention — live exceptions, ranked arrears → leases → unlinked → maintenance */}
+      <div className="mb-6 grid gap-4 xl:grid-cols-2">
+        <AgencyMoneyFlow />
+        <AgencyArrearsAgeing />
+      </div>
+
       <section className="mb-6 min-w-0" aria-labelledby="agency-dashboard-attention">
         <DashboardSectionHeader
           id="agency-dashboard-attention"
@@ -575,6 +591,16 @@ export default function AgencyDashboard() {
         <Button size="sm" variant="outline" className="min-h-11" asChild>
           <Link to={AGENCY_ROUTES.billing}>
             <CreditCard className="h-4 w-4" aria-hidden /> Create billing
+          </Link>
+        </Button>
+        <Button size="sm" variant="outline" className="min-h-11" asChild>
+          <Link to={AGENCY_ROUTES.payouts}>
+            <CreditCard className="h-4 w-4" aria-hidden /> Run payouts
+          </Link>
+        </Button>
+        <Button size="sm" variant="outline" className="min-h-11" asChild>
+          <Link to={AGENCY_ROUTES.approvals}>
+            <Handshake className="h-4 w-4" aria-hidden /> Approvals
           </Link>
         </Button>
         <Button size="sm" variant="outline" className="min-h-11" asChild>

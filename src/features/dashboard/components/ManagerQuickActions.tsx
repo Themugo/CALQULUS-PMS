@@ -3,6 +3,16 @@ import { Button } from "@/shared/components/ui/button";
 import { Progress } from "@/shared/components/ui/progress";
 import { Check, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Banknote, BellRing, UserPlus } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { errorToast } from "@/shared/lib/errorToast";
+import { InviteTenantDialog } from "@/features/tenants/components/InviteTenantDialog";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/shared/components/ui/alert-dialog";
 import { cn } from "@/shared/lib/utils";
 import { useManagerActivation } from "@/features/dashboard/hooks/useManagerActivation";
 import type { ActivationStatus } from "@/features/dashboard/lib/activationPath";
@@ -32,6 +42,22 @@ export function ManagerQuickActions({
   includeShortcuts = true,
 }: ManagerQuickActionsProps) {
   const navigate = useNavigate();
+  const [confirmRemind, setConfirmRemind] = useState(false);
+  const [reminding, setReminding] = useState(false);
+  const sendReminders = async () => {
+    setReminding(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("send-overdue-notifications");
+      if (error) throw error;
+      if (!data?.success) throw new Error(data?.error ?? "Failed to send reminders");
+      toast.success(data.message || `Sent ${data.sent ?? 0} reminders`);
+      setConfirmRemind(false);
+    } catch (e) {
+      errorToast("Couldn't send reminders", e);
+    } finally {
+      setReminding(false);
+    }
+  };
   const { progress, skipStep, isLoading, isEmptyPortfolio } = useManagerActivation();
   const current = progress.steps.find((s) => s.status === "current");
   const showSetup = includeSetup && !progress.isComplete;
@@ -126,6 +152,20 @@ export function ManagerQuickActions({
         )}
 
         {includeShortcuts && !isEmptyPortfolio && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3" aria-label="Do it now">
+            <Button className="min-h-11 justify-start gap-2" onClick={() => navigate("/billing?tab=invoices")}>
+              <Banknote className="h-4 w-4" />Record payment
+            </Button>
+            <Button variant="outline" className="min-h-11 justify-start gap-2" onClick={() => setConfirmRemind(true)}>
+              <BellRing className="h-4 w-4" />Send reminders
+            </Button>
+            <InviteTenantDialog
+              trigger={<Button variant="outline" className="min-h-11 w-full justify-start gap-2"><UserPlus className="h-4 w-4" />Add tenant</Button>}
+            />
+          </div>
+        )}
+
+        {includeShortcuts && !isEmptyPortfolio && (
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-3 pt-1">
             {shortcuts.map((action) => (
               <button
@@ -141,6 +181,20 @@ export function ManagerQuickActions({
           </div>
         )}
       </CardContent>
+      <AlertDialog open={confirmRemind} onOpenChange={setConfirmRemind}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Send overdue reminders?</AlertDialogTitle>
+            <AlertDialogDescription>Every tenant with an overdue invoice will be notified now.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={reminding}>Cancel</AlertDialogCancel>
+            <AlertDialogAction disabled={reminding} onClick={(e) => { e.preventDefault(); void sendReminders(); }}>
+              {reminding ? "Sending…" : "Send reminders"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }

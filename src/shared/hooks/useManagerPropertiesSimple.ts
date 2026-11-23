@@ -14,7 +14,7 @@ export interface SimpleProperty {
 export function useManagerPropertiesSimple() {
   const { managerId, restrictToAssignedProperties, assignedPropertyIds } = useManagerScope();
 
-  const { data: properties = [], isLoading } = useQuery<SimpleProperty[]>({
+  const { data: properties = [], isLoading, isError, refetch } = useQuery<SimpleProperty[]>({
     queryKey: ["manager-properties-simple", managerId, restrictToAssignedProperties, assignedPropertyIds.join(",")],
     queryFn: async () => {
       if (!managerId) return [];
@@ -30,5 +30,5 @@ export function useManagerPropertiesSimple() {
     enabled: !!managerId,
   });
 
-  return { properties, isLoading };
+  return { properties, isLoading, isError, refetch };
 }

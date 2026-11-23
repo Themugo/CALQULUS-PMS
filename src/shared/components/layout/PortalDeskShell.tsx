@@ -85,7 +85,7 @@ export function PortalDeskShell({
   forcePlatformBrand = false,
   isActive = defaultIsActive,
   headerRight,
-  showHistoryNav = false,
+  showHistoryNav = true,
   navPrefiltered = false,
   mobileNav,
   hideHeader = false,

@@ -27,6 +27,7 @@ import {
   FileSpreadsheet, User, ShieldCheck, MoveVertical, Zap, Sofa, AlertTriangle,
 } from "lucide-react";
 import PropertyLandlordTab from "@/features/properties/components/PropertyLandlordTab";
+import PropertyStaffTab from "@/features/properties/components/PropertyStaffTab";
 import { useToast } from "@/shared/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/shared/lib/utils";
@@ -482,6 +483,10 @@ const PropertyDetail = () => {
             <User className="h-3.5 w-3.5" />
             Landlord
           </TabsTrigger>
+          <TabsTrigger value="staff" className="flex items-center gap-2 h-8 text-xs">
+            <Users className="h-3.5 w-3.5" />
+            Staff
+          </TabsTrigger>
           <TabsTrigger value="settings" className="flex items-center gap-2 h-8 text-xs">
             <Settings2 className="h-3.5 w-3.5" />
             Settings
@@ -752,6 +757,10 @@ const PropertyDetail = () => {
 
         <TabsContent value="landlord">
           <PropertyLandlordTab propertyId={property.id} />
+        </TabsContent>
+
+        <TabsContent value="staff">
+          <PropertyStaffTab propertyId={property.id} manageHref={recordsHome ? "/agency/settings" : "/settings"} />
         </TabsContent>
 
         <TabsContent value="settings">

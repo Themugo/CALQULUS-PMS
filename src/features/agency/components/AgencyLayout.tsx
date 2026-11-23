@@ -42,6 +42,7 @@ export default function AgencyLayout({ children, title, description, actions }: 
         userEmail={user?.email}
         onSignOut={() => void signOut()}
         settingsHref={AGENCY_ROUTES.settings}
+        showHistoryNav
         isActive={isAgencyNavActive}
         {...portalSurfaceProps("agency")}
       >

@@ -43,6 +43,9 @@ import ManagerSubscriptionBanner from "@/features/payments/components/ManagerSub
 import { ManagerBillingRecoveryBanner } from "@/features/payments/components/ManagerPlanStatus";
 import { PaymentSetupStatus } from "@/features/settings/components/PaymentSetupStatus";
 import { ArrearsHeatMap } from "@/features/dashboard/components/ArrearsHeatMap";
+import { CollapsiblePanels } from "@/features/dashboard/components/CollapsiblePanels";
+import { TodayStrip } from "@/features/dashboard/components/TodayStrip";
+import AgencyArrearsAgeing from "@/features/agency/components/AgencyArrearsAgeing";
 import { OpenMaintenancePreview } from "@/features/dashboard/components/OpenMaintenancePreview";
 import { UpcomingPayments } from "@/features/dashboard/components/UpcomingPayments";
 import { PropertiesOverview } from "@/features/dashboard/components/PropertiesOverview";
@@ -423,6 +426,7 @@ const Dashboard = () => {
             <div className="p-2 pt-4">
               {activeDeskTab === "overview" && (
                 <div className="space-y-5">
+                  <TodayStrip />
                   <PortfolioOperationsControlCenter stats={stats} loading={loading} />
                   <section aria-labelledby="dashboard-attention-inline">
                     <DashboardSectionHeader id="dashboard-attention-inline" eyebrow="Action queue" title="Needs attention" description="The exceptions most likely to affect cash, occupancy, leases or service." />
@@ -454,10 +458,13 @@ const Dashboard = () => {
                     <ErrorBoundary compact label="Revenue chart"><Suspense fallback={<ChartFallback />}><RevenueChart /></Suspense></ErrorBoundary>
                     <ArrearsHeatMap />
                   </div>
+                  <ErrorBoundary compact label="Arrears ageing"><AgencyArrearsAgeing /></ErrorBoundary>
                   <PortfolioFinancialIntelligence />
                   <CollectionsRecoveryAutomation />
-                  <CollectionsCommunicationsMonitoring />
-                  <FinancialOperationalReconciliationCenter />
+                  <CollapsiblePanels title="More collections tools" description="Reminder delivery monitoring and payment reconciliation." count={2}>
+                    <CollectionsCommunicationsMonitoring />
+                    <FinancialOperationalReconciliationCenter />
+                  </CollapsiblePanels>
                 </div>
               )}
 
@@ -468,9 +475,11 @@ const Dashboard = () => {
                     <section className="min-w-0"><DashboardSectionHeader eyebrow="Occupancy" title="Portfolio occupancy" description="Occupied versus vacant units." /><ErrorBoundary compact label="Occupancy chart"><Suspense fallback={<ChartFallback />}><OccupancyChart /></Suspense></ErrorBoundary></section>
                   </div>
                   <ExecutivePortfolioIntelligence />
-                  <PropertyRevenueLeaseOptimization />
-                  <TenantRetentionChurnIntelligence />
-                  <TenantExperienceServiceQualityIntelligence />
+                  <CollapsiblePanels title="Deeper portfolio analytics" description="Lease pricing, tenant churn and service quality." count={3}>
+                    <PropertyRevenueLeaseOptimization />
+                    <TenantRetentionChurnIntelligence />
+                    <TenantExperienceServiceQualityIntelligence />
+                  </CollapsiblePanels>
                 </div>
               )}
 
@@ -481,34 +490,40 @@ const Dashboard = () => {
                     <TenantServiceRecoveryCenter />
                     <DocumentEvidenceControlCenter />
                   </div>
-                  <MaintenanceProcurementCostControlCenter />
-                  <MaintenanceSlaVendorDispatchAssuranceCenter />
-                  <PreventiveMaintenanceLifecycleCenter />
-                  <MaintenanceAssetLifecycleCenter />
-                  <PropertySafetyRegulatoryRiskCenter />
-                  <PropertyInspectionComplianceAssuranceCenter />
-                  <OperationalResilienceRecoveryAssuranceCenter />
+                  <CollapsiblePanels title="Maintenance, safety and resilience" description="Procurement, SLA and dispatch, preventive plans, assets, safety, inspections and recovery." count={7}>
+                    <MaintenanceProcurementCostControlCenter />
+                    <MaintenanceSlaVendorDispatchAssuranceCenter />
+                    <PreventiveMaintenanceLifecycleCenter />
+                    <MaintenanceAssetLifecycleCenter />
+                    <PropertySafetyRegulatoryRiskCenter />
+                    <PropertyInspectionComplianceAssuranceCenter />
+                    <OperationalResilienceRecoveryAssuranceCenter />
+                  </CollapsiblePanels>
                 </div>
               )}
 
               {activeDeskTab === "controls" && (
                 <div className="space-y-5">
                   <ManagementAnalyticsPanel />
-                  <ManagementComplianceAssuranceCenter />
-                  <ControlledManagementReportingCenter />
                   <div className="grid gap-4 lg:grid-cols-2">
                     <FinancialCloseControlCenter />
                     <OwnerPayoutSettlementCenter />
                   </div>
-                  <DoubleEntryLedgerIntegrityCenter />
-                  <LedgerAdjustmentsReversalsGovernance />
-                  <TrialBalanceFinancialStatementsCenter />
-                  <BudgetForecastVarianceCenter />
-                  <CashFlowTreasuryLiquidityCenter />
-                  <ExpenseCommitmentPayablesCenter />
-                  <VendorProcurementContractControlCenter />
-                  <FinancialAuditPackCenter />
-                  <RevenueLeakageIntelligence />
+                  <CollapsiblePanels title="Finance and governance" description="For the accountant: ledger integrity, adjustments, trial balance, budget, treasury, payables, vendors, audit pack, leakage, compliance and reporting." count={9}>
+                    <DoubleEntryLedgerIntegrityCenter />
+                    <LedgerAdjustmentsReversalsGovernance />
+                    <TrialBalanceFinancialStatementsCenter />
+                    <BudgetForecastVarianceCenter />
+                    <CashFlowTreasuryLiquidityCenter />
+                    <ExpenseCommitmentPayablesCenter />
+                    <VendorProcurementContractControlCenter />
+                    <FinancialAuditPackCenter />
+                    <RevenueLeakageIntelligence />
+                  </CollapsiblePanels>
+                  <CollapsiblePanels title="Compliance and reporting" description="Compliance assurance and controlled management reports." count={2}>
+                    <ManagementComplianceAssuranceCenter />
+                    <ControlledManagementReportingCenter />
+                  </CollapsiblePanels>
                 </div>
               )}
             </div>

@@ -1,16 +1,18 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { ErrorState } from "@/shared/components/ui/error-state";
 import WebhostLayout from "@/features/webhost/components/WebhostLayout";
 import WebhostManagement from "@/features/webhost/components/WebhostManagement";
 
 export default function AdminUsers() {
-  const { data: counts, isLoading } = useQuery({
+  const { data: counts, isLoading, isError, refetch } = useQuery({
     queryKey: ["platform-admin-user-role-counts"],
     queryFn: async () => {
       const roles = ["webhost", "manager", "agency", "landlord", "submanager"] as const;
       const rows = await Promise.all(
         roles.map(async (role) => {
-          const { count } = await supabase.from("user_roles").select("id", { count: "exact", head: true }).eq("role", role);
+          const { count, error } = await supabase.from("user_roles").select("id", { count: "exact", head: true }).eq("role", role);
+          if (error) throw error;
           return [role, count ?? 0] as const;
         }),
       );
@@ -23,6 +25,7 @@ export default function AdminUsers() {
       title="Users"
       description="Master user registry for every non-tenant account. Tenant accounts are intentionally excluded from this control room."
     >
+      {isError ? <ErrorState title="Couldn't load user counts" onRetry={() => void refetch()} className="mb-6" /> : null}
       <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-5">
         {(
           [

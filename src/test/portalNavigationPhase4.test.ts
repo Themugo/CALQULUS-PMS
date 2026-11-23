@@ -18,6 +18,7 @@ describe("Phase 4 portal navigation convergence", () => {
   it("keeps one canonical nav definition per portal shell", () => {
     expect(flatten(AGENCY_NAV_GROUPS)).toEqual([
       "/agency",
+      "/agency/approvals",
       "/agency/clients",
       "/agency/portfolio",
       "/agency/tenants",
@@ -25,6 +26,7 @@ describe("Phase 4 portal navigation convergence", () => {
       "/agency/billing",
       "/agency/water-billing",
       "/agency/statements",
+      "/agency/payouts",
       "/agency/maintenance",
       "/agency/invites",
       "/agency/vacation-notices",

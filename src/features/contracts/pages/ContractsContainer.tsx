@@ -46,6 +46,7 @@ import {
   AlertDialogTitle,
 } from "@/shared/components/ui/alert-dialog";
 import { format } from "date-fns";
+import { ErrorState } from "@/shared/components/ui/error-state";
 import { DashboardSectionHeader } from "@/features/dashboard/components/DashboardSectionHeader";
 
 export function ContractsContainer() {
@@ -58,6 +59,8 @@ export function ContractsContainer() {
     leases,
     uploadedDocuments,
     isLoading,
+    isError,
+    refetch,
     invalidateContracts,
   } = useContractsData();
 
@@ -280,6 +283,9 @@ export function ContractsContainer() {
           onCreateClick={() => openDialog("createDialogOpen")}
         />
 
+        {isError ? (
+          <ErrorState title="Contracts could not be loaded" onRetry={() => refetch()} />
+        ) : (
         <ContractsTable
           contracts={filteredContracts}
           isLoading={isLoading}
@@ -294,6 +300,7 @@ export function ContractsContainer() {
           onStatusChange={handleStatusChange}
           isSendingEmail={loading.isSendingEmail}
         />
+        )}
 
         {/* Create Contract Dialog */}
         <CreateContractDialog

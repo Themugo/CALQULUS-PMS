@@ -9,6 +9,7 @@ import { Textarea } from "@/shared/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/select";
 import { Loader2 } from "lucide-react";
+import { useAuth } from "@/features/auth/AuthContext";
 
 type Kind = "waive_penalty" | "discount" | "write_off";
 interface Row { id: string; adjustment_type: string; amount: number; reason: string; created_at: string; reversed_by_id: string | null; actor_capacity: string }
@@ -19,6 +20,9 @@ const LABEL: Record<string, string> = { waive_penalty: "Penalty waived", discoun
 /** Waive a penalty, give a discount or write off debt on one invoice, with a mandatory reason and a visible history. */
 export function InvoiceAdjustmentDialog({ invoiceId, invoiceNumber, open, onOpenChange, onDone }: Props) {
   const { toast } = useToast();
+  const { isSubmanager } = useAuth();
+  // Staff ask; only the account owner can forgive money.
+  const requestMode = isSubmanager;
   const [info, setInfo] = useState<{ invoice_type: string | null; balance_due: number; status: string; due_date: string } | null>(null);
   const [history, setHistory] = useState<Row[]>([]);
   const [kind, setKind] = useState<Kind>("discount");
@@ -49,9 +53,11 @@ export function InvoiceAdjustmentDialog({ invoiceId, invoiceNumber, open, onOpen
     if (!invoiceId || !valid) return;
     setBusy(true);
     try {
-      const { error } = await supabase.rpc("adjust_invoice_atomic" as never, { p_invoice_id: invoiceId, p_type: kind, p_amount: parsed, p_reason: reason.trim() } as never);
+      const { error } = await supabase.rpc((requestMode ? "request_invoice_adjustment_atomic" : "adjust_invoice_atomic") as never, { p_invoice_id: invoiceId, p_type: kind, p_amount: parsed, p_reason: reason.trim() } as never);
       if (error) throw error;
-      toast({ title: `${LABEL[kind]} recorded`, description: "The balance was updated and the action was logged." });
+      toast(requestMode
+        ? { title: `${LABEL[kind]} requested`, description: "The account owner will see it in Approvals. The balance is unchanged until they approve." }
+        : { title: `${LABEL[kind]} recorded`, description: "The balance was updated and the action was logged." });
       onDone();
       onOpenChange(false);
     } catch (e) { errorToast("Could not record adjustment", e as Error); } finally { setBusy(false); }
@@ -75,7 +81,7 @@ export function InvoiceAdjustmentDialog({ invoiceId, invoiceNumber, open, onOpen
         <DialogHeader>
           <DialogTitle>Adjust balance{invoiceNumber ? ` — ${invoiceNumber}` : ""}</DialogTitle>
           <DialogDescription>
-            Waive a penalty, give a discount, or write off debt you will not collect. Forgiven amounts are not cash: payments and landlord income are unaffected. Every action is logged with your reason.
+            {requestMode ? "Ask the account owner to waive a penalty, give a discount or write off debt. Nothing changes until they approve." : "Waive a penalty, give a discount, or write off debt you will not collect."} Forgiven amounts are not cash: payments and landlord income are unaffected. Every action is logged with your reason.
           </DialogDescription>
         </DialogHeader>
         {!info ? <Loader2 className="h-4 w-4 animate-spin" /> : (
@@ -116,7 +122,7 @@ export function InvoiceAdjustmentDialog({ invoiceId, invoiceNumber, open, onOpen
         )}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
-          <Button onClick={submit} disabled={!valid || busy}>{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}Record</Button>
+          <Button onClick={submit} disabled={!valid || busy}>{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}{requestMode ? "Request approval" : "Record"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

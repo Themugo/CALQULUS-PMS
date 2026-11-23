@@ -5,11 +5,13 @@ import { PropertySelectDropdown } from "@/shared/components/PropertySelectDropdo
 import { useState } from "react";
 import { FileSpreadsheet } from "lucide-react";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import { ErrorState } from "@/shared/components/ui/error-state";
+import AgencyLandlordStatementPack from "@/features/agency/components/AgencyLandlordStatementPack";
 import { Card, CardContent } from "@/shared/components/ui/card";
 
 const Statements = () => {
   const [selectedProperty, setSelectedProperty] = useState<string | null>(null);
-  const { properties, isLoading } = useManagerPropertiesSimple();
+  const { properties, isLoading, isError, refetch } = useManagerPropertiesSimple();
 
   return (
     <Layout
@@ -23,7 +25,21 @@ const Statements = () => {
         />
       }
     >
-      {!selectedProperty && !isLoading && (
+      <AgencyLandlordStatementPack manager />
+
+      {isError && <ErrorState title="Properties could not be loaded" onRetry={() => refetch()} />}
+
+      {!selectedProperty && !isLoading && !isError && properties.length === 0 && (
+        <Card className="border-dashed">
+          <CardContent className="py-16 text-center">
+            <FileSpreadsheet className="h-12 w-12 mx-auto text-muted-foreground/30 mb-4" />
+            <h3 className="font-medium text-muted-foreground">No properties yet</h3>
+            <p className="text-sm text-muted-foreground/70 mt-1">Add a property and its monthly statements will appear here.</p>
+          </CardContent>
+        </Card>
+      )}
+
+      {!selectedProperty && !isLoading && !isError && properties.length > 0 && (
         <Card className="border-dashed">
           <CardContent className="py-16 text-center">
             <FileSpreadsheet className="h-12 w-12 mx-auto text-muted-foreground/30 mb-4" />

@@ -134,3 +134,133 @@ describe("webhost control centre regressions", () => {
     expect(__rf("src/features/properties/components/AddTenantToPropertyDialog.tsx", "utf8")).not.toContain("p_manager_id:");
   });
 });
+
+describe("agency shell and per-property regression", () => {
+  const read = (p: string) => require("node:fs").readFileSync(p, "utf8") as string;
+
+  it("every portal shell shows Back/Forward by default", () => {
+    expect(read("src/shared/components/layout/PortalDeskShell.tsx")).toMatch(/showHistoryNav = true/);
+  });
+
+  it("agency Attention tile jumps to the list on the same page, not back to the dashboard", () => {
+    const src = read("src/features/agency/pages/AgencyDashboard.tsx");
+    expect(src).toContain('"#agency-dashboard-attention"');
+    expect(src).not.toMatch(/attentionCount \? AGENCY_ROUTES\.dashboard/);
+  });
+
+  it("property page has a Staff tab backed by property assignments", () => {
+    expect(read("src/features/properties/pages/PropertyDetail.tsx")).toContain('value="staff"');
+    expect(read("src/features/properties/components/PropertyStaffTab.tsx")).toContain("submanager_property_assignments");
+  });
+});
+
+describe("sign-in redirects and webhost error states", () => {
+  const read = (p: string) => require("node:fs").readFileSync(p, "utf8") as string;
+  it("payer and agency login pages send every role to its own home", () => {
+    expect(read("src/features/auth/lib/roleHome.ts")).toContain('case "payer"');
+    expect(read("src/features/auth/pages/PayerPortalAuth.tsx")).toContain("roleHomePath");
+    expect(read("src/features/auth/pages/AgencyAuth.tsx")).toContain("roleHomePath");
+  });
+  it("webhost registry pages show an error instead of silent zeros", () => {
+    for (const f of ["AdminUsers", "AdminApplications", "AdminDeployments"]) {
+      expect(read(`src/features/webhost/pages/${f}.tsx`)).toContain("ErrorState");
+    }
+    expect(read("src/features/webhost/pages/AdminUsers.tsx")).toContain("if (error) throw error");
+  });
+});
+
+describe("agency money layer", () => {
+  const read = (p: string) => require("node:fs").readFileSync(p, "utf8") as string;
+  it("agency has payouts, approvals and ageing wired into nav, routes and dashboard", () => {
+    const nav = read("src/shared/navigation/portalNavigation.ts");
+    expect(nav).toContain("AGENCY_ROUTES.payouts");
+    expect(nav).toContain("AGENCY_ROUTES.approvals");
+    const routes = read("src/app/routes.ts");
+    expect(routes).toContain('"/agency/payouts"');
+    expect(routes).toContain('"/agency/approvals"');
+    const dash = read("src/features/agency/pages/AgencyDashboard.tsx");
+    expect(dash).toContain("AgencyMoneyFlow");
+    expect(dash).toContain("AgencyArrearsAgeing");
+  });
+  it("agency statements page leads with the one-pack-per-landlord view", () => {
+    expect(read("src/features/agency/pages/AgencyStatements.tsx")).toContain("AgencyLandlordStatementPack");
+  });
+  it("payout RPCs accept the agency role and the catalogue is enforced by a trigger", () => {
+    const m = read("supabase/migrations/20260909000037_agency_money_ageing_approvals.sql");
+    expect(m).toMatch(/'manager','submanager','agency'/);
+    expect(m).toContain("get_agency_client_money");
+    expect(read("supabase/migrations/20260909000038_enforce_agency_charge_catalog.sql")).toContain("BEFORE INSERT ON public.invoice_line_items");
+  });
+  it("landlord statements read deductions by property, not by columns that do not exist", () => {
+    const f = read("supabase/functions/generate-landlord-statement/index.ts");
+    expect(f).toContain('.in("property_id", propIds)');
+    expect(f).not.toContain("effective_date");
+  });
+});
+
+describe("manager polish: owner payouts, ageing, error states", () => {
+  const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
+  it("manager has an Owner payouts menu item and route", () => {
+    expect(read("src/shared/navigation/portalNavigation.ts")).toContain('href: "/payouts"');
+    expect(read("src/app/routes.ts")).toContain('path: "/payouts", element: ManagerOwnerPayouts');
+  });
+  it("money hooks fall back to manager RPCs when there is no agency", () => {
+    const h = read("src/features/agency/lib/useAgencyMoney.ts");
+    expect(h).toContain("get_manager_client_money");
+    expect(h).toContain("get_manager_arrears_ageing");
+  });
+  it("manager SQL wrappers share one core with the agency ones", () => {
+    const m = read("supabase/migrations/20260909000037_agency_money_ageing_approvals.sql");
+    expect(m).toContain("_client_money_core");
+    expect(m).toContain("_arrears_ageing_core");
+    expect(m).toContain("get_manager_client_money");
+  });
+  it("Statements and Contracts show an error state with retry", () => {
+    expect(read("src/features/statements/pages/Statements.tsx")).toContain("ErrorState");
+    expect(read("src/features/contracts/pages/ContractsContainer.tsx")).toContain("ErrorState");
+  });
+});
+
+describe("manager approvals and quick actions", () => {
+  const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
+  it("manager has an Approvals page, route and menu item", () => {
+    expect(read("src/app/routes.ts")).toContain('path: "/approvals", element: ManagerApprovals');
+    expect(read("src/shared/navigation/portalNavigation.ts")).toContain('href: "/approvals"');
+    expect(read("src/features/agency/lib/useAgencyMoney.ts")).toContain("get_manager_approvals_queue");
+    expect(read("supabase/migrations/20260909000037_agency_money_ageing_approvals.sql")).toContain("_approvals_core");
+  });
+  it("quick actions do work: record payment, send reminders (confirmed), add tenant", () => {
+    const q = read("src/features/dashboard/components/ManagerQuickActions.tsx");
+    expect(q).toContain("send-overdue-notifications");
+    expect(q).toContain("Record payment");
+    expect(q).toContain("InviteTenantDialog");
+    expect(q).toContain("AlertDialog");
+  });
+});
+
+describe("manager governance: today strip, adjustment requests, manager evidence", () => {
+  const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
+  const sql = read("supabase/migrations/20260909000039_manager_today_adjustment_requests_evidence.sql");
+  it("server: requests are staff-only, decisions and evidence review are owner-only", () => {
+    expect(sql).toContain("You own this invoice: apply the adjustment directly");
+    expect(sql).toContain("Only the account owner can decide adjustment requests");
+    expect(sql).toContain("Only the account owner can review payment evidence");
+    expect(sql).toContain("REVOKE INSERT, UPDATE, DELETE ON public.invoice_adjustment_requests");
+    expect(sql).toContain("adjust_invoice_atomic(r.invoice_id");
+  });
+  it("server: Today strip covers collected, overdue, held, waiting and vacant", () => {
+    for (const k of ["collected_today", "collected_month", "overdue_amount", "held_for_owners", "waiting_count", "vacant_units"]) expect(sql).toContain(k);
+    expect(sql).toContain("Africa/Nairobi");
+  });
+  it("client: strip is mounted, approvals show both new queues, staff get request mode", () => {
+    expect(read("src/features/dashboard/pages/Dashboard.tsx")).toContain("<TodayStrip />");
+    const a = read("src/features/agency/pages/AgencyApprovals.tsx");
+    expect(a).toContain("review_manager_payment_evidence_atomic");
+    expect(a).toContain("decide_invoice_adjustment_request_atomic");
+    expect(read("src/features/billing/components/InvoiceAdjustmentDialog.tsx")).toContain("request_invoice_adjustment_atomic");
+    expect(read("src/features/payments/components/ManagerEvidenceDialog.tsx")).toContain("submit_manager_payment_evidence_atomic");
+  });
+  it("fees fall back to the property's management fee when no agency fee is set", () => {
+    expect(read("supabase/migrations/20260909000037_agency_money_ageing_approvals.sql")).toContain("COALESCE(pl.agency_fee_value,0) > 0");
+  });
+});
