@@ -96,7 +96,7 @@ CREATE OR REPLACE FUNCTION public.create_payout_request_atomic(p_property_id uui
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-DECLARE v_uid uuid := auth.uid(); v_role text; v_manager uuid; v_id uuid; v_share numeric; v_collected numeric; v_entitled numeric;
+DECLARE v_uid uuid := auth.uid(); v_role text; v_manager uuid; v_id uuid; v_share numeric; v_collected numeric; v_entitled numeric; v_dest text; v_fee numeric; v_ded numeric;
 BEGIN
   IF v_uid IS NULL THEN RAISE EXCEPTION 'Unauthenticated caller' USING ERRCODE='28000'; END IF;
   SELECT role INTO v_role FROM public.user_roles WHERE user_id=v_uid LIMIT 1;
@@ -119,13 +119,18 @@ BEGIN
   END IF;
 
   IF v_role <> 'webhost' THEN
-    SELECT COALESCE(sum(pay.amount),0) INTO v_collected FROM public.payments pay
-     WHERE pay.property_id=p_property_id AND pay.status='completed'
-       AND COALESCE(pay.completed_at, pay.created_at) >= p_period_start::timestamptz
-       AND COALESCE(pay.completed_at, pay.created_at) <  (p_period_end + 1)::timestamptz;
-    v_entitled := round(v_collected * COALESCE(v_share,100) / 100, 2);
+    -- Cap at what is actually owed: money the manager holds for this owner, after the management fee and deductions.
+    SELECT pr->>'destination', COALESCE((pr->>'collected')::numeric,0), COALESCE((pr->>'fee')::numeric,0), COALESCE((pr->>'deductions')::numeric,0)
+      INTO v_dest, v_collected, v_fee, v_ded
+      FROM jsonb_array_elements(COALESCE(public._client_money_core(v_manager,NULL,p_period_start,p_period_end,p_landlord_user_id)->'clients','[]'::jsonb)) c,
+           jsonb_array_elements(c->'properties') pr
+     WHERE (pr->>'property_id')::uuid = p_property_id;
+    IF v_dest IS DISTINCT FROM 'manager' THEN
+      RAISE EXCEPTION 'This owner collects rent directly for this property, so there is nothing to pay out' USING ERRCODE='22003';
+    END IF;
+    v_entitled := GREATEST(round(v_collected - v_fee - v_ded, 2), 0);
     IF round(p_amount,2) > v_entitled THEN
-      RAISE EXCEPTION 'Requested amount exceeds collected income for the period (available: %)', v_entitled USING ERRCODE='22003';
+      RAISE EXCEPTION 'Requested amount exceeds what is owed for the period after fees and deductions (available: %)', v_entitled USING ERRCODE='22003';
     END IF;
   END IF;
 

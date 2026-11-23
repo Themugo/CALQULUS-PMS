@@ -274,3 +274,11 @@ describe("manager role homes and water billing fail visibly", () => {
     expect(read("src/features/water/pages/WaterBilling.tsx")).toContain("ErrorState");
   });
 });
+
+describe("payout cap is net of fee and respects who collects", () => {
+  it("payout requests are capped at collected minus fee and deductions, and refuse owner-collected properties", () => {
+    const m = fs.readFileSync(path.join(process.cwd(), "supabase/migrations/20260909000037_agency_money_ageing_approvals.sql"), "utf8");
+    expect(m).toContain("round(v_collected - v_fee - v_ded, 2)");
+    expect(m).toContain("This owner collects rent directly for this property");
+  });
+});
