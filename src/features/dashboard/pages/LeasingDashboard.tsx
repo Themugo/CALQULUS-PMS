@@ -1,4 +1,5 @@
 import { DashboardLoadingSkeleton } from "@/features/dashboard/components/DashboardLoadingSkeleton";
+import { ErrorState } from '@/shared/components/ui/error-state';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -18,7 +19,7 @@ export default function LeasingDashboard() {
   const { user } = useAuth();
   const { managerId, restrictToAssignedProperties, assignedPropertyIds } = useManagerScope();
 
-  const { data, isLoading, refetch, isFetching } = useQuery({
+  const { data, isLoading, isError, refetch, isFetching } = useQuery({
     queryKey: ['leasing-dashboard-data', managerId, restrictToAssignedProperties, assignedPropertyIds],
     queryFn: async () => {
       if (!user || !managerId) return null;
@@ -56,6 +57,10 @@ export default function LeasingDashboard() {
       };
     },
   });
+
+  if (isError) {
+    return <ErrorState title="Leasing dashboard could not be loaded" onRetry={() => refetch()} />;
+  }
 
   if (isLoading) {
     return <DashboardLoadingSkeleton />;

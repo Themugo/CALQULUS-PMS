@@ -264,3 +264,13 @@ describe("manager governance: today strip, adjustment requests, manager evidence
     expect(read("supabase/migrations/20260909000037_agency_money_ageing_approvals.sql")).toContain("COALESCE(pl.agency_fee_value,0) > 0");
   });
 });
+
+describe("manager role homes and water billing fail visibly", () => {
+  const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
+  it("every role home and water billing shows an error state with retry", () => {
+    for (const f of ["Accountant", "Leasing", "Maintenance", "Support"]) {
+      expect(read(`src/features/dashboard/pages/${f}Dashboard.tsx`)).toContain("ErrorState");
+    }
+    expect(read("src/features/water/pages/WaterBilling.tsx")).toContain("ErrorState");
+  });
+});

@@ -1,4 +1,5 @@
 import { DashboardLoadingSkeleton } from "@/features/dashboard/components/DashboardLoadingSkeleton";
+import { ErrorState } from '@/shared/components/ui/error-state';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -16,7 +17,7 @@ import { format } from 'date-fns';
 export default function SupportDashboard() {
   const { user } = useAuth();
 
-  const { data, isLoading, refetch, isFetching } = useQuery({
+  const { data, isLoading, isError, refetch, isFetching } = useQuery({
     queryKey: ['support-dashboard-data', user?.id],
     queryFn: async () => {
       if (!user) return null;
@@ -39,6 +40,10 @@ export default function SupportDashboard() {
       };
     },
   });
+
+  if (isError) {
+    return <ErrorState title="Support dashboard could not be loaded" onRetry={() => refetch()} />;
+  }
 
   if (isLoading) {
     return <DashboardLoadingSkeleton />;

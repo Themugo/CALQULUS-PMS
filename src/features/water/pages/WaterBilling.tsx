@@ -6,11 +6,12 @@ import { useState } from "react";
 import { Droplets } from "lucide-react";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { Card, CardContent } from "@/shared/components/ui/card";
+import { ErrorState } from "@/shared/components/ui/error-state";
 import { FeatureGate } from "@/shared/components/FeatureGate";
 
 const WaterBilling = () => {
   const [selectedProperty, setSelectedProperty] = useState<string | null>(null);
-  const { properties, isLoading } = useManagerPropertiesSimple();
+  const { properties, isLoading, isError, refetch } = useManagerPropertiesSimple();
 
   return (
     <Layout
@@ -25,7 +26,19 @@ const WaterBilling = () => {
       }
     >
       <FeatureGate feature="water_billing" featureLabel="Water billing">
-      {!selectedProperty && !isLoading && (
+      {isError && <ErrorState title="Properties could not be loaded" onRetry={() => refetch()} />}
+
+      {!selectedProperty && !isLoading && !isError && properties.length === 0 && (
+        <Card className="border-dashed">
+          <CardContent className="py-16 text-center">
+            <Droplets className="h-12 w-12 mx-auto text-muted-foreground/30 mb-4" />
+            <h3 className="font-medium text-muted-foreground">No properties yet</h3>
+            <p className="text-sm text-muted-foreground/70 mt-1">Add a property and its meter readings will appear here.</p>
+          </CardContent>
+        </Card>
+      )}
+
+      {!selectedProperty && !isLoading && !isError && properties.length > 0 && (
         <Card className="border-dashed">
           <CardContent className="py-16 text-center">
             <Droplets className="h-12 w-12 mx-auto text-muted-foreground/30 mb-4" />
