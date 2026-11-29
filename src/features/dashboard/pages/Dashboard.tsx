@@ -45,6 +45,8 @@ import { PaymentSetupStatus } from "@/features/settings/components/PaymentSetupS
 import { ArrearsHeatMap } from "@/features/dashboard/components/ArrearsHeatMap";
 import { CollapsiblePanels } from "@/features/dashboard/components/CollapsiblePanels";
 import { TodayStrip } from "@/features/dashboard/components/TodayStrip";
+import { useCanSeePortfolioMoney } from "@/features/dashboard/lib/useCanSeePortfolioMoney";
+import { useManagerTodayStrip } from "@/features/agency/lib/useAgencyMoney";
 import AgencyArrearsAgeing from "@/features/agency/components/AgencyArrearsAgeing";
 import { OpenMaintenancePreview } from "@/features/dashboard/components/OpenMaintenancePreview";
 import { UpcomingPayments } from "@/features/dashboard/components/UpcomingPayments";
@@ -68,7 +70,8 @@ import { useLeaseExpiryReminders } from "@/shared/hooks/useLeaseExpiryReminders"
 import { useManagerActivation } from "@/features/dashboard/hooks/useManagerActivation";
 import { DashboardSectionHeader } from "@/features/dashboard/components/DashboardSectionHeader";
 import { fetchManagerDashboardStats } from "@/features/dashboard/lib/dashboardStats";
-import { buildAttentionItems } from "@/features/dashboard/lib/attentionItems";
+import { usePropertyScope } from "@/features/properties/lib/PropertyScope";
+import { buildAttentionItems, withApprovalsItem } from "@/features/dashboard/lib/attentionItems";
 import { queryKeys, STALE_TIMES } from "@/shared/hooks/useOptimizedQuery";
 import managerHeroImage from "@/assets/marketing/property-residential-thumb.webp";
 
@@ -103,12 +106,13 @@ const Dashboard = () => {
   };
 
   const userId = user?.id;
+  const { propertyId: scopedPropertyId, propertyName: scopedPropertyName } = usePropertyScope();
+  // A selected property narrows the KPI row to that one property (it is always one the user can already see).
   const statsScope = useMemo(
-    () => ({
-      restrictToAssignedProperties,
-      assignedPropertyIds,
-    }),
-    [restrictToAssignedProperties, assignedPropertyIds],
+    () => scopedPropertyId
+      ? { restrictToAssignedProperties: true, assignedPropertyIds: [scopedPropertyId] }
+      : { restrictToAssignedProperties, assignedPropertyIds },
+    [restrictToAssignedProperties, assignedPropertyIds, scopedPropertyId],
   );
 
   const {
@@ -116,7 +120,7 @@ const Dashboard = () => {
     isPending: loading,
     isError: statsError,
   } = useQuery({
-    queryKey: [...queryKeys.dashboard.stats(managerId ?? ""), assignedKey],
+    queryKey: [...queryKeys.dashboard.stats(managerId ?? ""), assignedKey, scopedPropertyId ?? "all"],
     queryFn: () => fetchManagerDashboardStats(managerId!, statsScope),
     enabled: !!managerId,
     staleTime: STALE_TIMES.frequentlyChanging,
@@ -142,9 +146,11 @@ const Dashboard = () => {
     { id: "operations" as const, label: "Operations", hint: "Maintenance and service" },
     { id: "controls" as const, label: "Controls", hint: "Finance and governance" },
   ];
+  const canSeeMoney = useCanSeePortfolioMoney();
+  const { data: todayStrip } = useManagerTodayStrip(canSeeMoney);
   const attentionItems = useMemo(
-    () => (stats ? buildAttentionItems(stats, formatCurrency) : []),
-    [stats, formatCurrency],
+    () => (stats ? withApprovalsItem(buildAttentionItems(stats, formatCurrency), todayStrip?.waiting_count) : []),
+    [stats, formatCurrency, todayStrip?.waiting_count],
   );
 
   const refreshStats = () => {
@@ -241,6 +247,11 @@ const Dashboard = () => {
                   ? `${stats.totalProperties} properties · ${stats.occupiedUnits}/${stats.totalUnits} units occupied`
                   : "A snapshot of how your portfolio is performing today."}
             </p>
+            {scopedPropertyId && (
+              <p className="mt-1 text-xs font-medium text-primary" data-testid="property-scope-notice">
+                Showing {scopedPropertyName ?? "one property"} only. Today, ageing and approvals cards still cover your whole portfolio.
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -447,6 +458,13 @@ const Dashboard = () => {
 
               {activeDeskTab === "collections" && (
                 <div className="space-y-5">
+                  {stats && (stats.unallocatedCash ?? 0) > 0 && (
+                    <div className="rounded-xl border border-warning/30 bg-warning/[0.06] p-4" data-testid="unallocated-cash">
+                      <p className="text-xs font-medium text-muted-foreground">Unallocated cash</p>
+                      <p className="mt-1 text-xl font-semibold">{formatCurrency(stats.unallocatedCash ?? 0)}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">Received and completed, but not yet applied to an invoice or held as tenant credit. Review in Payments.</p>
+                    </div>
+                  )}
                   {stats && (
                     <div className="grid gap-3 sm:grid-cols-3">
                       <div className="rounded-xl border border-success/20 bg-success/[0.035] p-4"><p className="text-xs font-medium text-muted-foreground">Collected</p><p className="mt-1 text-xl font-semibold">{formatCurrency(stats.collectedRent)}</p><p className="mt-1 text-xs text-muted-foreground">of {formatCurrency(stats.expectedRent)} expected</p></div>

@@ -76,7 +76,7 @@ export const MANAGER_NAV_GROUPS: PortalDeskNavGroup[] = [
     items: [
       { label: "Maintenance", href: "/maintenance", icon: Wrench, permission: "view_maintenance" },
       { label: "Contracts", href: "/contracts", icon: FileCheck, permission: "view_contracts" },
-      { label: "Reports", href: "/reports", icon: BarChart3 },
+      { label: "Reports", href: "/reports", icon: BarChart3, permission: "view_invoices" },
     ],
   },
   {

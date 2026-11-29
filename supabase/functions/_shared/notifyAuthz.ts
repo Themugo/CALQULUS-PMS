@@ -158,7 +158,7 @@ export function normaliseEmail(value: unknown): string | null {
   return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v) && v.length <= 254 ? v : null;
 }
 
-async function callerEffectiveManagerIds(
+export async function callerEffectiveManagerIds(
   supabaseAdmin: SupabaseClient,
   callerUserId: string,
 ): Promise<string[]> {

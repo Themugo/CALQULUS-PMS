@@ -136,7 +136,7 @@ describe("webhost control centre regressions", () => {
 });
 
 describe("agency shell and per-property regression", () => {
-  const read = (p: string) => require("node:fs").readFileSync(p, "utf8") as string;
+  const read = (p: string) => fs.readFileSync(p, "utf8") as string;
 
   it("every portal shell shows Back/Forward by default", () => {
     expect(read("src/shared/components/layout/PortalDeskShell.tsx")).toMatch(/showHistoryNav = true/);
@@ -155,7 +155,7 @@ describe("agency shell and per-property regression", () => {
 });
 
 describe("sign-in redirects and webhost error states", () => {
-  const read = (p: string) => require("node:fs").readFileSync(p, "utf8") as string;
+  const read = (p: string) => fs.readFileSync(p, "utf8") as string;
   it("payer and agency login pages send every role to its own home", () => {
     expect(read("src/features/auth/lib/roleHome.ts")).toContain('case "payer"');
     expect(read("src/features/auth/pages/PayerPortalAuth.tsx")).toContain("roleHomePath");
@@ -170,7 +170,7 @@ describe("sign-in redirects and webhost error states", () => {
 });
 
 describe("agency money layer", () => {
-  const read = (p: string) => require("node:fs").readFileSync(p, "utf8") as string;
+  const read = (p: string) => fs.readFileSync(p, "utf8") as string;
   it("agency has payouts, approvals and ageing wired into nav, routes and dashboard", () => {
     const nav = read("src/shared/navigation/portalNavigation.ts");
     expect(nav).toContain("AGENCY_ROUTES.payouts");
@@ -280,5 +280,22 @@ describe("payout cap is net of fee and respects who collects", () => {
     const m = fs.readFileSync(path.join(process.cwd(), "supabase/migrations/20260909000037_agency_money_ageing_approvals.sql"), "utf8");
     expect(m).toContain("round(v_collected - v_fee - v_ded, 2)");
     expect(m).toContain("This owner collects rent directly for this property");
+  });
+});
+
+describe("manager desk: failed queries are errors, approvals surface in attention, nav matches route guards", () => {
+  const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
+  it("dashboard stats never turn a failed query into a quiet zero", () => {
+    const s = read("src/features/dashboard/lib/dashboardStats.ts");
+    expect(s).toContain("if (r && r.error) throw r.error;");
+    expect(s).toContain("if (propertiesError) throw propertiesError;");
+    expect(s).not.toContain(".then((r) => r.count || 0)");
+  });
+  it("pending approvals join the attention queue", () => {
+    expect(read("src/features/dashboard/lib/attentionItems.ts")).toContain("withApprovalsItem");
+    expect(read("src/features/dashboard/pages/Dashboard.tsx")).toContain("withApprovalsItem(");
+  });
+  it("Reports in the sidebar carries the same permission the route requires", () => {
+    expect(read("src/shared/navigation/portalNavigation.ts")).toContain('{ label: "Reports", href: "/reports", icon: BarChart3, permission: "view_invoices" }');
   });
 });

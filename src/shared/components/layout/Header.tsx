@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { PropertyScopeSelect } from "./PropertyScopeSelect";
 import { Menu, Command, HelpCircle, Search, PanelRight } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/components/ui/button";
@@ -92,6 +93,8 @@ export function Header({
         >
           <HelpCircle className="h-4 w-4" />
         </Button>
+
+        <PropertyScopeSelect />
 
         {/* Quick Actions Dropdown */}
         <QuickActions />

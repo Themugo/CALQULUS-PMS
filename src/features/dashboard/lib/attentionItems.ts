@@ -110,3 +110,18 @@ export function buildAttentionItems(
 
   return items.sort((a, b) => TONE_RANK[a.tone] - TONE_RANK[b.tone] || b.count - a.count);
 }
+
+/** Adds the approvals item from the authoritative approvals queue (owner payouts, outside payments, waivers, move-out notices). */
+export function withApprovalsItem(items: AttentionItem[], waiting: number | undefined): AttentionItem[] {
+  if (!waiting || waiting <= 0) return items;
+  const item: AttentionItem = {
+    id: "approvals",
+    label: "Waiting on your approval",
+    detail: `${waiting} item${waiting === 1 ? "" : "s"}: payouts, outside payments, waivers or move-out notices`,
+    href: "/approvals",
+    cta: "Decide",
+    tone: "warning",
+    count: waiting,
+  };
+  return [...items, item].sort((a, b) => TONE_RANK[a.tone] - TONE_RANK[b.tone] || b.count - a.count);
+}

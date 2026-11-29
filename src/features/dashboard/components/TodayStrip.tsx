@@ -1,13 +1,12 @@
 import { Link } from "react-router-dom";
-import { useAuth } from "@/features/auth/AuthContext";
+import { useCanSeePortfolioMoney } from "@/features/dashboard/lib/useCanSeePortfolioMoney";
 import { useCurrency } from "@/shared/hooks/useCurrency";
 import { useManagerTodayStrip } from "@/features/agency/lib/useAgencyMoney";
 import { cn } from "@/shared/lib/utils";
 
 /** One row that answers: what came in, what is late, what we hold for owners, what is waiting on me, what is empty. */
 export function TodayStrip() {
-  const { isSubmanager, submanagerPermissions } = useAuth();
-  const allowed = !isSubmanager || (!!submanagerPermissions?.can_view_invoices && !submanagerPermissions?.restrict_to_assigned_properties);
+  const allowed = useCanSeePortfolioMoney();
   const { formatCurrency } = useCurrency();
   const { data, isLoading, isError } = useManagerTodayStrip(allowed);
   if (!allowed || isError) return null;

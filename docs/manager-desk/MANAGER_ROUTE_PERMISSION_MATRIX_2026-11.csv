@@ -1,0 +1,70 @@
+role,path,component,redirect,protected,submanager_permission_required,in_sidebar_nav
+manager,/install,InstallApp,,no,(manager: none),no
+manager,/auth,,redirect->/,no,(manager: none),no
+manager,/landlord,,redirect->/,no,(manager: none),no
+manager,/tenant/login,,redirect->/,no,(manager: none),no
+manager,/tenant/signup,,redirect->/,no,(manager: none),no
+manager,/portal/*,,redirect->/,no,(manager: none),no
+manager,/,Dashboard,,yes,(manager: none),yes
+manager,/onboarding,OnboardingPage,,yes,(manager: none),no
+manager,/onboarding/manager,ManagerOnboardingPage,,yes,(manager: none),no
+manager,/dashboard/accountant,AccountantDashboard,,yes,(manager: none),no
+manager,/dashboard/maintenance,MaintenanceDashboard,,yes,(manager: none),no
+manager,/dashboard/leasing,LeasingDashboard,,yes,(manager: none),no
+manager,/dashboard/support,SupportDashboard,,yes,(manager: none),no
+manager,/payments,ManagerPaymentHistory,,yes,(manager: none),yes
+manager,/communications,,redirect->/,no,(manager: none),no
+manager,/platform-billing,ManagerPlatformBilling,,yes,(manager: none),yes
+manager,/my-billing,,redirect->/platform-billing,no,(manager: none),no
+manager,/my-contracts,,redirect->/platform-billing,no,(manager: none),no
+manager,/properties,Properties,,yes,(manager: none),yes
+manager,/properties/:id,PropertyDetail,,yes,(manager: none),no
+manager,/units,Units,,yes,(manager: none),yes
+manager,/tenants,Tenants,,yes,(manager: none),yes
+manager,/tenant-screening,TenantScreening,,yes,(manager: none),yes
+manager,/billing,Billing,,yes,(manager: none),yes
+manager,/maintenance,Maintenance,,yes,(manager: none),yes
+manager,/services,,redirect->/,no,(manager: none),no
+manager,/contracts,Contracts,,yes,(manager: none),yes
+manager,/leases,Leases,,yes,(manager: none),yes
+manager,/landlords,ManagerLandlords,,yes,(manager: none),yes
+manager,/vacation-notices,VacationNotices,,yes,(manager: none),yes
+manager,/reports,Reports,,yes,(manager: none),yes
+manager,/invites,Invites,,yes,(manager: none),yes
+manager,/water-billing,WaterBilling,,yes,(manager: none),yes
+manager,/statements,Statements,,yes,(manager: none),yes
+manager,/payouts,ManagerOwnerPayouts,,yes,(manager: none),yes
+manager,/approvals,ManagerApprovals,,yes,(manager: none),yes
+manager,/management-control,ManagementControl,,yes,(manager: none),yes
+manager,/management-rules,ManagementRules,,yes,(manager: none),yes
+manager,/settings,Settings,,yes,(manager: none),yes
+manager,*,NotFoundPage,,no,(manager: none),no
+submanager,/auth,,redirect->/,no,NONE - any submanager,no
+submanager,/landlord,,redirect->/,no,NONE - any submanager,no
+submanager,/,SubmanagerHome,,yes,NONE - any submanager,yes
+submanager,/dashboard/accountant,AccountantDashboard,,yes,view_invoices,no
+submanager,/dashboard/maintenance,MaintenanceDashboard,,yes,view_maintenance,no
+submanager,/dashboard/leasing,LeasingDashboard,,yes,view_leases,no
+submanager,/dashboard/support,SupportDashboard,,yes,view_tenants,no
+submanager,/payments,ManagerPaymentHistory,,yes,view_invoices,yes
+submanager,/communications,,redirect->/,no,NONE - any submanager,no
+submanager,/properties,Properties,,yes,view_properties,yes
+submanager,/properties/:id,PropertyDetail,,yes,view_properties,no
+submanager,/units,Units,,yes,view_properties,yes
+submanager,/tenants,Tenants,,yes,view_tenants,yes
+submanager,/tenant-screening,TenantScreening,,yes,view_tenants,yes
+submanager,/billing,Billing,,yes,view_invoices,yes
+submanager,/maintenance,Maintenance,,yes,view_maintenance,yes
+submanager,/services,,redirect->/,no,NONE - any submanager,no
+submanager,/contracts,Contracts,,yes,view_contracts,yes
+submanager,/leases,Leases,,yes,view_leases,yes
+submanager,/landlords,ManagerLandlords,,yes,view_properties,yes
+submanager,/vacation-notices,VacationNotices,,yes,view_tenants,yes
+submanager,/reports,Reports,,yes,view_invoices,yes
+submanager,/invites,Invites,,yes,view_tenants,yes
+submanager,/water-billing,WaterBilling,,yes,view_invoices,yes
+submanager,/statements,Statements,,yes,view_invoices,yes
+submanager,/payouts,ManagerOwnerPayouts,,yes,view_invoices,yes
+submanager,/approvals,ManagerApprovals,,yes,view_invoices,yes
+submanager,/settings,Settings,,yes,NONE - any submanager,yes
+submanager,*,NotFoundPage,,no,NONE - any submanager,no

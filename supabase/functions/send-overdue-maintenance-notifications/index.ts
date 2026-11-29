@@ -4,6 +4,7 @@ import { createClient } from "supabase/supabase-js@2";
 
 import { requireEnv, getEnv } from "../_shared/env.ts";
 import { rejectUnlessServiceOrCron } from "../_shared/assertCaller.ts";
+import { sendOnce, buildDedupKey } from "../_shared/notificationDedup.ts";
 const RESEND_API_KEY = getEnv("RESEND_API_KEY");
 
 function escapeHtml(unsafe: string): string {
@@ -223,11 +224,21 @@ Deno.serve(async (req: Request): Promise<Response> => {
         </html>
       `;
 
-      const sent = await sendEmail(
-        managerProfile.email,
-        `⚠️ ${requestCount} Overdue Maintenance Request${requestCount > 1 ? 's' : ''} Require Attention`,
-        htmlContent
+      // One digest per manager per day, so a re-run of the schedule cannot email twice.
+      let sent = false;
+      const guarded = await sendOnce(
+        supabaseAdmin,
+        buildDedupKey({ type: "overdue-maint-digest", subject: managerId, window: todayStr }),
+        async () => {
+          sent = await sendEmail(
+            managerProfile.email,
+            `⚠️ ${requestCount} Overdue Maintenance Request${requestCount > 1 ? 's' : ''} Require Attention`,
+            htmlContent
+          );
+          return sent ? "sent" : "rejected";
+        },
       );
+      if (!guarded.ran) continue;
 
       if (sent) {
         totalEmailsSent++;

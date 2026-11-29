@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { Switch } from '@/shared/components/ui/switch';
 import { errorToast } from "@/shared/lib/errorToast";
+import TenantSmsPreference from './TenantSmsPreference';
 import {
   User, Briefcase, Phone, AlertTriangle, Home,
   ShieldAlert, CheckCircle, Save, Edit2, Loader2,
@@ -257,6 +258,7 @@ const TenantProfilePanel: React.FC<TenantProfilePanelProps> = ({ tenant, onUpdat
 
   return (
     <div className="space-y-4">
+      <TenantSmsPreference tenantId={tenant.id} hasPhone={Boolean(profile?.phone ?? tenant.phone)} />
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           {profile?.risk_flag && profile.risk_flag !== 'clear' && (

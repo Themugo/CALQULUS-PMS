@@ -2,6 +2,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { logError } from '@/shared/lib/errorLogger';
 
 export interface ManagerDashboardStats {
+  /** Completed payment money not yet applied to an invoice or held as credit. */
+  unallocatedCash?: number;
   totalTenants: number;
   activeTenants: number;
   inactiveTenants: number;
@@ -235,8 +237,8 @@ async function supplementPartialStats(
       .in('priority', ['high', 'urgent']),
     supabase
       .from('deposit_refunds')
-      .select('id', { count: 'exact', head: true })
-      .eq('manager_id', managerId)
+      .select('id, tenants!inner(manager_id)', { count: 'exact', head: true })
+      .eq('tenants.manager_id', managerId)
       .eq('status', 'pending'),
     fetchExpectedRent(managerId, firstOfThisMonth, endOfThisMonth),
   ]);
@@ -278,11 +280,12 @@ async function countScopedMaintenance(
   propertyIds: string[],
   priorities?: string[],
 ): Promise<number> {
-  const { data: properties } = await supabase
+  const { data: properties, error: propertiesError } = await supabase
     .from('properties')
     .select('name')
     .eq('manager_id', managerId)
     .in('id', propertyIds);
+  if (propertiesError) throw propertiesError;
   const names = (properties ?? []).map((p) => p.name).filter(Boolean);
   if (names.length === 0) return 0;
 
@@ -295,8 +298,9 @@ async function countScopedMaintenance(
   if (priorities) {
     query = query.in('priority', priorities);
   }
-  const { count } = await query;
-  return count || 0;
+  const { count, error } = await query;
+  if (error) throw error;
+  return count ?? 0;
 }
 
 type CountResult = { count: number | null };
@@ -364,7 +368,7 @@ export async function fetchDashboardStatsFallback(
     overdueAmountQuery = overdueAmountQuery.in('tenant_id', tenantIds);
   }
 
-  let depositQuery = supabase.from('deposit_refunds').select('id', { count: 'exact', head: true }).eq('manager_id', managerId).eq('status', 'pending');
+  let depositQuery = supabase.from('deposit_refunds').select('id, tenants!inner(manager_id)', { count: 'exact', head: true }).eq('tenants.manager_id', managerId).eq('status', 'pending');
   if (tenantIds && tenantIds.length > 0) {
     depositQuery = depositQuery.in('tenant_id', tenantIds);
   }
@@ -398,10 +402,18 @@ export async function fetchDashboardStatsFallback(
     invoiceScopeEmpty ? Promise.resolve(EMPTY_COUNT) : overdueQuery,
     invoiceScopeEmpty ? Promise.resolve(EMPTY_ARREARS_ROWS) : overdueAmountQuery,
     propertiesQuery,
-    scoped ? countScopedMaintenance(managerId, propertyIds!) : supabase.from('maintenance_requests').select('id', { count: 'exact', head: true }).eq('manager_id', managerId).in('status', ['open', 'pending', 'in_progress']).then((r) => r.count || 0),
-    scoped ? countScopedMaintenance(managerId, propertyIds!, ['high', 'urgent']) : supabase.from('maintenance_requests').select('id', { count: 'exact', head: true }).eq('manager_id', managerId).in('status', ['open', 'pending', 'in_progress']).in('priority', ['high', 'urgent']).then((r) => r.count || 0),
+    scoped ? countScopedMaintenance(managerId, propertyIds!) : supabase.from('maintenance_requests').select('id', { count: 'exact', head: true }).eq('manager_id', managerId).in('status', ['open', 'pending', 'in_progress']).then((r) => { if (r.error) throw r.error; return r.count ?? 0; }),
+    scoped ? countScopedMaintenance(managerId, propertyIds!, ['high', 'urgent']) : supabase.from('maintenance_requests').select('id', { count: 'exact', head: true }).eq('manager_id', managerId).in('status', ['open', 'pending', 'in_progress']).in('priority', ['high', 'urgent']).then((r) => { if (r.error) throw r.error; return r.count ?? 0; }),
     invoiceScopeEmpty ? Promise.resolve(EMPTY_COUNT) : depositQuery,
   ]);
+
+  // A failed query must surface as an error, never as a quiet zero on a KPI.
+  for (const r of [
+    tenantsResult, activeTenantsResult, inactiveTenantsResult, newTenantsResult, activeLeasesResult, expiringLeasesResult,
+    paidInvoicesResult, prevMonthResult, pendingInvoicesResult, overdueInvoicesResult, overdueAmountResult, propertiesResult, depositRefundsResult,
+  ] as Array<{ error?: unknown } | null>) {
+    if (r && r.error) throw r.error;
+  }
 
   const revenueMTD = sumAmounts(paidInvoicesResult.data as AmountRow[] | null);
   const revenuePrev = sumAmounts(prevMonthResult.data as AmountRow[] | null);
@@ -446,7 +458,7 @@ export async function fetchDashboardStatsFallback(
   };
 }
 
-export async function fetchManagerDashboardStats(
+async function fetchManagerDashboardStatsBase(
   managerId: string,
   scope?: ManagerDashboardScope,
 ): Promise<ManagerDashboardStats> {
@@ -475,4 +487,81 @@ export async function fetchManagerDashboardStats(
   }
 
   return fetchDashboardStatsFallback(managerId);
+}
+
+/**
+ * Cash actually received this month: completed payment_transactions by
+ * completed_at (same source as the Today strip). Unlike paid-invoice totals it
+ * includes partial payments. Scope comes from the authenticated manager id and
+ * (for restricted sub-managers) the server-derived assigned property list; RLS
+ * still enforces the real boundary. Returns null on error so callers keep the
+ * invoice-based figure instead of showing a misleading zero.
+ */
+export async function fetchCashCollectedThisMonth(
+  managerId: string,
+  propertyIds?: string[],
+): Promise<number | null> {
+  if (propertyIds && propertyIds.length === 0) return 0;
+  const { firstOfThisMonth } = monthBounds();
+  let q = supabase
+    .from('payment_transactions')
+    .select('amount, allocated_amount, credit_amount')
+    .eq('manager_id', managerId)
+    .eq('status', 'completed')
+    .gte('completed_at', firstOfThisMonth);
+  if (propertyIds) q = q.in('property_id', propertyIds);
+  const { data, error } = await q;
+  if (error) {
+    logError('fetchCashCollectedThisMonth', error);
+    return null;
+  }
+  // Rent applied to invoices; advance/overpayment credit is not rent collected.
+  return (
+    (data as { amount: number | null; allocated_amount: number | null; credit_amount: number | null }[] | null) ?? []
+  ).reduce((sum, r) => sum + Number(r.allocated_amount ?? Number(r.amount ?? 0) - Number(r.credit_amount ?? 0)), 0);
+}
+
+export async function fetchUnallocatedCash(
+  managerId: string,
+  propertyIds?: string[],
+): Promise<number | null> {
+  if (propertyIds && propertyIds.length === 0) return 0;
+  let q = supabase
+    .from('payment_transactions')
+    .select('amount, allocated_amount, credit_amount')
+    .eq('manager_id', managerId)
+    .eq('status', 'completed')
+    .not('allocated_amount', 'is', null)
+    .limit(5000);
+  if (propertyIds) q = q.in('property_id', propertyIds);
+  const { data, error } = await q;
+  if (error) {
+    logError('fetchUnallocatedCash', error);
+    return null;
+  }
+  return (
+    (data as { amount: number | null; allocated_amount: number | null; credit_amount: number | null }[] | null) ?? []
+  ).reduce((sum, r) => {
+    const gap = Number(r.amount ?? 0) - Number(r.allocated_amount ?? 0) - Number(r.credit_amount ?? 0);
+    return gap > 0.005 ? sum + gap : sum;
+  }, 0);
+}
+
+export async function fetchManagerDashboardStats(
+  managerId: string,
+  scope?: ManagerDashboardScope,
+): Promise<ManagerDashboardStats> {
+  const base = await fetchManagerDashboardStatsBase(managerId, scope);
+  const assigned = shouldSkipUnscopedDashboardRpc(scope) ? (scope?.assignedPropertyIds ?? []) : undefined;
+  const [cash, unallocated] = await Promise.all([
+    fetchCashCollectedThisMonth(managerId, assigned),
+    fetchUnallocatedCash(managerId, assigned),
+  ]);
+  const withGap = unallocated === null ? base : { ...base, unallocatedCash: unallocated };
+  if (cash === null) return withGap;
+  return {
+    ...withGap,
+    collectedRent: cash,
+    collectionRate: deriveCollectionRate(cash, base.expectedRent),
+  };
 }

@@ -86,7 +86,16 @@ export function useAgencyApprovalsQueue() {
         ? await (supabase as any).rpc("get_agency_approvals_queue", { p_agency_id: agencyId })
         : await (supabase as any).rpc("get_manager_approvals_queue");
       if (error) throw error;
-      return data as AgencyApprovalsQueue;
+      // Normalise: a partial/older RPC payload must never crash the page.
+      const q = (data ?? {}) as Partial<AgencyApprovalsQueue>;
+      return {
+        ...q,
+        evidence: q.evidence ?? [],
+        manager_evidence: q.manager_evidence ?? [],
+        adjustments: q.adjustments ?? [],
+        payouts: q.payouts ?? [],
+        notices: q.notices ?? [],
+      } as AgencyApprovalsQueue;
     },
   });
 }

@@ -3,6 +3,7 @@ import { withMiddleware, errorResponse } from "../_shared/middleware.ts";
 import { sendSms, tryFormatPhoneNumber, type SmsRecipient } from "../_shared/sms.ts";
 import { planIncludes } from "../_shared/planFeatures.ts";
 import { resolveEffectiveManagerIds } from "../_shared/notifyAuthz.ts";
+import { sendOnce, buildDedupKey, type SendOutcome } from "../_shared/notificationDedup.ts";
 
 interface BulkSMSRequest {
   recipients: SmsRecipient[];
@@ -74,22 +75,57 @@ serve(
         scopedRecipients = recipients.filter((r) => ownedPhones.has(tryFormatPhoneNumber(r.phoneNumber)));
       }
 
-      if (!scopedRecipients.length) throw errorResponse("None of the supplied recipients are your own tenants", 403);
+      // Duplicate-send guard within one request: the same number is messaged once.
+      const seenNumbers = new Set<string>();
+      scopedRecipients = scopedRecipients.filter((r) => {
+        const key = tryFormatPhoneNumber(r.phoneNumber) ?? r.phoneNumber;
+        if (seenNumbers.has(key)) return false;
+        seenNumbers.add(key);
+        return true;
+      });
+
+      if (!scopedRecipients.length) throw errorResponse("None of the supplied recipients can be messaged (not your tenants)", 403);
 
       const results: SMSResult[] = [];
+      const utcHour = new Date().toISOString().slice(0, 13); // dedup window: one identical message per tenant per hour
       for (const recipient of scopedRecipients) {
         const body = customMessages?.[recipient.phoneNumber] ?? message;
+        const bodyHash = Array.from(
+          new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body))),
+        ).slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("");
+        const phoneKey = tryFormatPhoneNumber(recipient.phoneNumber) ?? recipient.phoneNumber;
+        let captured: SMSResult | null = null;
         try {
-          const result = await sendSms(recipient.phoneNumber, body, { category: "reminder" });
-          const hasBooleanStatus = typeof result.success === "boolean";
-          results.push({
-            phoneNumber: result.to,
-            name: recipient.name,
-            success: hasBooleanStatus ? result.success : false,
-            provider: result.provider,
-            messageId: result.messageId,
-            error: hasBooleanStatus ? result.error : MISSING_SINGLE_STATUS_ERROR,
-          });
+          const guarded = await sendOnce(
+            ctx.supabase,
+            buildDedupKey({ type: "bulk-sms", subject: `${ctx.user?.id ?? "svc"}-${phoneKey}-${bodyHash}`, window: utcHour }),
+            async (): Promise<SendOutcome> => {
+              const result = await sendSms(recipient.phoneNumber, body, { category: "reminder" });
+              const hasBooleanStatus = typeof result.success === "boolean";
+              captured = {
+                phoneNumber: result.to,
+                name: recipient.name,
+                success: hasBooleanStatus ? result.success : false,
+                provider: result.provider,
+                messageId: result.messageId,
+                error: hasBooleanStatus ? result.error : MISSING_SINGLE_STATUS_ERROR,
+              };
+              if (!hasBooleanStatus) return "unknown";
+              return result.success ? "sent" : "rejected";
+            },
+          );
+          if (!guarded.ran) {
+            results.push({
+              phoneNumber: recipient.phoneNumber,
+              name: recipient.name,
+              success: false,
+              error: guarded.skipped === "dedup_error"
+                ? "Could not verify this message was not already sent, so it was not sent"
+                : "This identical message was already sent to this tenant in the last hour",
+            });
+          } else if (captured as SMSResult | null) {
+            results.push(captured as SMSResult);
+          }
         } catch (error) {
           results.push({
             phoneNumber: recipient.phoneNumber,
@@ -111,7 +147,7 @@ serve(
           total: scopedRecipients.length,
           success: successCount,
           failed: scopedRecipients.length - successCount,
-          skippedNotOwnTenant: recipients.length - scopedRecipients.length,
+          skippedNotOwnTenantOrDuplicate: recipients.length - scopedRecipients.length
         },
         results,
       };

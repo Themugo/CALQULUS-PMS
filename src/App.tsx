@@ -7,6 +7,7 @@ import { MobileInstallBanner } from "@/shared/components/ui/mobile-install-banne
 import { PushNotificationPrompt } from "@/shared/components/ui/push-notification-prompt";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth, type AppRole } from "@/features/auth/AuthContext";
+import { PropertyScopeProvider } from "@/features/properties/lib/PropertyScope";
 import { ViewOnlyProvider } from "@/shared/contexts/ViewOnlyContext";
 import { ThemeProvider } from "@/shared/contexts/ThemeContext";
 import ProtectedRoute from "@/shared/components/ProtectedRoute";
@@ -327,6 +328,7 @@ const App = () => (
         <BrowserRouter>
           <AuthProvider>
             <PortalIdentityProvider>
+              <PropertyScopeProvider>
               <WhiteLabelProvider>
               <ErrorBoundary fallback={null}>
                 <PushNotificationPrompt />
@@ -337,6 +339,7 @@ const App = () => (
               </ErrorBoundary>
               <DevPortalSwitcher />
               </WhiteLabelProvider>
+              </PropertyScopeProvider>
             </PortalIdentityProvider>
           </AuthProvider>
         </BrowserRouter>
