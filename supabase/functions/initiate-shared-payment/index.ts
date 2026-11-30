@@ -139,6 +139,15 @@ serve(withMiddleware({
   });
   if (partyError || !party?.id) throw errorResponse('Could not create payer record', 500);
 
+  // Refuse a second prompt while one is still in flight for the same bills (fresh window
+  // only, so an abandoned prompt does not block the link for long). Best-effort: a unique
+  // index would be needed to make this race-free (see docs/landlord-desk/LANDLORD_AUDIT.md).
+  const inflightSince = new Date(Date.now() - 3 * 60 * 1000).toISOString();
+  const { data: inflight } = await ctx.supabase.from('payment_transactions')
+    .select('id').in('invoice_id', payable.map((r: any) => r.invoice_id))
+    .in('status', ['initiating', 'pending']).gte('initiated_at', inflightSince).limit(1);
+  if (inflight?.length) throw errorResponse('A payment prompt for these bills is already in progress. Please complete it on your phone or wait a few minutes.', 409);
+
   const { data: tx, error: txError } = await ctx.supabase.from('payment_transactions').insert({
     invoice_id: primary.invoice_id, tenant_id: invoice.tenant_id, manager_id: managerId, landlord_id: landlordId,
     payment_receiver_type: receiverType, unit_id: invoice.unit_id, property_id: invoice.property_id,

@@ -22,9 +22,16 @@ Method: scratch Postgres (all migrations + fixtures: 2 managers, 2 landlords, te
 | 7 | process-payment | Low | Service-key compare was not timing-safe | `isServiceRoleRequest` |
 
 ## Still open (not fixed)
-- initiate-shared-payment: link is consumed after the STK push; parallel requests can prompt the same bills (Medium). Needs an atomic reservation (schema/RPC change, requires your approval).
+- initiate-shared-payment: PARTLY FIXED. A second prompt is now refused (409) while a pending/initiating transaction from the last 3 minutes exists for the same bills (source only, no schema change). Not race-free for truly simultaneous requests; that needs a unique index / reservation RPC (schema change, needs your approval). Overlap on non-primary invoices is also not caught.
 - send-bank-details-notification: names in the email are client-supplied text (Low).
 - initiate-shared-payment: payer-supplied phone can receive a prompt (Low, rate limited).
 - create-agency-landlord-account: `pendingLandlordConsent` message but no consent email; account created with `email_confirm: true` (Low).
 - Landlord screens not exercised in a browser with populated data (same backend limitation as the manager desk).
 - Edge functions are not type-checked by tsc; run `deno check` locally before deploying.
+
+## Round 2 additions (2026-11-30)
+- `landlord_messages`: direct writes by `authenticated` are blocked by grants (SELECT only); sending/marking read goes through `send_landlord_message_atomic` / `mark_landlord_messages_read_atomic`, which validate property link and recipient. No finding. (I briefly suspected the FOR ALL policy was open; testing disproved it.)
+- `landlord_bank_details`: landlord can change their own payout destination freely; managers can read it. Payout RPC snapshots the destination when marked paid. There is no change-notification or cooling-off step - consider one (product decision).
+- Payout edge functions now take the caller-JWT client from `_shared/auth.ts` (`callerRpcClient`), keeping the "no direct createClient in high-risk functions" test intact.
+- Observation: `authenticated` holds TRUNCATE/REFERENCES/TRIGGER table grants on scratch (Supabase defaults); not reachable through the REST API, but worth revoking in a future hardening migration.
+- Full suite: 2088 passed, 1 failed (the createClient policy test, fixed above and re-run green).

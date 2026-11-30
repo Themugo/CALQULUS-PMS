@@ -228,3 +228,11 @@ describe("Landlord audit: edge function hardening", () => {
     }
   });
 });
+
+describe("Shared payment in-flight guard", () => {
+  it("rejects a second prompt while one is pending for the same bills", () => {
+    const s = read("supabase/functions/initiate-shared-payment/index.ts");
+    expect(s).toContain("already in progress");
+    expect(s).toMatch(/\.in\('status', \['initiating', 'pending'\]\)/);
+  });
+});

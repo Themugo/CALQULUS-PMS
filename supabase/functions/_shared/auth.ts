@@ -170,3 +170,14 @@ export function requireUserEmail(auth: AuthContext | AuthError): string {
   }
   return auth.user.email;
 }
+
+/**
+ * Client that carries the caller's own JWT. Use it for RPCs that authorise via
+ * auth.uid(); the service-role client has no uid and would fail (or skip) those checks.
+ */
+export function callerRpcClient(req: Request) {
+  return createClient(getEnv("SUPABASE_URL"), getEnv("SUPABASE_ANON_KEY"), {
+    global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+    auth: { persistSession: false },
+  });
+}
