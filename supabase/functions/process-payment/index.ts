@@ -25,6 +25,7 @@ import { getCorsHeaders, preflightResponse } from "../_shared/cors.ts";
 import { serve } from "std/http/server.ts";
 import { createClient } from "supabase/supabase-js@2";
 import { requireEnv } from "../_shared/env.ts";
+import { isServiceRoleRequest } from "../_shared/assertCaller.ts";
 import { recordWebhookFailure } from "../_shared/webhookHelpers.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { isPositiveMoney, roundMoney } from "../_shared/money.ts";
@@ -114,9 +115,10 @@ serve(async (req) => {
     //   (c) Manager UI via RecordPaymentDialog (user JWT)
     // We accept both paths but validate accordingly.
     const authHeader = req.headers.get("Authorization") ?? "";
-    const isServiceCall = authHeader === `Bearer ${SERVICE_KEY}`;
+    const isServiceCall = isServiceRoleRequest(req);
 
     let callerUserId: string | null = null;
+    let trustedPropertyId: string | undefined;
 
     if (!isServiceCall) {
       // JWT path — validate caller is a manager or submanager
@@ -185,9 +187,15 @@ serve(async (req) => {
       }
       if ((callerRoleRow as any)?.role === "submanager") {
         const { data: perms } = await supabase.from("submanager_permissions")
-          .select("restrict_to_assigned_properties")
+          .select("restrict_to_assigned_properties, can_record_payments")
           .eq("submanager_user_id", callerUserId)
+          .eq("manager_id", effectiveManagerId)
           .maybeSingle();
+        // The RPC permission check is bypassed under the service role, so enforce it here.
+        if (!(perms as any)?.can_record_payments) {
+          return new Response(JSON.stringify({ error: "Forbidden: you do not have permission to record payments" }),
+            { status: 403, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } });
+        }
         if ((perms as any)?.restrict_to_assigned_properties) {
           const { data: assigned } = await supabase.from("submanager_property_assignments")
             .select("property_id")
@@ -202,6 +210,7 @@ serve(async (req) => {
       }
       // Never persist a caller-supplied managerId on the JWT path.
       managerId = effectiveManagerId;
+      trustedPropertyId = ((tenantOwner as any).property_id as string | null) ?? undefined;
     }
 
     // Third-party payer / multi-tenant STK prompts finish through their own atomic path.
@@ -295,10 +304,10 @@ serve(async (req) => {
       invoiceId,
       invoiceIds,
       unitId,
-      propertyId,
+      propertyId: isServiceCall ? propertyId : trustedPropertyId,
       unitNumber,
       phone: tenantPhone ?? undefined,
-      recordedBy,
+      recordedBy: isServiceCall ? recordedBy : (callerUserId ?? undefined),
       notes,
       transactionId,
     });

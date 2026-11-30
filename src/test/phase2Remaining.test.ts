@@ -186,3 +186,45 @@ describe("Cold deep link", () => {
     expect(s).toContain("!devAccessEnabled && userRolesList.length === 0 && !currentRoleName");
   });
 });
+
+describe("Migration 049: broadcast needs notice permission", () => {
+  it("requires can_send_notices for sub-managers", () => {
+    expect(read("supabase/migrations/20260909000049_broadcast_requires_notice_permission.sql")).toContain("COALESCE(sp.can_send_notices,false)");
+  });
+});
+
+describe("Migration 050: pinned search_path", () => {
+  it("only alters search_path, never function bodies", () => {
+    const sql = read("supabase/migrations/20260909000050_pin_definer_search_path.sql");
+    const lines = sql.split("\n").filter((l) => l && !l.startsWith("--"));
+    expect(lines.length).toBeGreaterThan(5);
+    for (const l of lines) expect(l).toMatch(/^ALTER FUNCTION .* SET search_path = public;$/);
+  });
+});
+
+describe("Landlord audit: edge function hardening", () => {
+  it("process-payment enforces can_record_payments and derives property/actor on the JWT path", () => {
+    const s = read("supabase/functions/process-payment/index.ts");
+    expect(s).toContain("can_record_payments");
+    expect(s).toContain("propertyId: isServiceCall ? propertyId : trustedPropertyId");
+    expect(s).toContain("recordedBy: isServiceCall ? recordedBy : (callerUserId ?? undefined)");
+  });
+  it("statements are limited to the calling manager's own properties and hide tenants from landlords", () => {
+    const s = read("supabase/functions/generate-landlord-statement/index.ts");
+    expect(s).toContain("linksQuery.eq(\"manager_id\"");
+    expect(s).toContain("legacyQuery.eq(\"manager_id\"");
+    expect(s).toContain("const { tenants: _omit, ...inv } = p.invoices");
+  });
+  it("bank-detail notices are manager-only (no webhost, no sub-manager)", () => {
+    const s = read("supabase/functions/send-bank-details-notification/index.ts");
+    expect(s).toContain('role !== "manager"');
+    expect(s).not.toMatch(/"webhost"\]\.includes/);
+  });
+  it("payout functions call the RPCs with the caller's JWT, not the service role", () => {
+    for (const f of ["create-payout", "execute-payout"]) {
+      const s = read(`supabase/functions/${f}/index.ts`);
+      expect(s).toContain("callerRpcClient(req).rpc(");
+      expect(s).not.toMatch(/\bsupabase\.rpc\("(create_payout_request_atomic|transition_payout_request_atomic)"/);
+    }
+  });
+});

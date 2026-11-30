@@ -3,6 +3,17 @@ import { getCorsHeaders, preflightResponse } from "../_shared/cors.ts";
 import { authenticateUser } from "../_shared/auth.ts";
 import { checkRoleAccess } from "../_shared/authorization.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
+import { createClient } from "supabase/supabase-js@2";
+import { getEnv } from "../_shared/env.ts";
+
+// The payout RPCs authorise through auth.uid(); the service-role client has no
+// uid, so call them with a client that carries the caller's own JWT.
+function callerRpcClient(req: Request) {
+  return createClient(getEnv("SUPABASE_URL"), getEnv("SUPABASE_ANON_KEY"), {
+    global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+    auth: { persistSession: false },
+  });
+}
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return preflightResponse(req);
@@ -46,7 +57,7 @@ serve(async (req) => {
       });
     }
 
-    const { data: approved, error: claimErr } = await supabase.rpc("transition_payout_request_atomic", {
+    const { data: approved, error: claimErr } = await callerRpcClient(req).rpc("transition_payout_request_atomic", {
       p_payout_id: payoutId,
       p_target_status: "approved",
     });

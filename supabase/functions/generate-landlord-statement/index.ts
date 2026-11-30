@@ -49,13 +49,20 @@ serve(async (req) => {
 
     // Properties this landlord owns: the property_landlords link (supports
     // co-owners, with revenue_share_pct) plus the legacy properties.landlord_id.
-    const { data: links } = await supabase
+    // A manager caller only sees the properties THEY manage for this landlord; a
+    // shared landlord's other managers' income and tenants stay out of the statement.
+    const managerOnly = !!gate.userId && gate.userId !== landlordId;
+    let linksQuery = supabase
       .from("property_landlords")
       .select("property_id, revenue_share_pct")
       .eq("landlord_user_id", landlordId);
+    if (managerOnly) linksQuery = linksQuery.eq("manager_id", gate.userId as string);
+    const { data: links } = await linksQuery;
     const shareByProperty = new Map<string, number>();
     for (const l of links || []) shareByProperty.set(l.property_id, Number(l.revenue_share_pct ?? 100));
-    const { data: legacyProps } = await supabase.from("properties").select("id").eq("landlord_id", landlordId);
+    let legacyQuery = supabase.from("properties").select("id").eq("landlord_id", landlordId);
+    if (managerOnly) legacyQuery = legacyQuery.eq("manager_id", gate.userId as string);
+    const { data: legacyProps } = await legacyQuery;
     for (const p of legacyProps || []) if (!shareByProperty.has(p.id)) shareByProperty.set(p.id, 100);
 
     let propIds = [...shareByProperty.keys()];
@@ -86,8 +93,16 @@ serve(async (req) => {
       .in("property_id", propIds)
       .or(`and(completed_at.gte.${start},completed_at.lt.${nextStart}),and(completed_at.is.null,created_at.gte.${start},created_at.lt.${nextStart})`);
 
-    const { data: payments, error: paymentsError } = await paymentsQuery;
+    const { data: rawPayments, error: paymentsError } = await paymentsQuery;
     if (paymentsError) throw paymentsError;
+    // Landlords never receive tenant names/units.
+    const payments = gate.userId && gate.userId === landlordId
+      ? (rawPayments || []).map((p: any) => {
+          if (!p.invoices) return p;
+          const { tenants: _omit, ...inv } = p.invoices;
+          return { ...p, invoices: inv };
+        })
+      : rawPayments;
 
     // Deductions (commissions, expenses) are configured per property: active, recurring rows
     // on this landlord's properties. (The table has no landlord or date columns, so the

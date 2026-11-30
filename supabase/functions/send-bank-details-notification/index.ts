@@ -51,7 +51,8 @@ serve(async (req: Request): Promise<Response> => {
 
     const { data: roleRow } = await supabaseAdmin
       .from("user_roles").select("role").eq("user_id", user.id).maybeSingle();
-    if (!["manager", "submanager", "webhost"].includes((roleRow as { role?: string } | null)?.role ?? "")) {
+    // Payment-redirection notices are manager-only: no platform admin (tenant firewall) and no sub-managers.
+    if ((roleRow as { role?: string } | null)?.role !== "manager") {
       return new Response(JSON.stringify({ error: "Forbidden: manager role required" }),
         { status: 403, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } });
     }
@@ -91,7 +92,7 @@ serve(async (req: Request): Promise<Response> => {
         { status: 404, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } });
     }
 
-    if (roleRow?.role !== "webhost" && bankDetails.manager_id !== effectiveManagerId) {
+    if (bankDetails.manager_id !== effectiveManagerId) {
       return new Response(JSON.stringify({ error: "Forbidden: not your bank account" }),
         { status: 403, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } });
     }
