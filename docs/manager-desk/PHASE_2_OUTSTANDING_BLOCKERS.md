@@ -43,3 +43,11 @@ Stage 6 responsive and accessibility audit; browser-level manager lifecycle test
 | Wider sub-manager pattern | FIXED on scratch (unapplied live) | Migration 048: `submanager_allows(manager, sub, permission)` replaces membership-only checks in ~82 RPCs and 13 RLS policies; payout/assurance/landlord/property-config RPCs are manager-only. Residual membership uses are team rosters, manager-management RPCs, `auto_assign`, `create_broadcast_campaign_atomic`, `get_org_brand`. **Behaviour change:** restricted sub-managers lose these RPCs until a property-aware check exists. |
 | Extra finding | FIXED in 048 | `lease_renewal_cases` select/update policies compared `ms.manager_id = ms.manager_id` (always true): any sub-manager of any manager could read/update all renewal cases. |
 | Unallocated cash | FIXED (source) | Dashboard Collections tab shows an "Unallocated cash" card from completed transactions where amount − allocated − credit > 0. |
+
+## Update 2026-11-30
+
+| Item | Status | Detail |
+|---|---|---|
+| Cold deep link | FIXED (source), verified in browser | Root cause: on cold load the route re-pick effect in `AuthContext.tsx` ran with `user` set but roles not yet loaded, so `pickRoleForPath` returned the "unassigned" tenant fallback; the tenant wildcard redirected to `/portal`, and when the manager role arrived the original URL was gone (landed on `/`). Fix: skip the re-pick until a role or role list exists (non-dev). Evidence (`evidence/cold-deep-link-check.cjs`, manager cold-loading `/payouts`, `/approvals`, `/tenants`, `/properties`): BEFORE every route ended at `/`; AFTER every route stays put. Mock backend with real Postgres RPCs; not a live project. |
+| Populated browser checks | PARTIAL | PostgREST cannot be built or downloaded here (source only; no GHC, no docker daemon, release assets 403). Cold-load of populated manager screens now verified for 4 routes; filter/embed-heavy pages still need your own project. |
+| Live evidence | BLOCKED | Live project times out again (retried 2026-11-30). Needs you to run the runbook. |

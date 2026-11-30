@@ -406,6 +406,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const userRolesKey = userRolesList.map(r => r.role).join(',');
   useEffect(() => {
     if (!user?.id) return;
+    // Cold load: roles have not arrived yet. Re-picking now would invent the
+    // "unassigned" tenant fallback, route a manager deep link through the
+    // tenant wildcard to /portal, and lose the original URL.
+    if (!devAccessEnabled && userRolesList.length === 0 && !currentRoleName) return;
     const newlyPicked = resolveRole(userRolesList, location.pathname, user.id);
     if (newlyPicked && newlyPicked.role !== currentRoleName) {
       setUserRole(newlyPicked);
@@ -425,7 +429,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.pathname, user?.id, currentRoleName, userRolesKey, resolveRole, fetchWebhostPermissions, fetchPlatformAdminInfo, fetchSubmanagerPermissions, fetchLandlordPropertyIds]);
+  }, [location.pathname, user?.id, currentRoleName, userRolesKey, devAccessEnabled, resolveRole, fetchWebhostPermissions, fetchPlatformAdminInfo, fetchSubmanagerPermissions, fetchLandlordPropertyIds]);
 
   const signIn = useCallback(async (email: string, password: string) => {
     try {

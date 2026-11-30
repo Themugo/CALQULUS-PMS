@@ -179,3 +179,10 @@ describe("Unallocated cash visibility", () => {
     expect(read("src/features/dashboard/pages/Dashboard.tsx")).toContain('data-testid="unallocated-cash"');
   });
 });
+
+describe("Cold deep link", () => {
+  it("does not re-pick the unassigned tenant fallback before roles load", () => {
+    const s = read("src/features/auth/AuthContext.tsx");
+    expect(s).toContain("!devAccessEnabled && userRolesList.length === 0 && !currentRoleName");
+  });
+});
