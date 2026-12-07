@@ -63,7 +63,7 @@ export default function AgencyClients() {
     },
     onSuccess: (result) => {
       setActivationNotice(result.pendingLandlordConsent
-        ? "If this landlord can be added, they will receive an email with next steps."
+        ? "Nothing was linked. If this email belongs to an existing landlord, they are never linked automatically: send them an invitation instead."
         : result.activationEmailSent
           ? "We emailed a secure activation link to the landlord. You never see their password or the link."
           : "The account was created, but the activation email could not be sent. Ask the landlord to use password reset, or contact support.");

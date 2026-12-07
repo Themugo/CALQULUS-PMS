@@ -1,9 +1,10 @@
 {
-  "generatedAt": "2026-09-04T06:31:03.736Z",
+  "generatedAt": "2026-12-06T17:03:32.923Z",
   "checks": [
     {
       "name": "prod",
-      "status": "PASS"
+      "status": "FAIL",
+      "detail": " SITE_URL\n  send-manager-contract-notification: RESEND_API_KEY\n  send-manager-invoice-notification: RESEND_API_KEY, SITE_URL\n  send-manager-receipt-email: RESEND_API_KEY\n  send-monthly-report: RESEND_API_KEY\n  send-overdue-maintenance-notifications: RESEND_API_KEY\n  send-overdue-notifications: RESEND_API_KEY\n  send-payment-confirmation: RESEND_API_KEY\n  send-payment-reminders: AFRICASTALKING_API_KEY, AFRICASTALKING_USERNAME, PHONE_NUMBER_ID, RESEND_API_KEY, WHATSAPP_ACCESS_TOKEN\n  send-property-assignment-notification: RESEND_API_KEY\n  send-receipt-email: RESEND_API_KEY\n  send-receipt-status-notification: AT_API_KEY, AT_USERNAME, RESEND_API_KEY\n  send-signature-notification: RESEND_API_KEY\n  send-tenant-invitation: PHONE_NUMBER_ID, RESEND_API_KEY, SITE_URL, WHATSAPP_ACCESS_TOKEN\n  send-tenant-notice: RESEND_API_KEY\n  send-welcome-email: SITE_URL\n  send-whatsapp-notification: META_PHONE_NUMBER_ID, META_WHATSAPP_TOKEN, TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_FROM, WHATSAPP_SMS_FALLBACK\n  sms-inbound-webhook: SMS_INBOUND_PUBLIC_URL, SMS_INBOUND_SECRET, TWILIO_AUTH_TOKEN\n  stripe-webhook: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET\n  unsubscribe: UNSUBSCRIBE_SIGNING_SECRET\n"
     },
     {
       "name": "security",
@@ -19,8 +20,7 @@
     },
     {
       "name": "migration",
-      "status": "FAIL",
-      "detail": "\n> calqulus-pms@1.0.0 audit:migration-chain\n> node scripts/audit-migration-chain.mjs\n\nmigration-chain-audit: 169 SQL migrations inspected\n- Known historical duplicate versions: 10\n- Unexpected duplicate versions: 1\n- Known historical malformed filenames: 3\n- Ordering warnings: 0\n"
+      "status": "PASS"
     },
     {
       "name": "staging",
@@ -45,10 +45,13 @@
     {
       "name": "release-evidence",
       "status": "FAIL",
-      "detail": "\n> calqulus-pms@1.0.0 audit:release-evidence\n> node scripts/audit-release-evidence.mjs\n\nrelease-evidence-audit: BLOCKED\n- missing: releaseCommit, stagingMigrationRun, stagingSmokeRun, stagingRestoreRun, productionApproval\n"
+      "detail": "\n> calqulus-pms@1.0.0 audit:release-evidence\n> node scripts/audit-release-evidence.mjs\n\nrelease-evidence-audit: BLOCKED\n- missing or invalid: releaseCommit, stagingMigrationRun, stagingSmokeRun, stagingRestoreRun, productionApproval\n  - releaseCommit: is missing or empty\n  - stagingMigrationRun.timestamp: is empty\n  - stagingMigrationRun.target: is empty\n  - stagingMigrationRun.operator: is empty\n  - stagingMigrationRun.outcome: is empty\n  - stagingSmokeRun.timestamp: is empty\n  - stagingSmokeRun.target: is empty\n  - stagingSmokeRun.operator: is empty\n  - stagingSmokeRun.outcome: is empty\n  - stagingRestoreRun.timestamp: is empty\n  - stagingRestoreRun.recoveryPoint: is empty\n  - stagingRestoreRun.restoreTarget: is empty\n  - stagingRestoreRun.operator: is empty\n  - stagingRestoreRun.outcome: is empty\n  - productionApproval.timestamp: is empty\n  - productionApproval.approver: is empty\n  - productionApproval.decision: is empty\n"
     }
   ],
   "status": "BLOCKED",
+  "limitations": [
+    "Evidence freshness policy is UNRESOLVED (no EVIDENCE_MAX_AGE_DAYS); evidence age is not verified. A PASS here is not a release approval."
+  ],
   "externalGates": [
     "live migration history reconciliation",
     "staging migration execution",

@@ -52,6 +52,7 @@ interface PortalLoginLayoutProps {
   description: string;
   features?: Array<{ icon: ComponentType<{ className?: string }>; label: string; text: string }>;
   trustLabel?: string;
+  layoutVariant?: "default" | "landlord" | "tenant";
   children: ReactNode;
 }
 
@@ -66,6 +67,7 @@ export function PortalLoginLayout({
   description,
   features = [],
   trustLabel = "Secure workspace · Connected property operations",
+  layoutVariant = "default",
   children,
 }: PortalLoginLayoutProps) {
   const { data = DEFAULT_PUBLIC_SITE_CONFIG } = usePublicSiteConfig();
@@ -75,47 +77,51 @@ export function PortalLoginLayout({
   const resolvedAccent = identity?.primaryHex || accentHex;
   const resolvedBackgroundImage = identity?.backgroundImageUrl || backgroundImage;
   const resolvedPortalName = identity?.shortName || portalName;
-  const resolvedSlogan = slogan || identity?.tagline || description;
+  const resolvedSlogan = identity?.tagline || slogan || description;
+  const isLandlordLayout = layoutVariant === "landlord";
+  const isTenantLayout = layoutVariant === "tenant";
   return (
-    <div className="relative min-h-screen w-full overflow-hidden text-white" {...portalSurfaceProps(portalId)}>
+    <div className={`relative min-h-screen w-full overflow-hidden text-white ${isLandlordLayout ? "bg-[#102B4D]" : isTenantLayout ? "bg-[#073B3A]" : ""}`} data-login-layout={layoutVariant} {...portalSurfaceProps(portalId)}>
       <div className="absolute inset-0" aria-hidden>
-        <img src={resolvedBackgroundImage} alt="" loading="eager" decoding="async" className="h-full w-full object-cover object-center" />
+        <img src={resolvedBackgroundImage} alt="" loading="eager" decoding="async" className={`h-full w-full object-cover ${isLandlordLayout ? "object-[58%_center]" : "object-center"}`} />
         <div
           className="absolute inset-0"
           style={{
-            background: `linear-gradient(105deg, ${resolvedAccent}E8 0%, ${resolvedAccent}B8 29%, ${resolvedAccent}55 53%, rgba(7,21,47,0.18) 73%, rgba(7,21,47,0.56) 100%)`,
+            background: isLandlordLayout
+              ? `linear-gradient(105deg, ${resolvedAccent}F2 0%, ${resolvedAccent}D8 30%, ${resolvedAccent}8A 56%, rgba(7,21,47,0.42) 100%)`
+              : `linear-gradient(105deg, ${resolvedAccent}E8 0%, ${resolvedAccent}B8 29%, ${resolvedAccent}55 53%, rgba(7,21,47,0.18) 73%, rgba(7,21,47,0.56) 100%)`,
           }}
         />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_16%,rgba(255,255,255,0.16),transparent_26%),radial-gradient(circle_at_10%_88%,rgba(255,255,255,0.09),transparent_30%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(3,18,38,0.42),transparent_30%,rgba(3,18,38,0.16))]" />
       </div>
       <div className="relative z-10 flex min-h-screen flex-col">
-        <header className="flex items-center justify-between gap-4 px-5 py-5 sm:px-8 lg:px-10 xl:px-14">
+        <header className={`flex items-center justify-between gap-3 px-4 sm:px-8 lg:px-10 xl:px-14 ${isLandlordLayout || isTenantLayout ? "py-3 sm:py-3.5" : "py-5"}`}>
           <Link to={PUBLIC_ROUTES.home} aria-label="CALQULUS home"><BrandMark size="nav" showWordmark lockup subtitleOverride={brand.descriptor} wordmarkOverride={brand.name} logoUrl={brand.logoUrl} inverse forcePlatform /></Link>
           <div className="flex items-center gap-2">
-            <Link to={PUBLIC_ROUTES.portalAccess} className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white/90 backdrop-blur-md transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">Change portal</Link>
-            <Link to={PUBLIC_ROUTES.home} className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white/90 backdrop-blur-md transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">Back to CALQULUS</Link>
+            <Link to={PUBLIC_ROUTES.portalAccess} className={`rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs sm:px-4 sm:text-sm font-semibold text-white/90 backdrop-blur-md transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${isLandlordLayout ? "hidden sm:inline-flex" : ""}`}>Change portal</Link>
+            <Link to={PUBLIC_ROUTES.home} className="rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs sm:px-4 sm:text-sm font-semibold text-white/90 backdrop-blur-md transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">Back to CALQULUS</Link>
           </div>
         </header>
-        <main className="flex flex-1 items-center px-4 pb-7 sm:px-7 lg:px-10 xl:px-14">
-          <div className="mx-auto grid w-full max-w-[1500px] items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(390px,470px)] xl:gap-14">
-            <section className="flex min-h-0 flex-col justify-center px-2 py-8 sm:min-h-[500px] sm:px-4 lg:min-h-[calc(100vh-122px)] lg:py-10">
+        <main className={`flex flex-1 items-center px-4 sm:px-7 lg:px-10 xl:px-14 ${isLandlordLayout || isTenantLayout ? "pb-4 sm:pb-5" : "pb-7"}`}>
+          <div className={`mx-auto grid w-full max-w-[1500px] items-center ${isLandlordLayout ? "gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(380px,440px)] xl:gap-10" : isTenantLayout ? "gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(370px,430px)] xl:gap-10" : "gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(390px,470px)] xl:gap-14"}`}>
+            <section className={`flex min-h-0 flex-col justify-center px-1 sm:px-4 ${isLandlordLayout ? "py-5 sm:py-7 lg:min-h-[calc(100vh-104px)] lg:py-6" : isTenantLayout ? "py-4 sm:py-5 lg:min-h-[calc(100vh-84px)] lg:py-5" : "py-8 sm:min-h-[500px] lg:min-h-[calc(100vh-122px)] lg:py-10"}`}>
               <div className="max-w-3xl">
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold tracking-[0.24em] text-white/95 backdrop-blur-md"><BadgeIcon className="h-4 w-4" aria-hidden />{resolvedPortalName.toUpperCase()} PORTAL</div>
-                <h1 className="mt-6 max-w-3xl font-heading text-[clamp(2.7rem,5.6vw,5.35rem)] font-semibold leading-[0.94] tracking-[-0.05em] text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.24)]">{(headlineLines ?? [resolvedPortalName]).map((line) => <span key={line} className="block">{line}</span>)}</h1>
-                <p className="mt-4 max-w-3xl font-heading text-[clamp(1.45rem,2.45vw,2.2rem)] font-medium leading-[1.1] tracking-[-0.03em] text-white/96">{resolvedSlogan}</p>
-                <p className="mt-5 max-w-2xl text-base leading-7 text-white/86 sm:text-lg sm:leading-8">{description}</p>
-                {trustLabel ? <div className="mt-6 flex w-fit items-center gap-2.5 rounded-xl border border-white/16 bg-black/10 px-4 py-3 text-xs font-semibold text-white/92 backdrop-blur-md"><span className="h-2 w-2 rounded-full bg-white/80" aria-hidden />{trustLabel}</div> : null}
-                {features.length ? <div className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-3">{features.map(({ icon: Icon, label, text }) => <div key={label} className="min-w-0 rounded-2xl border border-white/12 bg-black/10 p-4 shadow-lg backdrop-blur-md"><div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/10"><Icon className="h-5 w-5" aria-hidden /></div><p className="mt-3 text-sm font-bold text-white">{label}</p><p className="mt-1 text-sm leading-5.5 text-white/72">{text}</p></div>)}</div> : null}
+                <div className={`inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold tracking-[0.2em] text-white/95 backdrop-blur-md ${isLandlordLayout || isTenantLayout ? "px-3 py-1.5" : ""}`}><BadgeIcon className="h-4 w-4" aria-hidden />{resolvedPortalName.toUpperCase()} PORTAL</div>
+                <h1 className={`max-w-3xl font-heading font-semibold tracking-[-0.05em] text-white drop-shadow-[0_3px_18px_rgba(0,0,0,0.24)] ${isLandlordLayout ? "mt-4 text-[clamp(2.25rem,4.1vw,4.1rem)] leading-[0.98]" : isTenantLayout ? "mt-3 text-[clamp(2.15rem,4.6vw,4.15rem)] leading-[0.98]" : "mt-6 text-[clamp(2.7rem,5.6vw,5.35rem)] leading-[0.94]"}`}>{(headlineLines ?? [resolvedPortalName]).map((line, index) => <span key={line} className="block">{index > 0 ? " " : null}{line}</span>)}</h1>
+                <p className={`max-w-3xl font-heading font-medium tracking-[-0.03em] text-white/96 ${isLandlordLayout ? "mt-3 text-[clamp(1.1rem,1.8vw,1.55rem)] leading-[1.18]" : isTenantLayout ? "mt-2 text-[clamp(1rem,1.55vw,1.35rem)] leading-[1.25]" : "mt-4 text-[clamp(1.45rem,2.45vw,2.2rem)] leading-[1.1]"}`}>{resolvedSlogan}</p>
+                <p className={`max-w-2xl text-white/90 ${isLandlordLayout ? "mt-3 text-sm leading-6 sm:text-base sm:leading-7" : isTenantLayout ? "mt-3 text-sm leading-6 sm:text-base sm:leading-7" : "mt-5 text-base leading-7 sm:text-lg sm:leading-8"}`}>{description}</p>
+                {trustLabel ? <div className={`flex w-fit items-center gap-2.5 rounded-xl border border-white/16 bg-black/10 px-4 py-3 text-xs font-semibold text-white/92 backdrop-blur-md ${isLandlordLayout || isTenantLayout ? "mt-4 py-2.5" : "mt-6"}`}><span className="h-2 w-2 rounded-full bg-white/80" aria-hidden />{trustLabel}</div> : null}
+                {features.length ? <div className={`grid max-w-3xl gap-3 sm:grid-cols-3 ${isLandlordLayout || isTenantLayout ? "mt-4" : "mt-8"}`}>{features.map(({ icon: Icon, label, text }) => <div key={label} className={`min-w-0 rounded-2xl border border-white/12 bg-black/10 shadow-lg backdrop-blur-md ${isLandlordLayout || isTenantLayout ? "p-3 sm:p-3.5" : "p-4"}`}><div className={`flex items-center justify-center rounded-xl border border-white/15 bg-white/10 ${isLandlordLayout || isTenantLayout ? "h-8 w-8" : "h-10 w-10"}`}><Icon className="h-5 w-5" aria-hidden /></div><p className={`${isLandlordLayout || isTenantLayout ? "mt-2" : "mt-3"} text-sm font-bold text-white`}>{label}</p><p className="mt-1 text-sm leading-5.5 text-white/72">{text}</p></div>)}</div> : null}
               </div>
             </section>
-            <aside className="relative flex items-center justify-center lg:py-8" aria-label={`${resolvedPortalName} sign in`}>
+            <aside className={`relative flex items-center justify-center ${isLandlordLayout || isTenantLayout ? "py-2 sm:py-3 lg:py-4" : "lg:py-8"}`} aria-label={`${resolvedPortalName} sign in`}>
               <div className="absolute inset-x-6 inset-y-8 rounded-[38px] bg-white/8 blur-3xl" aria-hidden />
-              <div className="relative w-full max-w-md rounded-[28px] border border-white/20 bg-white/96 p-1 shadow-[0_28px_90px_rgba(2,15,28,0.42)] backdrop-blur-xl"><div className="rounded-[24px] border border-slate-200/80 bg-white p-2 sm:p-3">{children}</div></div>
+              <div className={`relative w-full rounded-[28px] border border-white/30 bg-white/96 p-1 shadow-[0_28px_90px_rgba(2,15,28,0.42)] backdrop-blur-xl ${isLandlordLayout ? "max-w-[440px]" : "max-w-md"}`}><div className="rounded-[24px] border border-slate-200/80 bg-white p-2 sm:p-3">{children}</div></div>
             </aside>
           </div>
         </main>
-        <footer className="flex items-center justify-between gap-4 border-t border-white/12 bg-black/5 px-5 py-4 text-xs text-white/70 sm:px-8 lg:px-10 xl:px-14"><span>© {new Date().getFullYear()} CALQULUS Limited</span><span className="font-medium text-white/80">{resolvedPortalName} workspace</span></footer>
+        <footer className={`flex items-center justify-between gap-4 border-t border-white/12 bg-black/5 px-5 text-xs text-white/70 sm:px-8 lg:px-10 xl:px-14 ${isLandlordLayout || isTenantLayout ? "py-2.5" : "py-4"}`}><span>© {new Date().getFullYear()} CALQULUS Limited</span><span className="font-medium text-white/80">{resolvedPortalName} workspace</span></footer>
       </div>
     </div>
   );
@@ -179,14 +185,14 @@ export function PortalLoginCard({
   const linkColor = accentTextHex || resolvedAccent;
   return (
     <section
-      className="rounded-2xl border border-border bg-card p-6 shadow-2xl shadow-black/10 sm:p-8"
+      className={`rounded-2xl border border-border bg-card shadow-2xl shadow-black/10 ${portalLabel === "landlord" || portalLabel === "tenant" ? "p-5 sm:p-6" : "p-6 sm:p-8"}`}
       aria-label={`${portalLabel} sign in`}
     >
       <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-[26px]">Welcome Back!</h2>
       <p className="mt-1 text-[15px] leading-6 text-muted-foreground">Sign in to your {portalLabel} portal</p>
 
-      <div className="mt-4"><BackendStatusNotice /></div>
-      <form onSubmit={onSubmit} className="mt-2 space-y-4">
+      <div className={`${portalLabel === "landlord" || portalLabel === "tenant" ? "mt-3" : "mt-4"}`}><BackendStatusNotice /></div>
+      <form onSubmit={onSubmit} className={`${portalLabel === "landlord" || portalLabel === "tenant" ? "mt-2 space-y-3.5" : "mt-2 space-y-4"}`}>
         <div className="space-y-1.5">
           <Label htmlFor="portal-login-email" className="text-[15px] font-medium text-foreground">
             Email address
@@ -268,7 +274,7 @@ export function PortalLoginCard({
         </Button>
       </form>
 
-      <div className="relative my-5">
+      <div className={`relative ${portalLabel === "landlord" || portalLabel === "tenant" ? "my-4" : "my-5"}`}>
         <div className="absolute inset-0 flex items-center">
           <span className="w-full border-t border-border" />
         </div>
@@ -292,7 +298,7 @@ export function PortalLoginCard({
         Sign in with Google
       </Button>
 
-      <p className="mt-5 text-center text-sm text-muted-foreground">🔒 Secure • Encrypted • Protected</p>
+      <p className={`${portalLabel === "landlord" || portalLabel === "tenant" ? "mt-4" : "mt-5"} text-center text-sm text-muted-foreground`}>🔒 Secure • Encrypted • Protected</p>
 
       {unverifiedEmail ? (
         <div role="status" className="mt-4 flex flex-col items-center gap-2 rounded-lg border border-border bg-secondary/60 p-3 text-center text-sm text-muted-foreground">

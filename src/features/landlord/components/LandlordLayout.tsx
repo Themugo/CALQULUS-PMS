@@ -2,7 +2,7 @@ import { type ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/features/auth/AuthContext";
 import { isDevAccessEnabled } from "@/features/auth/lib/devAccess";
-import { PortalDeskLoading, PortalDeskShell } from "@/shared/components/layout/PortalDeskShell";
+import { PortalDeskLoading, PortalDeskShell } from "@/shared/components/workspace";
 import { portalSurfaceProps } from "@/core/design";
 import { LANDLORD_LOGIN, LANDLORD_ROUTES } from "@/features/landlord/lib/landlordPaths";
 import { LANDLORD_NAV_GROUPS, LANDLORD_MOBILE_NAV } from "@/shared/navigation/portalNavigation";
@@ -24,6 +24,7 @@ export default function LandlordLayout({ children, title, description, actions }
       mobileNav={LANDLORD_MOBILE_NAV}
       userEmail={user?.email}
       onSignOut={() => void signOut()}
+      homeHref={LANDLORD_ROUTES.dashboard}
       settingsHref={LANDLORD_ROUTES.settings}
       isActive={(href, pathname) => {
         if (href === LANDLORD_ROUTES.dashboard) return pathname === href;

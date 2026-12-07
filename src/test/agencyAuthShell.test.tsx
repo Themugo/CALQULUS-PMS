@@ -23,16 +23,22 @@ describe("Agency portal entry chrome", () => {
   it("renders the single-page Agency identity and workspace headline", () => {
     renderShell();
     const headline = screen.getByRole("heading", { level: 1 });
-    expect(headline).toHaveTextContent(/agency/i);
+    expect(headline).toHaveTextContent(/agency workspace/i);
     expect(screen.getByText(/AGENCY PORTAL/i)).toBeInTheDocument();
   });
 
-  it("uses the sharp-navy agency accent and commercial property-photo background", () => {
+  it("uses the sharp-navy agency accent and Narobi Estate hero background", () => {
     const { container } = renderShell();
     const bgImage = container.querySelector('img[alt=""]');
     expect(bgImage).not.toBeNull();
-    expect(bgImage?.getAttribute("src")).toMatch(/property-office/);
-    expect(AGENCY_ACCENT).toBe("#0074E6");
+    expect(bgImage?.getAttribute("src")).toMatch(/narobi-estate-agency-hero/);
+    expect(AGENCY_ACCENT).toBe("#102D4D");
+  });
+
+  it("uses the Narobi Estate artwork as the Agency default identity image", () => {
+    const { container } = renderShell();
+    const bgImage = container.querySelector('img[alt=""]');
+    expect(bgImage?.getAttribute("src")).toContain("narobi-estate-agency-hero");
   });
 
   it("carries the CALQULUS brand mark and portal description", () => {

@@ -377,32 +377,16 @@ serve(async (req: Request): Promise<Response> => {
       });
     }
 
+    // Only the trusted server pipeline (payment processing, retries) may announce a
+    // payment. Tenants and sub-managers used to pass this gate with free-text amount /
+    // tenant / invoice fields, which allowed forged "payment received" alerts and forged
+    // audit-log entries. No frontend code calls this function directly.
     if (!isServiceCall && callerUserId !== managerId) {
-      // Caller isn't notifying about themselves and isn't the trusted
-      // service pipeline — only allow a submanager acting for this
-      // specific manager, or the tenant this notification is actually
-      // about (their own manager). Anyone else gets 403.
-      const [{ data: subRel }, { data: tenantRel }] = await Promise.all([
-        supabaseAdmin
-          .from("manager_submanagers")
-          .select("manager_id")
-          .eq("submanager_user_id", callerUserId)
-          .eq("manager_id", managerId)
-          .maybeSingle(),
-        supabaseAdmin
-          .from("user_roles")
-          .select("tenant_id, tenants!inner(manager_id)")
-          .eq("user_id", callerUserId)
-          .eq("tenants.manager_id", managerId)
-          .limit(1),
-      ]);
-      if (!subRel && !tenantRel?.length) {
-        logStep("Forbidden: caller has no relationship to managerId", { callerUserId, managerId });
-        return new Response(JSON.stringify({ error: "Forbidden" }), {
-          status: 403,
-          headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
-        });
-      }
+      logStep("Forbidden: only the service pipeline may announce payments", { callerUserId, managerId });
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
     }
 
     logStep("Fetching manager details", { managerId });

@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-09-03T15:54:18.891Z",
-  "status": "EXTERNAL_REQUIRED",
-  "decision": "PRODUCTION_RELEASE_BLOCKED_EXTERNAL_EVIDENCE_REQUIRED",
+  "generatedAt": "2026-12-07T03:53:01.435Z",
+  "status": "FAIL",
+  "decision": "PRODUCTION_RELEASE_BLOCKED_SECURITY_FAILURE",
   "checks": {
     "releaseReconciliation": "BLOCKED",
-    "externalEvidenceBinding": "EXTERNAL_REQUIRED",
+    "externalEvidenceBinding": "FAIL",
     "migrationAttestation": "EXTERNAL_REQUIRED",
     "deploymentAttestation": "EXTERNAL_REQUIRED",
-    "artifactProvenance": "PASS",
-    "deploymentDrift": "EXTERNAL_REQUIRED",
-    "rollbackReadiness": "EXTERNAL_REQUIRED",
+    "artifactProvenance": "BLOCKED",
+    "deploymentDrift": "FAIL",
+    "rollbackReadiness": "BLOCKED",
     "rollbackExecution": "EXTERNAL_REQUIRED",
     "releasePromotionLock": "EXTERNAL_REQUIRED",
     "productionChangeTrace": "EXTERNAL_REQUIRED",
@@ -23,14 +23,14 @@
     "finalSecurity": "PASS",
     "migrationChain": "PASS"
   },
-  "failures": [],
+  "failures": [
+    "externalEvidenceBinding",
+    "deploymentDrift"
+  ],
   "missing": [],
   "externalRequired": [
-    "externalEvidenceBinding",
     "migrationAttestation",
     "deploymentAttestation",
-    "deploymentDrift",
-    "rollbackReadiness",
     "rollbackExecution",
     "releasePromotionLock",
     "productionChangeTrace",

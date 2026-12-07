@@ -236,3 +236,198 @@ describe("Shared payment in-flight guard", () => {
     expect(s).toMatch(/\.in\('status', \['initiating', 'pending'\]\)/);
   });
 });
+
+describe("Tenant audit: rate limiter works with check_rate_limit grants", () => {
+  it("runs through a service-role client and maps non-uuid keys to a uuid", () => {
+    const s = read("supabase/functions/_shared/rateLimit.ts");
+    expect(s).toContain("rateLimitClient(supabase).rpc(\"check_rate_limit\"");
+    expect(s).toContain("rateLimitSubject(userId)");
+    expect(s).toContain("SUPABASE_SERVICE_ROLE_KEY");
+  });
+});
+
+describe("Migration 051: payer unit link", () => {
+  it("no longer lets a payer link their own party to any unit", () => {
+    const sql = read("supabase/migrations/20260909000051_payer_unit_link_manager_only.sql");
+    expect(sql).toContain("Unit payer link unauthorized");
+    expect(sql).not.toContain("pp.user_id=auth.uid()");
+  });
+});
+
+describe("Tenant audit: dispute, notifications, status checks", () => {
+  it("create-dispute calls the RPC with the caller JWT and validates evidence links", () => {
+    const s = read("supabase/functions/create-dispute/index.ts");
+    expect(s).toContain("ctx.supabaseUser.rpc(\"create_dispute_atomic\"");
+    expect(s).toContain("badEvidence");
+  });
+  it("notify-manager-payment is service-pipeline only", () => {
+    const s = read("supabase/functions/notify-manager-payment/index.ts");
+    expect(s).toContain("only the service pipeline may announce payments");
+    expect(s).not.toContain('.from("manager_submanagers")');
+  });
+  it("receipt-upload notice is sanitised and rate limited", () => {
+    const s = read("supabase/functions/notify-manager-receipt-upload/index.ts");
+    expect(s).toContain('checkRateLimit(supabaseAdmin, user.id, "notify-manager-receipt-upload"');
+  });
+  it("stk status check requires a non-null tenant match", () => {
+    expect(read("supabase/functions/verify-mpesa-stk-status/index.ts")).toContain("!!roleRow?.tenant_id");
+  });
+});
+
+describe("Migration 052: RLS ownership helpers (performance)", () => {
+  it("uses definer lookups instead of inline joins in the heavy select policies", () => {
+    const sql = read("supabase/migrations/20260909000052_rls_ownership_helpers_perf.sql");
+    for (const fn of ["manager_owns_unit", "manager_owns_tenant", "manager_owns_invoice"]) {
+      expect(sql).toContain(`FUNCTION public.${fn}`);
+    }
+    expect(sql).toMatch(/SECURITY DEFINER SET search_path = public/);
+    expect(sql).toContain("ALTER POLICY payment_transactions_select");
+    expect(sql).toContain("service_role");
+  });
+});
+
+describe("Migrations 053/054: tenant write surface", () => {
+  it("053 limits direct tenant self-updates to profile columns", () => {
+    const sql = read("supabase/migrations/20260909000053_tenant_self_update_guard.sql");
+    expect(sql).toContain("current_user <> 'authenticated'");
+    expect(sql).toContain("Tenants may only update their own profile details");
+    for (const c of ["manager_id", "monthly_rent", "deposit_balance", "status", "credit_score", "portal_access_until"]) {
+      expect(sql.split("v_allowed text[]")[1].split("];")[0]).not.toContain(`'${c}'`);
+    }
+  });
+  it("054 makes the generic tenant link policies SELECT-only", () => {
+    const sql = read("supabase/migrations/20260909000054_tenant_link_tables_select_only.sql");
+    expect((sql.match(/FOR SELECT TO authenticated/g) ?? []).length).toBe(3);
+    expect(sql.split("\n").filter((l) => !l.startsWith("--")).join("\n")).not.toMatch(/FOR ALL/);
+  });
+});
+
+describe("Tenant audit follow-ups: low-severity edge function items", () => {
+  const fn = (n: string) => read(`supabase/functions/${n}/index.ts`);
+  it("service-key comparisons are timing-safe", () => {
+    for (const n of ["send-push-notification", "apply-credit", "seed-maintenance"]) {
+      expect(fn(n)).toContain("isServiceRoleRequest(req)");
+      expect(fn(n)).not.toMatch(/=== `Bearer \$\{|!== `Bearer \$\{/);
+    }
+    expect(fn("process-payment")).toContain("isServiceRoleRequest(req)");
+  });
+  it("paystack has an in-flight guard and strict phone normalisation", () => {
+    const s = fn("initiate-paystack-payment");
+    expect(s).toContain("normalizeKenyanMsisdn(phoneNumber)");
+    expect(s).toContain("already in progress");
+  });
+  it("verify-mpesa-payment scopes the lookup to the caller", () => {
+    expect(fn("verify-mpesa-payment")).toContain('query = query.eq("tenant_id", callerTenantId');
+  });
+  it("create-tenant-account throttles the unauthenticated invitee path by IP", () => {
+    expect(fn("create-tenant-account")).toContain("create-tenant-account-invitee");
+  });
+  it("invoice checkout is scoped, status-limited and uses a fixed return origin", () => {
+    const s = fn("create-invoice-checkout");
+    expect(s).toContain("Forbidden: you cannot pay this invoice");
+    expect(s).toContain('["pending", "partially_paid", "overdue", "failed"]');
+    expect(s).toContain('getEnv("SITE_URL"');
+  });
+  it("signature notice needs a recently signed contract; maintenance notice limits tenants to 'created'", () => {
+    expect(fn("send-signature-notification")).toContain("no recently signed contract");
+    expect(fn("send-maintenance-notification")).toContain('type !== "created"');
+  });
+  it("bank-detail notice takes the sender name from the database", () => {
+    expect(fn("send-bank-details-notification")).toContain('.from("profiles").select("full_name").eq("id", effectiveManagerId)');
+  });
+});
+
+describe("migrations 055-058", () => {
+  const m = (n: string) => read(`supabase/migrations/${n}`);
+  it("055 revokes table privileges and 056 fixes the agency column", () => {
+    expect(m("20260909000055_revoke_unneeded_table_privileges.sql")).toMatch(/REVOKE/i);
+    expect(m("20260909000056_fix_tenant_agency_policy_property_agency_column.sql")).not.toMatch(/property_agency_id/);
+  });
+  it("057 puts extensions on the pgcrypto function search_path", () => {
+    expect(m("20260909000057_pgcrypto_search_path.sql")).toContain("search_path = public, extensions");
+  });
+  it("058 no longer uses MAX(uuid) or the missing property_units table", () => {
+    const s = m("20260909000058_fix_broken_manager_rpcs.sql");
+    expect(s).not.toMatch(/MAX\(pa\.(property|unit)_id\)/);
+    expect(s).not.toMatch(/JOIN property_units/);
+    expect(s).toContain("SELECT c.created_at,c.id");
+  });
+});
+
+describe("migration 059", () => {
+  it("uses columns that exist", () => {
+    const s = read("supabase/migrations/20260909000059_fix_unused_broken_rpcs.sql");
+    expect(s).toContain("not_after");
+    const code = s.split("\n").filter((l) => !l.startsWith("--") && !l.includes("RETURNS TABLE")).join("\n");
+    expect(code).not.toMatch(/expires_at|pr\.occupied_units|a\.description/);
+  });
+});
+
+describe("migrations 060-061 (unguarded definer functions)", () => {
+  it("060 revokes the three _core helpers from authenticated", () => {
+    const s = read("supabase/migrations/20260909000060_revoke_internal_core_functions.sql");
+    for (const f of ["_approvals_core", "_arrears_ageing_core", "_client_money_core"]) {
+      expect(s).toMatch(new RegExp(`REVOKE EXECUTE ON FUNCTION public\\.${f}\\([^)]*\\) FROM PUBLIC, anon, authenticated`));
+    }
+  });
+  it("061 guards refresh_property_occupancy_atomic and agency_id_for_user", () => {
+    const s = read("supabase/migrations/20260909000061_restrict_occupancy_refresh_and_agency_lookup.sql");
+    expect(s).toContain("can_access_property(p_property_id, auth.uid())");
+    expect(s).toContain("p_user_id IS NOT DISTINCT FROM auth.uid()");
+  });
+});
+
+describe("migrations 062-067 (admin registration and role management)", () => {
+  const m = (n: string) => read(`supabase/migrations/${n}`);
+  it("062 gates writes of unapproved managers on core tables, not on onboarding/billing tables", () => {
+    const s = m("20260909000062_block_unapproved_operator_writes.sql");
+    expect(s).toContain("actor_is_unapproved_operator");
+    expect(s).toContain("BEFORE INSERT OR UPDATE OR DELETE");
+    for (const t of ["'properties'", "'tenants'", "'invoices'", "'broadcast_campaigns'", "'payment_collection_accounts'"]) expect(s).toContain(t);
+    expect(s).not.toMatch(/'manager_profiles'|'user_roles'|'profiles'/);
+    expect(s).toContain("COALESCE(ur.approval_status,'approved')");
+  });
+  it("063/064 restrict sub-manager and team-member targets", () => {
+    for (const f of ["20260909000063_harden_provision_submanager.sql", "20260909000064_harden_landlord_team_member.sql"]) {
+      const s = m(f);
+      expect(s).toContain("already belongs to another");
+      expect(s).toContain("already has another role");
+      expect(s).toContain("'tenant','landlord','payer'");
+    }
+    expect(m("20260909000063_harden_provision_submanager.sql")).toContain("WHERE submanager_permissions.manager_id=EXCLUDED.manager_id");
+  });
+  it("065 and 066 use NULL-safe guards", () => {
+    expect(m("20260909000065_fix_remove_platform_admin_null_guard.sql")).toContain("v_actor IS DISTINCT FROM 'owner'");
+    expect(m("20260909000066_loan_transition_null_guard.sql")).toContain("v_manager IS DISTINCT FROM auth.uid()");
+  });
+  it("067 refuses a missing or mismatched invitation email", () => {
+    expect(m("20260909000067_landlord_invitation_requires_email_match.sql")).toContain("v_email IS NULL OR lower(v_email) <> lower(v_inv.email)");
+  });
+});
+
+describe("migrations 068-069 and gate exemption", () => {
+  const m = (n: string) => read(`supabase/migrations/${n}`);
+  it("068 resolves the payout role deterministically and limits platform staff", () => {
+    const s = m("20260909000068_payout_role_resolution.sql");
+    expect(s).not.toMatch(/FROM public\.user_roles WHERE user_id\s*=\s*v_uid LIMIT 1/);
+    expect(s).toContain("ORDER BY CASE ur.role::text WHEN 'webhost' THEN 1");
+    expect(s).toContain("Platform billing permission required");
+    expect(s).toContain("platform-managed properties");
+  });
+  it("062 does not block landlords, payers or tenants that carry a placeholder pending manager role", () => {
+    expect(m("20260909000062_block_unapproved_operator_writes.sql")).toContain("IN ('landlord','payer','tenant')");
+  });
+  it("069 removes the placeholder pending manager role on landlord acceptance", () => {
+    expect(m("20260909000069_landlord_acceptance_drops_placeholder_manager_role.sql")).toContain("approval_status = 'pending'");
+  });
+});
+
+describe("migration 070 (role resolution NULL safety)", () => {
+  it("refuses a missing role and picks roles deterministically", () => {
+    const s = read("supabase/migrations/20260909000070_role_resolution_null_safe_guards.sql").split("\n").filter((l) => !l.startsWith("--")).join("\n");
+    expect(s).not.toMatch(/SELECT\s+role\s+INTO\s+v_role/i);
+    expect((s.match(/IF v_role IS NULL THEN RAISE EXCEPTION 'Authorization required'/g) ?? []).length).toBe(5);
+    expect((s.match(/ORDER BY CASE ur\.role::text WHEN 'webhost' THEN 1/g) ?? []).length).toBe(5);
+    for (const f of ["create_fraud_flag_atomic", "create_dispute_atomic", "resolve_dispute_atomic", "transition_notification_failure_atomic", "claim_notification_failure_retry_atomic"]) expect(s).toContain(f);
+  });
+});

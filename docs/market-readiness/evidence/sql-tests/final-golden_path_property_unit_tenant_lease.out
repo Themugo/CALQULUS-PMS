@@ -1,0 +1,42 @@
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 1
+check | pass
+G1 property created | t
+(1 row)
+INSERT 0 1
+check | pass
+G2 unit vacant | t
+(1 row)
+check | pass
+G2 property still 0 occupied | t
+(1 row)
+INSERT 0 1
+check | pass
+G3 unit auto-occupied | t
+(1 row)
+check | pass
+G3 property occupied=1 (trigger) | t
+(1 row)
+INSERT 0 1
+check | pass
+G4 lease references resolve | t
+(1 row)
+check | pass
+G5 unit belongs to property | t
+(1 row)
+UPDATE 1
+check | pass
+G6 unit freed on vacate | t
+(1 row)
+check | pass
+G6 property occupied back to 0 | t
+(1 row)
+INSERT 0 1
+psql:supabase/tests/rls/golden_path_property_unit_tenant_lease.sql:72: NOTICE:  G7 referential integrity | PASS (delete blocked by FK)
+DO
+INSERT 0 1
+psql:supabase/tests/rls/golden_path_property_unit_tenant_lease.sql:86: NOTICE:  G8 ledger orphan | PASS (delete blocked, invoice preserved)
+DO
+ROLLBACK

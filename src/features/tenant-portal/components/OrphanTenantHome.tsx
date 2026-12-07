@@ -1,5 +1,5 @@
 // @ts-nocheck — Phase 12: remaining local types until live supabase gen types
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -28,7 +28,6 @@ import {
   CreditCard,
   Home,
   CheckCircle,
-  AlertTriangle,
   Upload,
   Eye,
   Trash2,
@@ -44,12 +43,37 @@ import { Link } from 'react-router-dom';
 import type { Database } from '@/integrations/supabase/types';
 import { errorToast } from "@/shared/lib/errorToast";
 
+/** Storage path for an orphan-tenant receipt; timestamp keeps uploads unique. */
+function buildOrphanReceiptPath(userId: string, paymentId: string, extension: string): string {
+  return `orphan-receipts/${userId}/${paymentId}/${Date.now()}.${extension}`;
+}
+
 type OrphanRecord = Database['public']['Tables']['orphan_tenant_records']['Row'];
 type OrphanPaymentEntry = Database['public']['Tables']['orphan_payment_entries']['Row'];
 type MoveConditionPhoto = Database['public']['Tables']['move_condition_photos']['Row'];
 
 const fmt = (n: number) =>
   new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', minimumFractionDigits: 0 }).format(n);
+
+const storageObjectPath = (value: string | null | undefined, bucket: string) => {
+  if (!value) return null;
+  const markers = [
+    `/storage/v1/object/public/${bucket}/`,
+    `/storage/v1/object/sign/${bucket}/`,
+    `/storage/v1/object/authenticated/${bucket}/`,
+  ];
+  for (const marker of markers) {
+    const index = value.indexOf(marker);
+    if (index >= 0) return decodeURIComponent(value.slice(index + marker.length).split("?")[0]);
+  }
+  return value.startsWith(`${bucket}/`) ? value.slice(bucket.length + 1) : value;
+};
+
+const validateEvidenceImage = (file: File) => {
+  const allowed = ["image/jpeg", "image/png", "image/webp", "image/heic"];
+  if (!allowed.includes(file.type)) throw new Error("Use a JPG, PNG, WebP or HEIC image.");
+  if (file.size > 5 * 1024 * 1024) throw new Error("Image must be 5 MB or smaller.");
+};
 
 const PAYMENT_METHODS = [
   { value: 'mpesa', label: 'M-Pesa' },
@@ -100,64 +124,106 @@ const OrphanTenantHome: React.FC = () => {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [documentFile, setDocumentFile] = useState<File | null>(null);
   const [repairPhotoFile, setRepairPhotoFile] = useState<File | null>(null);
+  const [privateMediaUrls, setPrivateMediaUrls] = useState<Record<string, string>>({});
   const [documentForm, setDocumentForm] = useState({ document_type: 'contract', title: '', start_date: '', end_date: '', notes: '' });
   const [repairForm, setRepairForm] = useState({ title: '', description: '', notes: '' });
 
   // Fetch orphan record
-  const { data: record } = useQuery({
+  const { data: record, error: recordError } = useQuery({
     queryKey: ['orphan-record', user?.id],
     queryFn: async () => {
-      const { data } = await supabase.from('orphan_tenant_records').select('*').eq('user_id', user!.id).maybeSingle();
+      const { data, error } = await supabase.from('orphan_tenant_records').select('*').eq('user_id', user!.id).maybeSingle();
+      if (error) throw error;
       return data as OrphanRecord | null;
     },
     enabled: !!user?.id,
   });
 
   // Payment entries
-  const { data: payments = [], isLoading: payLoading } = useQuery({
+  const { data: payments = [], isLoading: payLoading, error: paymentsError } = useQuery({
     queryKey: ['orphan-payments', user?.id],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('orphan_payment_entries')
         .select('*')
         .eq('user_id', user!.id)
         .order('payment_date', { ascending: false });
+      if (error) throw error;
       return (data ?? []) as OrphanPaymentEntry[];
     },
     enabled: !!user?.id,
   });
 
   // Condition photos
-  const { data: photos = [], isLoading: photosLoading } = useQuery({
+  const { data: photos = [], isLoading: photosLoading, error: photosError } = useQuery({
     queryKey: ['orphan-photos', user?.id],
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('move_condition_photos')
         .select('*')
         .eq('user_id', user!.id)
         .order('taken_at', { ascending: false });
+      if (error) throw error;
       return (data ?? []) as MoveConditionPhoto[];
     },
     enabled: !!user?.id,
   });
 
-  const { data: documents = [] } = useQuery({
+  const { data: documents = [], error: documentsError } = useQuery({
     queryKey: ['tenant-personal-documents', user?.id],
-    queryFn: async () => { const { data } = await supabase.from('tenant_personal_documents' as any).select('*').eq('user_id', user!.id).order('created_at', { ascending: false }); return data ?? []; },
+    queryFn: async () => { const { data, error } = await supabase.from('tenant_personal_documents' as any).select('*').eq('user_id', user!.id).order('created_at', { ascending: false }); if (error) throw error; return data ?? []; },
     enabled: !!user?.id,
   });
 
-  const { data: repairLogs = [] } = useQuery({
+  const { data: repairLogs = [], error: repairLogsError } = useQuery({
     queryKey: ['tenant-personal-maintenance', user?.id],
-    queryFn: async () => { const { data } = await supabase.from('tenant_personal_maintenance_logs' as any).select('*').eq('user_id', user!.id).order('reported_at', { ascending: false }); return data ?? []; },
+    queryFn: async () => { const { data, error } = await supabase.from('tenant_personal_maintenance_logs' as any).select('*').eq('user_id', user!.id).order('reported_at', { ascending: false }); if (error) throw error; return data ?? []; },
     enabled: !!user?.id,
   });
+
+  useEffect(() => {
+    const queryError = recordError ?? paymentsError ?? photosError ?? documentsError ?? repairLogsError;
+    if (queryError) {
+      toast({
+        title: "Some rental records could not be loaded",
+        description: queryError instanceof Error ? queryError.message : "Please try again.",
+        variant: "destructive",
+      });
+    }
+  }, [recordError, paymentsError, photosError, documentsError, repairLogsError, toast]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const media = [
+      ...payments.filter((payment) => payment.receipt_photo).map((payment) => ({
+        key: `receipt:${payment.id}`,
+        path: storageObjectPath(payment.receipt_photo, "maintenance-photos"),
+        bucket: "maintenance-photos",
+      })),
+      ...photos.filter((photo) => photo.photo_url).map((photo) => ({
+        key: `condition:${photo.id}`,
+        path: storageObjectPath(photo.photo_url, "maintenance-photos"),
+        bucket: "maintenance-photos",
+      })),
+    ];
+    if (media.length === 0) return () => { cancelled = true; };
+    const loadSignedUrls = async () => {
+      const entries = await Promise.all(media.map(async (item) => {
+        if (!item.path) return [item.key, ""] as const;
+        try {
+          const { data, error } = await supabase.storage.from(item.bucket).createSignedUrl(item.path, 1800);
+          return [item.key, error ? "" : data?.signedUrl ?? ""] as const;
+        } catch {
+          return [item.key, ""] as const;
+        }
+      }));
+      if (!cancelled) setPrivateMediaUrls((current) => ({ ...current, ...Object.fromEntries(entries) }));
+    };
+    void loadSignedUrls();
+    return () => { cancelled = true; };
+  }, [payments, photos]);
 
   const totalPaid = payments.reduce((s: number, p: OrphanPaymentEntry) => s + Number(p.amount), 0);
-  const paymentsThisMonth = payments.filter(
-    (p: OrphanPaymentEntry) => p.payment_date?.slice(0, 7) === new Date().toISOString().slice(0, 7),
-  );
-
   // Add payment
   const addPayment = useMutation({
     mutationFn: async () => {
@@ -192,18 +258,19 @@ const OrphanTenantHome: React.FC = () => {
   const uploadReceipt = async (paymentId: string, file: File) => {
     setUploadingReceipt(paymentId);
     try {
-      // eslint-disable-next-line react-hooks/purity
-      const path = `orphan-receipts/${user!.id}/${paymentId}/${Date.now()}.jpg`;
+      validateEvidenceImage(file);
+      const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = buildOrphanReceiptPath(user!.id, paymentId, extension);
       const { error } = await supabase.storage.from('maintenance-photos').upload(path, file, { upsert: true });
       if (error) throw error;
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from('maintenance-photos').getPublicUrl(path);
       const { error: receiptError } = await supabase.rpc('attach_orphan_payment_receipt_atomic', {
         p_payment_id: paymentId,
-        p_receipt_photo: publicUrl,
+        p_receipt_photo: path,
       });
-      if (receiptError) throw receiptError;
+      if (receiptError) {
+        await supabase.storage.from('maintenance-photos').remove([path]);
+        throw receiptError;
+      }
       queryClient.invalidateQueries({ queryKey: ['orphan-payments'] });
       toast({ title: 'Receipt uploaded' });
     } catch (err: unknown) {
@@ -287,19 +354,21 @@ const OrphanTenantHome: React.FC = () => {
   const addConditionPhoto = useMutation({
     mutationFn: async () => {
       if (!selectedPhotoFile) throw new Error('Select a photo first');
-      const path = `condition-photos/${user!.id}/${Date.now()}.jpg`;
+      validateEvidenceImage(selectedPhotoFile);
+      const extension = selectedPhotoFile.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `condition-photos/${user!.id}/${Date.now()}.${extension}`;
       const { error: upErr } = await supabase.storage
         .from('maintenance-photos')
         .upload(path, selectedPhotoFile, { upsert: true });
       if (upErr) throw upErr;
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from('maintenance-photos').getPublicUrl(path);
       const { error } = await supabase.rpc('add_tenant_condition_photo_atomic', {
-        p_phase: photoForm.phase, p_room: photoForm.room, p_photo_url: publicUrl,
+        p_phase: photoForm.phase, p_room: photoForm.room, p_photo_url: path,
         p_description: photoForm.description || null, p_condition_rating: photoForm.condition_rating, p_location_note: photoForm.location_note || null,
       });
-      if (error) throw error;
+      if (error) {
+        await supabase.storage.from('maintenance-photos').remove([path]);
+        throw error;
+      }
     },
     onSuccess: () => {
       toast({ title: 'Photo logged', description: 'Timestamped and saved to your record.' });
@@ -317,10 +386,10 @@ const OrphanTenantHome: React.FC = () => {
       {/* Orphan banner */}
       <div className="rounded-xl border border-warning/40 bg-warning/20 p-4">
         <div className="flex items-start gap-3">
-          <AlertTriangle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-teal-200" />
           <div className="flex-1">
-            <p className="text-sm font-semibold text-warning">Independent rental record — portable by design</p>
-            <p className="text-xs text-warning mt-0.5">
+            <p className="text-sm font-semibold text-white">Independent rental record — portable by design</p>
+            <p className="mt-0.5 text-xs text-white/75">
               You control this record. When you later join an agency, manager or landlord-managed property, CALQULUS can link this history instead of replacing it.
             </p>
           </div>
@@ -328,7 +397,7 @@ const OrphanTenantHome: React.FC = () => {
             <Button
               size="sm"
               variant="outline"
-              className="border-warning text-warning hover:bg-warning gap-1.5 shrink-0"
+              className="shrink-0 gap-1.5 border-white/40 bg-white/10 text-white hover:bg-white/20 hover:text-white"
             >
               <Link2 className="h-3.5 w-3.5" />
               Link account
@@ -338,7 +407,7 @@ const OrphanTenantHome: React.FC = () => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {[
           { label: 'Total recorded', value: fmt(totalPaid) },
           { label: 'Payments logged', value: String(payments.length) },
@@ -346,7 +415,7 @@ const OrphanTenantHome: React.FC = () => {
           { label: 'Rental documents', value: String(documents.length) },
           { label: 'Repair diary', value: String(repairLogs.length) },
         ].map((k) => (
-          <div key={k.label} className="rounded-xl border border-border/50 bg-card p-3 text-center">
+          <div key={k.label} className="rounded-xl border border-border bg-card p-3 text-left shadow-sm sm:p-4">
             <p className="text-xs text-muted-foreground mb-1">{k.label}</p>
             <p className="text-lg font-bold text-foreground">{k.value}</p>
           </div>
@@ -355,24 +424,24 @@ const OrphanTenantHome: React.FC = () => {
 
       {/* Tabs */}
       <Tabs defaultValue="payments">
-        <TabsList className="w-full">
-          <TabsTrigger value="payments" className="flex-1 gap-1.5">
+        <TabsList className="h-auto w-full flex-wrap justify-start gap-1 p-1">
+          <TabsTrigger value="payments" className="min-h-10 min-w-[104px] flex-1 gap-1.5">
             <CreditCard className="h-3.5 w-3.5" />
             Payments
           </TabsTrigger>
-          <TabsTrigger value="photos" className="flex-1 gap-1.5">
+          <TabsTrigger value="photos" className="min-h-10 min-w-[104px] flex-1 gap-1.5">
             <Camera className="h-3.5 w-3.5" />
             Condition photos
           </TabsTrigger>
-          <TabsTrigger value="documents" className="flex-1 gap-1.5">
+          <TabsTrigger value="documents" className="min-h-10 min-w-[104px] flex-1 gap-1.5">
             <FileText className="h-3.5 w-3.5" />
             Documents
           </TabsTrigger>
-          <TabsTrigger value="repairs" className="flex-1 gap-1.5">
+          <TabsTrigger value="repairs" className="min-h-10 min-w-[104px] flex-1 gap-1.5">
             <Wrench className="h-3.5 w-3.5" />
             Repairs
           </TabsTrigger>
-          <TabsTrigger value="rental" className="flex-1 gap-1.5">
+          <TabsTrigger value="rental" className="min-h-10 min-w-[104px] flex-1 gap-1.5">
             <Home className="h-3.5 w-3.5" />
             My rental
           </TabsTrigger>
@@ -420,12 +489,11 @@ const OrphanTenantHome: React.FC = () => {
                 </div>
                 <div className="shrink-0">
                   {p.receipt_photo ? (
-                    <a href={p.receipt_photo} target="_blank" rel="noopener noreferrer">
-                      <Button size="sm" variant="ghost" className="h-7 text-xs gap-1">
-                        <Eye className="h-3 w-3" />
-                        Receipt
-                      </Button>
-                    </a>
+                    privateMediaUrls[`receipt:${p.id}`] ? (
+                      <a href={privateMediaUrls[`receipt:${p.id}`]} target="_blank" rel="noopener noreferrer">
+                        <Button size="sm" variant="ghost" className="h-7 text-xs gap-1"><Eye className="h-3 w-3" />Receipt</Button>
+                      </a>
+                    ) : <span className="text-xs text-muted-foreground">Securing…</span>
                   ) : (
                     <>
                       <input
@@ -490,9 +558,11 @@ const OrphanTenantHome: React.FC = () => {
                 const cond = CONDITIONS.find((c) => c.value === ph.condition_rating);
                 return (
                   <div key={ph.id} className="rounded-xl overflow-hidden border border-border/50">
-                    <a href={ph.photo_url} target="_blank" rel="noopener noreferrer">
-                      <img src={ph.photo_url} alt={ph.room} className="w-full h-32 object-cover" />
-                    </a>
+                    {privateMediaUrls[`condition:${ph.id}`] ? (
+                      <a href={privateMediaUrls[`condition:${ph.id}`]} target="_blank" rel="noopener noreferrer">
+                        <img src={privateMediaUrls[`condition:${ph.id}`]} alt={`${ph.room} condition evidence`} className="h-32 w-full object-cover" loading="lazy" />
+                      </a>
+                    ) : <div className="flex h-32 items-center justify-center bg-muted text-xs text-muted-foreground">Securing private photo…</div>}
                     <div className="p-2">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <Badge variant="outline" className="text-xs capitalize">

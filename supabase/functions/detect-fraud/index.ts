@@ -4,6 +4,7 @@ import { createClient } from "supabase/supabase-js@2";
 import { requireEnv } from "../_shared/env.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 
+import { isServiceRoleRequest } from "../_shared/assertCaller.ts";
 const SUPABASE_URL = requireEnv("SUPABASE_URL");
 const SERVICE_KEY = requireEnv("SUPABASE_SERVICE_ROLE_KEY");
 
@@ -14,7 +15,7 @@ serve(async (req) => {
 
   // ── Authentication ─────────────────────────────────────────────────
   const authHeader = req.headers.get("Authorization") ?? "";
-  const isServiceCall = authHeader === `Bearer ${SERVICE_KEY}`;
+  const isServiceCall = isServiceRoleRequest(req);
 
   let callerUserId: string | null = null;
 

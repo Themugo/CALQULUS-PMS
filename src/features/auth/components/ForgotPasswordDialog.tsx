@@ -12,7 +12,7 @@ import { Mail, CheckCircle, Lock } from 'lucide-react';
 
 interface ForgotPasswordDialogProps {
   trigger?: React.ReactNode;
-  variant?: 'default' | 'landlord' | 'tenant';
+  variant?: 'default' | 'landlord' | 'tenant' | 'platform_admin';
 }
 
 const ForgotPasswordDialog: React.FC<ForgotPasswordDialogProps> = ({
@@ -28,7 +28,7 @@ const ForgotPasswordDialog: React.FC<ForgotPasswordDialogProps> = ({
   const handleResetRequest = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    const portal = variant === 'tenant' ? 'tenant' : 'manager';
+    const portal = variant === 'tenant' ? 'tenant' : variant === 'platform_admin' ? 'webhost' : 'manager';
     const redirectUrl = `${window.location.origin}/reset-password?portal=${portal}`;
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl });
     if (error) {

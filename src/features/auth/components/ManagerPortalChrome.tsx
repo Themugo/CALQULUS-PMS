@@ -6,12 +6,12 @@ import { PortalLoginLayout } from "@/features/auth/components/PortalLoginScreen"
 
 /**
  * Manager portal entry chrome — a clean, single-purpose sign-in screen that
- * carries the manager portal's own identity (blue, property
+ * carries the manager portal's own identity (garnet, property
  * imagery, "Manager Portal" headline) using the shared PortalLoginLayout so
  * all four portals stay visually and structurally consistent.
  */
 
-export const MANAGER_ACCENT = "#0074E6";
+export const MANAGER_ACCENT = "#8B2342";
 
 interface ManagerPortalShellProps {
   children: ReactNode;

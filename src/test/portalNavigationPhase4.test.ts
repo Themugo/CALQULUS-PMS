@@ -51,6 +51,7 @@ describe("Phase 4 portal navigation convergence", () => {
       "/portal/maintenance",
       "/portal/receipts",
       "/portal/documents",
+      "/portal/inbox",
       "/portal/profile",
     ]);
     expect(flatten(WEBHOST_NAV_GROUPS)).toContain("/webhost/unattached-tenants");
@@ -102,6 +103,7 @@ describe("Phase 4 portal navigation convergence", () => {
       "/portal/payments",
       "/portal/maintenance",
       "/portal/documents",
+      "/portal/inbox",
       "/portal/profile",
     ]);
   });

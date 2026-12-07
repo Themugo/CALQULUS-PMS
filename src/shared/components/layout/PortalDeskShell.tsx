@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type ComponentType, type ReactNode } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { ChevronLeft, ChevronRight, LogOut, Menu, Settings, User, X, Palette, MoreHorizontal } from "lucide-react";
 import { BrandMark } from "@/shared/components/branding/BrandMark";
 import { Footer } from "@/shared/components/layout/Footer";
@@ -37,8 +37,10 @@ interface PortalDeskShellProps {
   forcePlatformBrand?: boolean;
   isActive?: (href: string, pathname: string) => boolean;
   headerRight?: ReactNode;
-  /** Show Back / Forward browser-history buttons in the header (used by the webhost desk). */
+  /** Show Back / Forward browser-history controls in the header on every page in this portal. */
   showHistoryNav?: boolean;
+  /** Portal dashboard used as a safe fallback when a page was opened directly. */
+  homeHref?: string;
   /** Nav items were already filtered by the caller with its own permission model; do not re-filter with useRBAC. */
   navPrefiltered?: boolean;
   mobileNav?: PortalDeskNavItem[];
@@ -51,6 +53,11 @@ interface PortalDeskShellProps {
   mobileContentPadding?: string;
   /** Compact app navigation shown on phones. The shell adds a More action that opens the full navigation drawer. */
   mobileNavLabel?: string;
+  /** Render every configured mobile destination instead of reserving the fifth slot for More. */
+  mobileNavMode?: "more" | "all";
+  /** Optional high-contrast navy navigation rail for branded portals. */
+  sidebarVariant?: "default" | "navy";
+  sidebarSupport?: ReactNode;
 }
 
 export function PortalDeskLoading({ className }: { className?: string }) {
@@ -86,6 +93,7 @@ export function PortalDeskShell({
   isActive = defaultIsActive,
   headerRight,
   showHistoryNav = true,
+  homeHref = "/",
   navPrefiltered = false,
   mobileNav,
   hideHeader = false,
@@ -96,13 +104,31 @@ export function PortalDeskShell({
   sidebarOffsetClass = "lg:ml-64",
   mobileContentPadding = "pb-8",
   mobileNavLabel = "More",
+  mobileNavMode = "more",
+  sidebarVariant = "default",
+  sidebarSupport,
 }: PortalDeskShellProps) {
   const location = useLocation();
   const navigate = useNavigate();
-  // react-router stores the history position in history.state.idx; unknown => leave enabled.
-  const historyIdx = typeof window !== "undefined" ? (window.history.state as { idx?: number } | null)?.idx : undefined;
-  const canGoBack = historyIdx === undefined ? undefined : historyIdx > 0;
-  const canGoForward = historyIdx === undefined ? undefined : historyIdx < (window.history.length - 1);
+  const navigationType = useNavigationType();
+  // React Router's idx is the SPA history position. Track the furthest position
+  // reached so Forward remains available after a Back navigation, without
+  // incorrectly comparing the index to window.history.length (which includes
+  // unrelated browser entries).
+  const historyIdx = typeof window !== "undefined"
+    ? (window.history.state as { idx?: number } | null)?.idx
+    : undefined;
+  const [furthestHistoryIdx, setFurthestHistoryIdx] = useState(historyIdx ?? 0);
+  const [historyVersion, setHistoryVersion] = useState(0);
+  useEffect(() => {
+    if (historyIdx === undefined) return;
+    setFurthestHistoryIdx((furthest) => (navigationType === "PUSH" ? historyIdx : Math.max(furthest, historyIdx)));
+    setHistoryVersion((version) => version + 1);
+  }, [historyIdx, navigationType, location.key]);
+  const canGoBack = historyIdx !== undefined
+    ? historyIdx > 0 || location.pathname !== homeHref
+    : location.pathname !== homeHref;
+  const canGoForward = historyIdx !== undefined && historyIdx < furthestHistoryIdx;
   const { identity, themeMode, setThemeMode } = usePortalIdentity();
   const { can } = useRBAC();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -162,21 +188,23 @@ export function PortalDeskShell({
       ) : null}
 
       <aside
+        id="portal-workspace-sidebar"
         aria-label={`${navLabel} navigation`}
         className={cn(
           "fixed left-0 top-0 z-50 flex h-full flex-col border-r border-border bg-card transform transition-transform duration-300 lg:translate-x-0",
           sidebarWidthClass,
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
           "max-md:left-0 max-md:top-auto max-md:bottom-0 max-md:h-[min(82dvh,720px)] max-md:w-full max-md:max-w-none max-md:rounded-t-[1.5rem] max-md:border-r-0 max-md:border-t max-md:shadow-2xl",
+          sidebarVariant === "navy" && "border-white/10 bg-[#071f3b] text-white",
         )}
       >
-        <div className="flex h-16 flex-shrink-0 items-center justify-between border-b border-border px-4 max-md:h-auto max-md:min-h-16 max-md:pb-3 max-md:pt-3 max-md:safe-area-top">
+        <div className={cn("flex h-16 flex-shrink-0 items-center justify-between border-b border-border px-4 max-md:h-auto max-md:min-h-16 max-md:pb-3 max-md:pt-3 max-md:safe-area-top", sidebarVariant === "navy" && "border-white/10")}>
           <div className="min-w-0">
-            <BrandMark size="md" showWordmark subtitle={brandSubtitle ?? identity.shortName} forcePlatform={forcePlatformBrand} />
+            <BrandMark size="md" showWordmark subtitle={brandSubtitle ?? identity.shortName} forcePlatform={forcePlatformBrand} inverse={sidebarVariant === "navy"} />
           </div>
           <button
             type="button"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
+            className={cn("inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden", sidebarVariant === "navy" && "text-slate-200 hover:bg-white/10 hover:text-white")}
             onClick={closeSidebar}
             aria-label="Close menu"
           >
@@ -184,9 +212,9 @@ export function PortalDeskShell({
           </button>
         </div>
 
-        <div className="mx-3 mt-3 rounded-xl border border-primary/15 bg-primary/[0.045] px-3 py-2.5">
-          <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-primary">{identity.name}</p>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{identity.tagline}</p>
+        <div className={cn("mx-3 mt-3 rounded-xl border border-primary/15 bg-primary/[0.045] px-3 py-2.5", sidebarVariant === "navy" && "border-white/15 bg-white/[0.06]")}>
+          <p className={cn("text-[9px] font-semibold uppercase tracking-[0.14em] text-primary", sidebarVariant === "navy" && "text-[var(--portal-accent)]")}>{identity.name}</p>
+          <p className={cn("mt-1 text-[11px] leading-relaxed text-muted-foreground", sidebarVariant === "navy" && "text-slate-300")}>{identity.tagline}</p>
         </div>
 
         <div className="mx-auto mt-2 hidden h-1 w-10 rounded-full bg-muted-foreground/25 max-md:block" aria-hidden />
@@ -196,7 +224,7 @@ export function PortalDeskShell({
             const groupId = `nav-group-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
             return (
               <div key={group.label} className="space-y-0.5" aria-labelledby={groupId}>
-                <p id={groupId} className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <p id={groupId} className={cn("px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground", sidebarVariant === "navy" && "text-slate-400")}>
                   {group.label}
                 </p>
                 {group.items.map((item) => {
@@ -210,7 +238,7 @@ export function PortalDeskShell({
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "group flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-card",
-                        deskNavClass(active),
+                        sidebarVariant === "navy" ? (active ? "border border-[var(--portal-accent)]/50 bg-[var(--portal-accent)] text-white shadow-sm" : "border border-transparent text-slate-200 hover:bg-white/10 hover:text-white") : deskNavClass(active),
                       )}
                     >
                       <Icon className="h-4 w-4 flex-shrink-0" />
@@ -223,17 +251,18 @@ export function PortalDeskShell({
           })}
         </nav>
 
-        <div className="flex-shrink-0 border-t border-border p-3 max-md:pb-[calc(.75rem+env(safe-area-inset-bottom,0px))]">
+        <div className={cn("flex-shrink-0 border-t border-border p-3 max-md:pb-[calc(.75rem+env(safe-area-inset-bottom,0px))]", sidebarVariant === "navy" && "border-white/10")}>
+          {sidebarSupport}
           {userEmail ? (
-            <div className="mb-2 rounded-lg border border-border bg-muted/40 px-3 py-2">
-              <p className="text-[9px] font-semibold uppercase tracking-wider text-primary">{identity.shortName}</p>
-              <p className="truncate text-xs font-medium text-foreground">{userEmail}</p>
+            <div className={cn("mb-2 rounded-lg border border-border bg-muted/40 px-3 py-2", sidebarVariant === "navy" && "border-white/10 bg-white/[0.06]")}>
+              <p className={cn("text-[9px] font-semibold uppercase tracking-wider text-primary", sidebarVariant === "navy" && "text-[var(--portal-accent)]")}>{identity.shortName}</p>
+              <p className={cn("truncate text-xs font-medium text-foreground", sidebarVariant === "navy" && "text-slate-100")}>{userEmail}</p>
             </div>
           ) : null}
           <button
             type="button"
             onClick={onSignOut}
-            className="flex w-full items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-sm font-medium text-muted-foreground hover:border-destructive/20 hover:bg-destructive/10 hover:text-destructive"
+            className={cn("flex w-full items-center gap-3 rounded-lg border border-transparent px-3 py-2.5 text-sm font-medium text-muted-foreground hover:border-destructive/20 hover:bg-destructive/10 hover:text-destructive", sidebarVariant === "navy" && "text-slate-200 hover:bg-white/10 hover:text-white")}
           >
             <LogOut className="h-4 w-4" />
             Sign out
@@ -247,19 +276,24 @@ export function PortalDeskShell({
             <button
               type="button"
               aria-label={`Open ${mobileNavLabel} menu`}
+              aria-expanded={sidebarOpen}
+              aria-controls="portal-workspace-sidebar"
               className="-ml-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-muted/45 p-2 text-foreground transition active:scale-95 hover:bg-muted lg:hidden"
               onClick={() => setSidebarOpen(true)}
             >
               <Menu className="h-5 w-5" />
             </button>
             {showHistoryNav ? (
-              <div className="flex items-center gap-1" role="group" aria-label="Page history">
+              <div className="flex items-center gap-1" role="group" aria-label="Page history" data-history-version={historyVersion}>
                 <button
                   type="button"
                   aria-label="Go back"
                   title="Back"
                   disabled={canGoBack === false}
-                  onClick={() => navigate(-1)}
+                  onClick={() => {
+                    if (historyIdx !== undefined && historyIdx > 0) navigate(-1);
+                    else if (location.pathname !== homeHref) navigate(homeHref);
+                  }}
                   className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 disabled:pointer-events-none disabled:opacity-40"
                 >
                   <ChevronLeft className="h-4 w-4" />
@@ -295,6 +329,16 @@ export function PortalDeskShell({
             {headerRight}
             <button
               type="button"
+              onClick={onSignOut}
+              aria-label={`Sign out of ${portalLabel}`}
+              title="Sign out"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border px-2.5 text-sm font-medium text-muted-foreground transition hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 sm:px-3"
+            >
+              <LogOut className="h-4 w-4" />
+              <span className="hidden sm:inline">Sign out</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setThemeMode(themeMode === "white" ? "portal" : "white")}
               aria-label={themeMode === "white" ? `Use ${identity.shortName} theme` : "Use CALQULUS White theme"}
               title={themeMode === "white" ? `Use ${identity.shortName} theme` : "Use CALQULUS White theme"}
@@ -319,7 +363,7 @@ export function PortalDeskShell({
       {visibleMobileNav ? (
         <nav aria-label={`${navLabel} mobile`} className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card md:hidden safe-area-bottom">
           <div className="flex h-16 items-stretch justify-around">
-            {visibleMobileNav.slice(0, 4).map((item) => {
+            {visibleMobileNav.slice(0, mobileNavMode === "all" ? 5 : 4).map((item) => {
               const active = isActive(item.href, location.pathname);
               const Icon = item.icon;
               return (
@@ -329,15 +373,19 @@ export function PortalDeskShell({
                 </Link>
               );
             })}
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(true)}
-              aria-label={`Open ${mobileNavLabel} menu`}
-              className="flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-muted-foreground touch-manipulation"
-            >
-              <MoreHorizontal className="h-5 w-5 shrink-0" />
-              <span className="max-w-full text-center text-[10px] leading-tight">{mobileNavLabel}</span>
-            </button>
+            {mobileNavMode === "more" ? (
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(true)}
+                aria-label={`Open ${mobileNavLabel} menu`}
+                aria-expanded={sidebarOpen}
+                aria-controls="portal-workspace-sidebar"
+                className="flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 text-muted-foreground touch-manipulation"
+              >
+                <MoreHorizontal className="h-5 w-5 shrink-0" />
+                <span className="max-w-full text-center text-[10px] leading-tight">{mobileNavLabel}</span>
+              </button>
+            ) : null}
           </div>
         </nav>
       ) : null}

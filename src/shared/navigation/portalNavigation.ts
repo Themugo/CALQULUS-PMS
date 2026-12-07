@@ -32,7 +32,7 @@ import {
 import type { PortalDeskNavGroup, PortalDeskNavItem } from "@/shared/components/layout/PortalDeskShell";
 import { AGENCY_OPS_ROUTES, AGENCY_ROUTES } from "@/features/agency/lib/agencyPaths";
 import { LANDLORD_ROUTES } from "@/features/landlord/lib/landlordPaths";
-import { TENANT_ROUTES } from "@/features/tenant-portal/lib/tenantPaths";
+import { TENANT_OPS_ROUTES, TENANT_ROUTES } from "@/features/tenant-portal/lib/tenantPaths";
 import { WEBHOST_OPS_ROUTES, WEBHOST_ROUTES } from "@/features/webhost/lib/webhostPaths";
 
 export const MANAGER_NAV_GROUPS: PortalDeskNavGroup[] = [
@@ -188,12 +188,13 @@ export const TENANT_NAV_GROUPS: PortalDeskNavGroup[] = [
   {
     label: "Home",
     items: [
-      { label: "Dashboard", href: TENANT_ROUTES.dashboard, icon: Home },
+      { label: "Home", href: TENANT_ROUTES.dashboard, icon: Home },
       { label: "Payments", href: TENANT_ROUTES.payments, icon: CreditCard },
-      { label: "Lease", href: TENANT_ROUTES.lease, icon: ScrollText },
+      { label: "My Tenancy", href: TENANT_ROUTES.lease, icon: ScrollText },
       { label: "Maintenance", href: TENANT_ROUTES.maintenance, icon: Wrench },
       { label: "Receipts", href: TENANT_ROUTES.receipts, icon: Receipt },
       { label: "Documents", href: TENANT_ROUTES.documents, icon: FileText },
+      { label: "Inbox", href: TENANT_OPS_ROUTES.inbox, icon: Mail },
       { label: "Profile", href: TENANT_ROUTES.profile, icon: User },
     ],
   },

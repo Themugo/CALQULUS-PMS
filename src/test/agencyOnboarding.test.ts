@@ -109,8 +109,8 @@ describe("deriveAgencyCompletedSteps", () => {
 
 describe("agency onboarding design", () => {
   it("keeps the restrained cyan accent locked to the agency identity", () => {
-    expect(CALQULUS_PORTAL_ACCENT.agency.label).toBe("CALQULUS Blue");
-    expect(CALQULUS_PORTAL_ACCENT.agency.hex).toBe("#0074E6");
-    expect(portalAccentHex("agency")).toBe("#0074E6");
+    expect(CALQULUS_PORTAL_ACCENT.agency.label).toBe("Deep Navy");
+    expect(CALQULUS_PORTAL_ACCENT.agency.hex).toBe("#102D4D");
+    expect(portalAccentHex("agency")).toBe("#102D4D");
   });
 });

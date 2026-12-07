@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
+import React, { createContext, useContext, useLayoutEffect, useMemo, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -51,7 +51,7 @@ export function PortalIdentityProvider({ children }: { children: ReactNode }) {
     } catch { return "portal"; }
   });
 
-  React.useEffect(() => {
+  useLayoutEffect(() => {
     try {
       setThemeModeState(localStorage.getItem(themeStorageKey) === "white" ? "white" : "portal");
     } catch { setThemeModeState("portal"); }
@@ -85,7 +85,7 @@ export function PortalIdentityProvider({ children }: { children: ReactNode }) {
   const identity = identities[portalId] ?? fallback;
   const palette = deriveBrandPalette(themeMode === "white" ? "#16324F" : identity.primaryHex);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     root.dataset.activePortal = portalId;
     if (palette.approved) {

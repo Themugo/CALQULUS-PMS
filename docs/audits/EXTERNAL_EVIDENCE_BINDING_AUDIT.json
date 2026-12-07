@@ -1,11 +1,13 @@
 {
-  "generatedAt": "2026-09-03T15:47:05.416Z",
-  "status": "EXTERNAL_REQUIRED",
+  "generatedAt": "2026-12-07T03:53:01.642Z",
+  "status": "FAIL",
   "findings": [
-    "Release commit is not bound."
+    "Release commit is not bound.",
+    "Bound release manifest hash does not match the current manifest.",
+    "Bound live release evidence hash does not match the current evidence."
   ],
   "boundReleaseCommit": null,
-  "manifestHashVerified": true,
-  "evidenceHashVerified": true,
+  "manifestHashVerified": false,
+  "evidenceHashVerified": false,
   "rule": "Any tamper or contradiction is a release-blocking FAIL. Missing externally supplied identifiers remain EXTERNAL_REQUIRED."
 }

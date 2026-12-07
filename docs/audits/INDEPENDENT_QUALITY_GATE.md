@@ -196,7 +196,7 @@ Phase 12’s 67 is not retracted; it measured a different mix (CI + Vercel 200).
 
 ## 7. Authentication — 68
 
-**Evidence.** Supabase Auth. Demo manager / tenant / landlord Playwright logins **passed** on `www.calqulus.site` (Phase 12). `pickRoleForPath` in `roleResolution.ts`. Dev presets compile out in production. Triggers in `20260811000003` block self-assign of webhost (repo). AGENTS.md `CALQULUS RMS@2026!` accounts are **invalid** on live Auth. Webhost E2E skipped.
+**Evidence.** Supabase Auth. Demo manager / tenant / landlord Playwright logins **passed** on `www.calqulus.site` (Phase 12). `pickRoleForPath` in `roleResolution.ts`. Dev presets compile out in production. Triggers in `20260811000003` block self-assign of webhost (repo). AGENTS.md `[redacted — stored in the team credential vault]` accounts are **invalid** on live Auth. Webhost E2E skipped.
 
 **Problem.** Documented operator passwords do not work. Webhost portal uncertified. Live JWT isolation unrun.
 

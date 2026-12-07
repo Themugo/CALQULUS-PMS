@@ -1,0 +1,20 @@
+BEGIN
+INSERT 0 1
+INSERT 0 1
+SET
+SET
+step | count
+A: user_roles self-read | 2
+(1 row)
+step | tenant_id
+B: user_roles tenant_id | 
+B: user_roles tenant_id | 
+(2 rows)
+step | count
+C: tenants read | 0
+(1 row)
+step | count
+D: invoices read | 0
+(1 row)
+RESET
+ROLLBACK

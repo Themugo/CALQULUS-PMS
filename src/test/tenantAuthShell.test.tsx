@@ -20,12 +20,12 @@ function renderShell() {
 }
 
 describe("Tenant portal entry chrome", () => {
-  it("renders the two-line Tenant / Portal headline", () => {
-    renderShell();
+  it("renders the approved compact tenant headline and layout variant", () => {
+    const { container } = renderShell();
     const headline = screen.getByRole("heading", { level: 1 });
-    expect(headline).toHaveTextContent(/tenant/i);
-    expect(headline).toHaveTextContent(/portal/i);
-    expect(headline.querySelectorAll("span.block").length).toBe(2);
+    expect(headline).toHaveTextContent("Your home. Your records. In one place.");
+    expect(headline.querySelectorAll("span.block").length).toBe(3);
+    expect(container.querySelector('[data-login-layout="tenant"]')).not.toBeNull();
   });
 
   it("uses the tenant cyan accent and residential property-photo background", () => {
@@ -33,14 +33,14 @@ describe("Tenant portal entry chrome", () => {
     const bgImage = container.querySelector('img[alt=""]');
     expect(bgImage).not.toBeNull();
     expect(bgImage?.getAttribute("src")).toMatch(/property-residential/);
-    expect(TENANT_ACCENT).toBe("#06B6D4");
+    expect(TENANT_ACCENT).toBe("#0D9488");
   });
 
   it("carries the CALQULUS brand mark and portal description", () => {
     renderShell();
     expect(screen.getAllByText(/CALQULUS/i).length).toBeGreaterThan(0);
     expect(
-      screen.getByText(/one secure home for rent, contracts, repairs, payments and your property record/i),
+      screen.getByText(/rent, payments, documents and service requests — securely connected to your tenancy/i),
     ).toBeInTheDocument();
   });
 

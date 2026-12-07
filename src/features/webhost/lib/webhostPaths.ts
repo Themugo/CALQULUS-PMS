@@ -71,20 +71,20 @@ export function webhostSurfaceLabel(surface: WebhostSurface): string {
   return surface === "control-plane" ? "WebHost" : "Admin";
 }
 
-/** Accent override for the Admin surface — control-plane uses cyan; Admin uses navy. */
+/** Accent override for the platform administration surfaces. */
 export const WEBHOST_SURFACE_IDENTITY = {
   "control-plane": {
     label: "WebHost",
     navLabel: "WebHost control plane",
     brandSubtitle: "WebHost",
-    accent: "#06B6D4",
+    accent: "#7043B8",
     backgroundImageSlot: "office" as const,
   },
   admin: {
     label: "Admin",
     navLabel: "Platform administration",
     brandSubtitle: "Admin",
-    accent: "#123B5D",
+    accent: "#7043B8",
     backgroundImageSlot: "commercial" as const,
   },
 } as const;

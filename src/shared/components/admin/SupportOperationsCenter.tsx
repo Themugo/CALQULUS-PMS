@@ -52,7 +52,8 @@ export function SupportOperationsCenter({ className }: { className?: string }) {
           </div>
           <Button
             size="sm"
-            onClick={() => setImpersonatingUser(searchTerm || "jimmythemugo@gmail.com")}
+            onClick={() => { const target = searchTerm.trim(); if (target) setImpersonatingUser(target); }}
+            disabled={!searchTerm.trim()}
             className="h-9 text-xs font-bold gap-1 bg-primary text-primary-foreground"
           >
             <UserCheck className="h-3.5 w-3.5" /> Start Audited Support Session

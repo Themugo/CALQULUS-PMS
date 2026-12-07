@@ -118,6 +118,20 @@ Deno.serve(async (req: Request): Promise<Response> => {
       const { data: managerProfile } = tenantRow?.manager_id
         ? await supabaseAdmin.from("profiles").select("email").eq("id", tenantRow.manager_id).maybeSingle()
         : { data: null };
+      // The tenant must actually have signed a contract recently; otherwise this could be used
+      // to send fabricated "signed" mail to their manager.
+      const sinceIso = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
+      const { data: signedRecently } = tenantRoleRow?.tenant_id
+        ? await supabaseAdmin.from("contracts").select("id")
+            .eq("tenant_id", tenantRoleRow.tenant_id).not("tenant_signed_at", "is", null)
+            .gte("tenant_signed_at", sinceIso).limit(1)
+        : { data: null };
+      if (!signedRecently?.length) {
+        return new Response(
+          JSON.stringify({ error: "Forbidden: no recently signed contract found for your account" }),
+          { status: 403, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+        );
+      }
       if (!managerProfile?.email || managerProfile.email.toLowerCase() !== managerEmail.toLowerCase()) {
         return new Response(
           JSON.stringify({ error: "Forbidden: managerEmail does not match your own manager" }),

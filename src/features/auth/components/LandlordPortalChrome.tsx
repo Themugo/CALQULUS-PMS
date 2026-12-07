@@ -6,11 +6,11 @@ import { PortalLoginLayout } from "@/features/auth/components/PortalLoginScreen"
 
 /**
  * Landlord portal entry chrome — a clean, single-purpose sign-in screen
- * carrying the landlord portal's own identity (emerald/teal, property
+ * carrying the landlord portal's own identity (premium blue, property
  * imagery, "Landlord Portal" headline) via the shared PortalLoginLayout.
  */
 
-export const LANDLORD_ACCENT = "#0F8A6A";
+export const LANDLORD_ACCENT = "#1769D2";
 
 interface LandlordPortalShellProps {
   children: ReactNode;
@@ -26,18 +26,19 @@ export function LandlordPortalShell({ children }: LandlordPortalShellProps) {
     <PortalLoginLayout
       portalId="landlord"
       accentHex={LANDLORD_ACCENT}
-      backgroundImage={identity.backgroundImageUrl || PROPERTY_IMAGES.commercial}
+      backgroundImage={identity.backgroundImageUrl || PROPERTY_IMAGES.residential}
       badgeIcon={Wallet}
       portalName={identity.shortName}
-      headlineLines={["Landlord", "Portal"]}
+      headlineLines={["Your property.", "Your returns.", "Clear visibility."]}
       slogan={identity.tagline}
       description="See how your properties are performing — occupancy, collections and your share, at a glance."
       features={[
-        { icon: Wallet, label: "Earnings", text: "See collections, balances and owner share clearly." },
-        { icon: Home, label: "Properties", text: "Keep your property portfolio visible and organized." },
-        { icon: BarChart3, label: "Insights", text: "Follow performance and make better decisions." },
+        { icon: Home, label: "Portfolio", text: "Properties and occupancy." },
+        { icon: Wallet, label: "Income", text: "Collections, balances and owner share." },
+        { icon: BarChart3, label: "Statements", text: "Financial records and performance." },
       ]}
-      trustLabel="Owner visibility · Financial clarity · Portfolio performance"
+      trustLabel="Owner visibility · Financial clarity · Trusted management"
+      layoutVariant="landlord"
     >
       {children}
     </PortalLoginLayout>

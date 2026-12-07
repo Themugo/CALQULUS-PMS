@@ -1,0 +1,52 @@
+BEGIN
+seed_ctx
+t
+(1 row)
+seed_role
+t
+(1 row)
+INSERT 0 2
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+clear_role
+t
+(1 row)
+check | pass
+C1 anon has no INSERT/UPDATE/DELETE on tenants | t
+(1 row)
+check | pass
+C2 tenant_self_registers policy removed | t
+(1 row)
+SAVEPOINT
+SET
+anon_ctx
+t
+(1 row)
+CREATE TABLE
+psql:supabase/tests/rls/anon_tenant_write_lockdown.sql:41: NOTICE:  C3 anon insert refused (insufficient_privilege)
+DO
+RESET
+ROLLBACK
+check | pass
+C3 anon insert left no row | t
+(1 row)
+SAVEPOINT
+SET
+ctx
+t
+(1 row)
+sub
+t
+(1 row)
+UPDATE 0
+RESET
+check | pass
+C4 orphan tenant contact unchanged by unrelated manager | t
+(1 row)
+ROLLBACK
+RESET
+check | pass
+C5 transfer_tenant_atomic not executable by anon | t
+(1 row)
+ROLLBACK

@@ -54,6 +54,10 @@ export const CALQULUS_PORTALS = {
 
 export type PortalId = keyof typeof CALQULUS_PORTALS;
 
+/** Customer-facing portal choices only. Platform Admin is intentionally restricted to its own URL. */
+export const PUBLIC_PORTALS = ["agency", "manager", "landlord", "tenant"] as const satisfies readonly PortalId[];
+export type PublicPortalId = (typeof PUBLIC_PORTALS)[number];
+
 export const PRODUCT_STACK = [
   "CALQULUS CORE",
   "Product system",

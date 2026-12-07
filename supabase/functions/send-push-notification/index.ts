@@ -2,6 +2,7 @@ import { serve } from "std/http/server.ts";
 import { getCorsHeaders, preflightResponse } from "../_shared/cors.ts";
 import { createClient } from "supabase/supabase-js@2";
 
+import { isServiceRoleRequest } from "../_shared/assertCaller.ts";
 import { requireEnv, getEnv } from "../_shared/env.ts";
 import { callerManagesTenantUser } from "../_shared/notifyAuthz.ts";
 const logStep = (step: string, details?: Record<string, unknown>) => {
@@ -37,7 +38,7 @@ serve(async (req: Request): Promise<Response> => {
 
     // Check if called with service role key (internal server-to-server call)
     const token = authHeader.replace("Bearer ", "");
-    const isServiceRole = token === supabaseServiceKey;
+    const isServiceRole = isServiceRoleRequest(req);
     let callerUserId: string | null = null;
 
     if (!isServiceRole) {

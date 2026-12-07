@@ -1,4 +1,5 @@
 import { PROPERTY_IMAGES } from "@/features/marketing/propertyImages";
+import ridgeviewEstateHero from "@/assets/marketing/ridgeview-estate-nairobi-hero.webp";
 import { PUBLIC_ROUTES } from "@/features/marketing/publicConfig";
 import { formatKes, type CommercialTier } from "@/shared/lib/commercialCatalog";
 
@@ -18,6 +19,7 @@ export interface PublicSiteHeroSlide {
   secondaryHref: string;
   image: string | null;
   mobileImage: string | null;
+  imageAltText: string;
   enabled: boolean;
 }
 
@@ -27,6 +29,8 @@ export interface PublicSiteHeroPromo {
   title: string;
   copy: string;
   image: string | null;
+  /** Optional descriptive alt text for the promo image (accessibility). */
+  imageAltText?: string;
   href: string;
   enabled: boolean;
 }
@@ -54,6 +58,7 @@ export interface PublicSitePortal {
   title: string;
   description: string;
   image: string | null;
+  imageAltText: string;
   href: string;
   enabled: boolean;
 }
@@ -275,8 +280,9 @@ export const DEFAULT_PUBLIC_SITE_CONFIG: PublicSiteConfig = {
         primaryHref: PUBLIC_ROUTES.portalAccessSignUp,
         secondaryLabel: "Explore Portals",
         secondaryHref: "#portals",
-        image: PROPERTY_IMAGES.residential,
-        mobileImage: PROPERTY_IMAGES.residential,
+        image: ridgeviewEstateHero,
+        mobileImage: ridgeviewEstateHero,
+        imageAltText: "Contemporary Kenyan residential estate architecture",
         enabled: true,
       },
       {
@@ -289,18 +295,19 @@ export const DEFAULT_PUBLIC_SITE_CONFIG: PublicSiteConfig = {
         primaryHref: "#portals",
         secondaryLabel: "View Properties",
         secondaryHref: "#property-types",
-        image: PROPERTY_IMAGES.commercial,
-        mobileImage: PROPERTY_IMAGES.commercial,
+        image: ridgeviewEstateHero,
+        mobileImage: ridgeviewEstateHero,
+        imageAltText: "Modern mixed-use property development in Nairobi",
         enabled: true,
       },
     ],
     floatingCards: [
       { id: "hero-promo-1", label: "NEW", title: "Smart Portfolio Insights", copy: "Make better property decisions with CALQULUS.", image: PROPERTY_IMAGES.commercial, href: "#why", enabled: true },
-      { id: "hero-promo-2", label: "FOR LANDLORDS", title: "See how your property performs", copy: "Rent collected, arrears and statements in one view.", image: PROPERTY_IMAGES.residential, href: PUBLIC_ROUTES.landlordLogin, enabled: true },
+      { id: "hero-promo-2", label: "FOR LANDLORDS", title: "See how your property performs", copy: "Rent collected, arrears and statements in one view.", image: PROPERTY_IMAGES.residential, imageAltText: "Nairobi city property viewed as a landlord investment asset", href: PUBLIC_ROUTES.landlordLogin, enabled: true },
       { id: "hero-promo-3", label: "FOR PROPERTY PROFESSIONALS", title: "Modern real estate management", copy: "A complete connected workspace for property teams.", image: PROPERTY_IMAGES.office, href: PUBLIC_ROUTES.managerSignUp, enabled: true },
     ],
     pills: [
-      { id: "portals", label: "4 Powerful Portals", icon: "portals", enabled: true },
+      { id: "portals", label: "5 Dedicated Workspaces", icon: "portals", enabled: true },
       { id: "secure", label: "Secure by Design", icon: "secure", enabled: true },
       { id: "insights", label: "Portfolio Insights", icon: "insights", enabled: true },
       { id: "reliable", label: "Built to Scale", icon: "reliable", enabled: true },
@@ -325,10 +332,10 @@ export const DEFAULT_PUBLIC_SITE_CONFIG: PublicSiteConfig = {
     { id: "institutions", title: "Institutions", description: "Schools, Hospitals, Organizations", image: PROPERTY_IMAGES.residential, icon: "landmark", href: "/discover/institutions", enabled: true },
   ],
   portals: [
-    { id: "agency", eyebrow: "AGENCY", title: "Agency Portal", description: "Grow your agency, manage clients and scale property portfolios with confidence.", image: PROPERTY_IMAGES.commercial, href: PUBLIC_ROUTES.agencyLogin, enabled: true },
-    { id: "manager", eyebrow: "PROPERTY MANAGER", title: "Property Manager Portal", description: "Run property operations with clarity, control and confidence.", image: PROPERTY_IMAGES.office, href: PUBLIC_ROUTES.managerSignIn, enabled: true },
-    { id: "landlord", eyebrow: "LANDLORD", title: "Landlord Portal", description: "Protect your property, understand performance and grow your return.", image: PROPERTY_IMAGES.residential, href: PUBLIC_ROUTES.landlordLogin, enabled: true },
-    { id: "tenant", eyebrow: "TENANT", title: "Tenant Portal", description: "Enjoy a simpler rental experience with payments, requests and updates in one place.", image: PROPERTY_IMAGES.residential, href: PUBLIC_ROUTES.tenantLogin, enabled: true },
+    { id: "agency", eyebrow: "AGENCY", title: "Agency Portal", description: "Coordinate landlord relationships, managed portfolios and agency operations.", image: ridgeviewEstateHero, imageAltText: "Landscaped Nairobi estate with managed residential properties", href: PUBLIC_ROUTES.agencyLogin, enabled: true },
+    { id: "manager", eyebrow: "PROPERTY MANAGER", title: "Property Manager Portal", description: "Manage buildings, units, tenants, leases, maintenance and daily operations.", image: PROPERTY_IMAGES.commercial, imageAltText: "Residential apartment block for property management operations", href: PUBLIC_ROUTES.managerSignIn, enabled: true },
+    { id: "landlord", eyebrow: "LANDLORD", title: "Landlord Portal", description: "Monitor property performance, rent collections, statements and payouts.", image: PROPERTY_IMAGES.office, imageAltText: "Nairobi city property viewed as a landlord investment asset", href: PUBLIC_ROUTES.landlordLogin, enabled: true },
+    { id: "tenant", eyebrow: "TENANT", title: "Tenant Portal", description: "View rent, statements, tenancy documents and service requests.", image: PROPERTY_IMAGES.residential, imageAltText: "Welcoming residential home and tenant living environment", href: PUBLIC_ROUTES.tenantLogin, enabled: true },
   ],
   why: {
     eyebrow: "WHY CHOOSE CALQULUS?",
@@ -518,19 +525,28 @@ export function mergePublicSiteConfig(input: unknown): PublicSiteConfig {
   const columns = sourceColumns.length ? sourceColumns.map((column, i) => ({ id: safeText(column.id, `column-${i}`), title: safeText(column.title, DEFAULT_PUBLIC_SITE_CONFIG.shell.footer.columns[i]?.title ?? ""), items: asArray<Record<string, unknown>>(column.items).map((item, j) => ({ id: safeText(item.id, `item-${i}-${j}`), label: safeText(item.label, "Link"), href: safeUrl(item.href, "#") })) })) : DEFAULT_PUBLIC_SITE_CONFIG.shell.footer.columns;
 
   const normalizedSlides = sourceSlides.length ? sourceSlides.map((slide, i) => ({
-    id: safeText(slide.id, `slide-${i}`), eyebrow: safeText(slide.eyebrow, DEFAULT_PUBLIC_SITE_CONFIG.hero.slides[i % 2].eyebrow), title: safeText(slide.title, DEFAULT_PUBLIC_SITE_CONFIG.hero.slides[i % 2].title), copy: safeText(slide.copy, DEFAULT_PUBLIC_SITE_CONFIG.hero.slides[i % 2].copy), signature: asArray<string>(slide.signature).filter((v) => typeof v === "string"), primaryLabel: safeText(slide.primaryLabel, "Get Started"), primaryHref: safeUrl(slide.primaryHref, PUBLIC_ROUTES.portalAccessSignUp), secondaryLabel: safeText(slide.secondaryLabel, "Explore"), secondaryHref: safeUrl(slide.secondaryHref, "#portals"), image: typeof slide.image === "string" ? slide.image : null, mobileImage: typeof slide.mobileImage === "string" ? slide.mobileImage : null, enabled: safeBool(slide.enabled, true),
+    id: safeText(slide.id, `slide-${i}`), eyebrow: safeText(slide.eyebrow, DEFAULT_PUBLIC_SITE_CONFIG.hero.slides[i % 2].eyebrow), title: safeText(slide.title, DEFAULT_PUBLIC_SITE_CONFIG.hero.slides[i % 2].title), copy: safeText(slide.copy, DEFAULT_PUBLIC_SITE_CONFIG.hero.slides[i % 2].copy), signature: asArray<string>(slide.signature).filter((v) => typeof v === "string"), primaryLabel: safeText(slide.primaryLabel, "Get Started"), primaryHref: safeUrl(slide.primaryHref, PUBLIC_ROUTES.portalAccessSignUp), secondaryLabel: safeText(slide.secondaryLabel, "Explore"), secondaryHref: safeUrl(slide.secondaryHref, "#portals"), image: typeof slide.image === "string" ? slide.image : null, mobileImage: typeof slide.mobileImage === "string" ? slide.mobileImage : null, imageAltText: safeText(slide.imageAltText, "CALQULUS property operations in a Kenyan estate"), enabled: safeBool(slide.enabled, true),
   })) : DEFAULT_PUBLIC_SITE_CONFIG.hero.slides;
   const heroSlides = normalizedSlides.length ? normalizedSlides : DEFAULT_PUBLIC_SITE_CONFIG.hero.slides;
 
   const mergedPropertyTypes = sourcePropertyTypes.length ? sourcePropertyTypes.map((item, i) => ({ id: safeText(item.id, `property-${i}`), title: safeText(item.title, "Property type"), description: safeText(item.description, "Discover more"), image: typeof item.image === "string" ? item.image : null, icon: validIcon(item.icon, ["home", "building", "office", "landmark"], "building") as PublicSitePropertyType["icon"], href: safeUrl(item.href, `/discover/${safeText(item.id, "residential")}`), enabled: safeBool(item.enabled, true) })) : DEFAULT_PUBLIC_SITE_CONFIG.propertyTypes;
-  const normalizedPortals = sourcePortals.length ? sourcePortals.map((item, i) => ({ id: validIcon(item.id, ["manager", "landlord", "agency", "tenant"], DEFAULT_PUBLIC_SITE_CONFIG.portals[i % 4].id) as PublicSitePortal["id"], eyebrow: safeText(item.eyebrow, "PORTAL"), title: safeText(item.title, "Portal"), description: safeText(item.description, "A connected property workspace."), image: typeof item.image === "string" ? item.image : null, href: safeUrl(item.href, PUBLIC_ROUTES.managerSignIn), enabled: safeBool(item.enabled, true) })) : DEFAULT_PUBLIC_SITE_CONFIG.portals;
+  const normalizedPortals = sourcePortals.length ? sourcePortals.map((item, i) => ({ id: validIcon(item.id, ["manager", "landlord", "agency", "tenant"], DEFAULT_PUBLIC_SITE_CONFIG.portals[i % 4].id) as PublicSitePortal["id"], eyebrow: safeText(item.eyebrow, "PORTAL"), title: safeText(item.title, "Portal"), description: safeText(item.description, "A connected property workspace."), image: typeof item.image === "string" ? item.image : null, imageAltText: safeText(item.imageAltText, "CALQULUS property workspace"), href: safeUrl(item.href, PUBLIC_ROUTES.managerSignIn), enabled: true })) : DEFAULT_PUBLIC_SITE_CONFIG.portals;
   const dedupedPortals = normalizedPortals.filter((portal, index, array) => array.findIndex((item) => item.id === portal.id) === index);
-  const legacyPortalOrder: PublicSitePortal["id"][] = ["manager", "landlord", "tenant", "agency"];
-  const requestedPortalOrder: PublicSitePortal["id"][] = ["agency", "manager", "landlord", "tenant"];
-  const currentPortalIds = dedupedPortals.map((portal) => portal.id);
-  const mergedPortals = currentPortalIds.join("|") === legacyPortalOrder.join("|")
-    ? requestedPortalOrder.map((id) => dedupedPortals.find((portal) => portal.id === id)).filter((portal): portal is PublicSitePortal => Boolean(portal))
-    : dedupedPortals;
+  const canonicalPortalRoutes: Record<PublicSitePortal["id"], string> = {
+    agency: PUBLIC_ROUTES.agencyLogin,
+    manager: PUBLIC_ROUTES.managerSignIn,
+    landlord: PUBLIC_ROUTES.landlordLogin,
+    tenant: PUBLIC_ROUTES.tenantLogin,
+  };
+  const canonicalPortalIds: PublicSitePortal["id"][] = ["agency", "manager", "landlord", "tenant"];
+  const mergedPortals = [
+    ...dedupedPortals,
+    ...DEFAULT_PUBLIC_SITE_CONFIG.portals.filter((portal) => !dedupedPortals.some((item) => item.id === portal.id)),
+  ].filter((portal) => canonicalPortalIds.includes(portal.id)).map((portal) => ({
+    ...portal,
+    href: canonicalPortalRoutes[portal.id],
+    enabled: true,
+  }));
 
   return {
     ...DEFAULT_PUBLIC_SITE_CONFIG,

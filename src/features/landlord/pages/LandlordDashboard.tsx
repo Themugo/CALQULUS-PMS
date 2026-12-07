@@ -6,6 +6,8 @@ import {
   Building2,
   CreditCard,
   DoorOpen,
+  FileText,
+  MessageCircle,
   HandCoins,
   TriangleAlert,
   TrendingUp,
@@ -133,20 +135,6 @@ export default function LandlordDashboard() {
                 <p className="mt-1 max-w-xl text-sm text-white/70">
                   Track occupancy, collections and your share across every property you own.
                 </p>
-                {attention.length > 0 ? (
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
-                    {attention.slice(0, 3).map((a) => (
-                      <Link
-                        key={a.label}
-                        to={a.href}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-white/90 hover:bg-white/10"
-                      >
-                        <TriangleAlert className="h-3.5 w-3.5" />
-                        {a.label}: {a.value}
-                      </Link>
-                    ))}
-                  </div>
-                ) : null}
               </>
             )}
           </div>
@@ -162,6 +150,25 @@ export default function LandlordDashboard() {
               </div>
             </div>
           ) : null}
+        </div>
+      </section>
+
+      {/* Owner portfolio snapshot */}
+      <section aria-label="Portfolio snapshot" className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-border bg-card p-3 sm:gap-4 sm:p-4">
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground sm:text-[11px]">Properties</p>
+          <p className="mt-1 font-heading text-xl font-semibold tabular-nums sm:text-2xl">{isLoading ? "—" : portfolio.totalProperties}</p>
+          <p className="text-[10px] text-muted-foreground sm:text-xs">Linked to your account</p>
+        </div>
+        <div className="min-w-0 border-x border-border px-2 sm:px-4">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground sm:text-[11px]">Total units</p>
+          <p className="mt-1 font-heading text-xl font-semibold tabular-nums sm:text-2xl">{isLoading ? "—" : portfolio.totalUnits}</p>
+          <p className="text-[10px] text-muted-foreground sm:text-xs">Across your portfolio</p>
+        </div>
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground sm:text-[11px]">Occupied</p>
+          <p className="mt-1 font-heading text-xl font-semibold tabular-nums sm:text-2xl">{isLoading ? "—" : portfolio.totalOccupied}</p>
+          <p className="text-[10px] text-muted-foreground sm:text-xs">{isLoading ? "Loading" : `${portfolio.totalVacant} vacant`}</p>
         </div>
       </section>
 
@@ -190,13 +197,77 @@ export default function LandlordDashboard() {
             ))}
       </section>
 
+      {/* Owner actions and attention */}
+      <div className="mt-6 grid grid-cols-1 gap-4 xl:grid-cols-5">
+        <section aria-label="Needs your attention" className="rounded-xl border border-border bg-card p-4 sm:p-5 xl:col-span-3">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${attention.length ? "bg-warning/10 text-warning" : "bg-primary/10 text-primary"}`}>
+                <TriangleAlert className="h-4 w-4" />
+              </span>
+              <div>
+                <h2 className="section-title">Needs your attention</h2>
+                <p className="meta-text">Owner-visible items requiring a follow-up</p>
+              </div>
+            </div>
+            <Badge variant={attention.length ? "destructive" : "secondary"}>{attention.length}</Badge>
+          </div>
+          {isLoading ? <Skeleton className="h-24 w-full" /> : attention.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-border bg-muted/20 px-4 py-6 text-center">
+              <p className="text-sm font-medium">You're all caught up</p>
+              <p className="mt-1 text-xs text-muted-foreground">No outstanding owner actions are currently reported.</p>
+            </div>
+          ) : (
+            <ul className="divide-y divide-border/70">
+              {attention.map((item) => (
+                <li key={item.label}>
+                  <Link to={item.href} className="flex min-h-12 items-center justify-between gap-3 py-2.5 transition-colors hover:text-primary">
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <span className={`h-2 w-2 shrink-0 rounded-full ${item.tone === "destructive" ? "bg-destructive" : item.tone === "warning" ? "bg-warning" : "bg-muted-foreground"}`} />
+                      <span className="truncate text-sm font-medium">{item.label}</span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2 text-sm font-semibold tabular-nums">
+                      {item.value}<ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section aria-label="Quick actions" className="rounded-xl border border-border bg-card p-4 sm:p-5 xl:col-span-2">
+          <div className="mb-3">
+            <h2 className="section-title">Quick actions</h2>
+            <p className="meta-text">Common tasks for your properties</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="outline" className="h-auto min-h-[58px] justify-start gap-2 whitespace-normal text-left" asChild>
+              <Link to={LANDLORD_ROUTES.statements}><FileText className="h-4 w-4 shrink-0 text-primary" />Statements</Link>
+            </Button>
+            <Button variant="outline" className="h-auto min-h-[58px] justify-start gap-2 whitespace-normal text-left" asChild>
+              <Link to={LANDLORD_ROUTES.portfolio}><Building2 className="h-4 w-4 shrink-0 text-primary" />Properties</Link>
+            </Button>
+            <Button variant="outline" className="h-auto min-h-[58px] justify-start gap-2 whitespace-normal text-left" asChild>
+              <Link to={LANDLORD_ROUTES.maintenance}><Wrench className="h-4 w-4 shrink-0 text-primary" />Maintenance</Link>
+            </Button>
+            <Button variant="outline" className="h-auto min-h-[58px] justify-start gap-2 whitespace-normal text-left" asChild>
+              <Link to={LANDLORD_ROUTES.documents}><FileText className="h-4 w-4 shrink-0 text-primary" />Documents</Link>
+            </Button>
+            <Button variant="outline" className="h-auto min-h-[58px] justify-start gap-2 whitespace-normal text-left" asChild>
+              <Link to={LANDLORD_ROUTES.management}><MessageCircle className="h-4 w-4 shrink-0 text-primary" />Contact manager</Link>
+            </Button>
+          </div>
+        </section>
+      </div>
+
       {/* Income + health + insight */}
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-5">
         <section className="rounded-xl border border-border bg-card p-4 sm:p-5 xl:col-span-3">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="section-title">Portfolio income</h2>
-              <p className="meta-text mt-0.5">Net collections, last 6 months</p>
+              <p className="meta-text mt-0.5">Collected rent and estimated net owner share · last 6 months</p>
             </div>
             <Button variant="ghost" size="sm" asChild>
               <Link to={LANDLORD_ROUTES.financials}>

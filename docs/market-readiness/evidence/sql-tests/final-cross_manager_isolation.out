@@ -1,0 +1,12 @@
+BEGIN
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+SET
+SET
+name | manager_id
+MgrA Property | aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+(1 row)
+psql:supabase/tests/rls/cross_manager_isolation.sql:15: ERROR:  permission denied for table properties
+psql:supabase/tests/rls/cross_manager_isolation.sql:16: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK

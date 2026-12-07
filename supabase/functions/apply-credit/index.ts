@@ -5,6 +5,7 @@
 import { serve } from "std/http/server.ts";
 import { getCorsHeaders, preflightResponse } from "../_shared/cors.ts";
 import { createClient } from "supabase/supabase-js@2";
+import { isServiceRoleRequest } from "../_shared/assertCaller.ts";
 import { requireEnv } from "../_shared/env.ts";
 import { authenticateUser } from "../_shared/auth.ts";
 import { checkRoleAccess } from "../_shared/authorization.ts";
@@ -20,7 +21,7 @@ serve(async (req) => {
     const supabaseUrl = requireEnv("SUPABASE_URL");
     const serviceKey = requireEnv("SUPABASE_SERVICE_ROLE_KEY");
     const authHeader = req.headers.get("Authorization") ?? "";
-    const isServiceCall = authHeader === `Bearer ${serviceKey}`;
+    const isServiceCall = isServiceRoleRequest(req);
     const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
 
     let managerId: string | null = body.manager_id ? String(body.manager_id) : null;

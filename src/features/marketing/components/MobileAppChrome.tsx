@@ -12,10 +12,10 @@ interface Tab { id: string; label: string; href: string; icon: LucideIcon; match
 
 const TABS: Tab[] = [
   { id: "home", label: "Home", href: PUBLIC_ROUTES.home, icon: Home, match: (p) => p === "/" },
-  { id: "listings", label: "Listings", href: "/discover/residential", icon: Building, match: (p) => p.startsWith("/discover") },
-  { id: "portals", label: "Portals", href: PUBLIC_ROUTES.portalAccess, icon: LayoutGrid, match: (p) => p.startsWith("/portal-access") },
-  { id: "pricing", label: "Pricing", href: PUBLIC_ROUTES.pricing, icon: Tag, match: (p) => p === PUBLIC_ROUTES.pricing },
+  { id: "portals", label: "Workspaces", href: "/#portals", icon: LayoutGrid, match: () => false },
+  { id: "pricing", label: "Plans", href: PUBLIC_ROUTES.pricing, icon: Tag, match: (p) => p === PUBLIC_ROUTES.pricing },
   { id: "signin", label: "Sign in", href: PUBLIC_ROUTES.portalAccessSignIn, icon: LogIn, match: () => false },
+  { id: "request", label: "Request", href: PUBLIC_ROUTES.portalAccessSignUp, icon: Users, match: () => false },
 ];
 
 /** App-style bottom tab bar for phones. Hidden from `lg` up, where the header nav takes over. */

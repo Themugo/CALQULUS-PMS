@@ -3,6 +3,7 @@ import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "../_shared/rateL
 import { createClient } from "supabase/supabase-js@2";
 import { requireEnv } from "../_shared/env.ts";
 
+import { isServiceRoleRequest } from "../_shared/assertCaller.ts";
 const SUPABASE_URL = requireEnv("SUPABASE_URL");
 const SUPABASE_ANON_KEY  = requireEnv("SUPABASE_ANON_KEY");
 const SERVICE_KEY  = requireEnv("SUPABASE_SERVICE_ROLE_KEY");
@@ -20,7 +21,7 @@ Deno.serve(async (req) => {
     // Get the authorization header. Scheduled jobs use the service key and are
     // routed through this canonical invoice-generation implementation too.
     const authHeader = req.headers.get("Authorization");
-    const isServiceCall = authHeader === `Bearer ${SERVICE_KEY}`;
+    const isServiceCall = isServiceRoleRequest(req);
     if (!authHeader) {
       console.error("No authorization header provided");
       return new Response(

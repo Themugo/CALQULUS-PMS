@@ -9,7 +9,7 @@ describe("CALQULUS identity refinement", () => {
   it("keeps the supplied CALQULUS board palette represented in source", () => {
     const tokens = read("src/shared/theme/tokens.ts");
     const css = read("src/index.css");
-    for (const hex of ["#0A2540", "#0284FF", "#06B6D4", "#10B981", "#84CC16", "#F1F5F9", "#E2E8F0"]) {
+    for (const hex of ["#0A2540", "#0284FF", "#0D9488", "#7043B8", "#84CC16", "#F1F5F9", "#E2E8F0"]) {
       expect(tokens.includes(hex) || css.includes(hex)).toBe(true);
     }
   });
@@ -20,12 +20,10 @@ describe("CALQULUS identity refinement", () => {
     expect(tokens).toContain('primary: "#0074E6"');
     expect(tokens).toContain('navyDeep: "#0A2540"');
     expect(tokens).toContain('accent: "#06B6D4"');
-    // success was reverted to the accessible #2F8061 — see
-    // accessibilityCertification.test.ts / designTokens.test.ts. The board
-    // palette's #10B981 is still represented via CALQULUS_PORTAL_ACCENT.landlord.
+    // Semantic success remains independent from the five portal identity accents.
     expect(tokens).toContain('success: "#2F8061"');
-    expect(css).toContain("--calqulus-tenant: #06B6D4");
-    expect(css).toContain("--calqulus-platform: #06B6D4");
+    expect(css).toContain("--calqulus-tenant: #0D9488");
+    expect(css).toContain("--calqulus-platform: #7043B8");
     expect(css).toContain('[data-portal="tenant"] { --portal-accent: var(--calqulus-tenant); }');
     expect(css).toContain('[data-portal="platform_admin"] { --portal-accent: var(--calqulus-platform); }');
     expect(css).not.toContain("--calqulus-violet");

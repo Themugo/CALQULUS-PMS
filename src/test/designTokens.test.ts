@@ -83,16 +83,16 @@ describe("CALQULUS design tokens", () => {
   });
 
   it("exposes portal accents without replacing the desk system", () => {
-    expect(CALQULUS_PORTAL_ACCENT.manager.hex).toBe("#0074E6");
-    expect(CALQULUS_PORTAL_ACCENT.manager.label).toBe("CALQULUS Blue");
-    expect(CALQULUS_PORTAL_ACCENT.landlord.hex).toBe("#10B981");
-    expect(CALQULUS_PORTAL_ACCENT.landlord.label).toBe("Emerald");
-    expect(CALQULUS_PORTAL_ACCENT.agency.hex).toBe("#0074E6");
-    expect(CALQULUS_PORTAL_ACCENT.agency.label).toBe("CALQULUS Blue");
-    expect(CALQULUS_PORTAL_ACCENT.tenant.hex).toBe("#06B6D4");
-    expect(CALQULUS_PORTAL_ACCENT.tenant.label).toBe("Cyan");
-    expect(CALQULUS_PORTAL_ACCENT.platform_admin.hex).toBe("#06B6D4");
-    expect(CALQULUS_PORTAL_ACCENT.platform_admin.label).toBe("Cyan");
+    expect(CALQULUS_PORTAL_ACCENT.manager.hex).toBe("#8B2342");
+    expect(CALQULUS_PORTAL_ACCENT.manager.label).toBe("Garnet");
+    expect(CALQULUS_PORTAL_ACCENT.landlord.hex).toBe("#1769D2");
+    expect(CALQULUS_PORTAL_ACCENT.landlord.label).toBe("Premium Blue");
+    expect(CALQULUS_PORTAL_ACCENT.agency.hex).toBe("#102D4D");
+    expect(CALQULUS_PORTAL_ACCENT.agency.label).toBe("Deep Navy");
+    expect(CALQULUS_PORTAL_ACCENT.tenant.hex).toBe("#0D9488");
+    expect(CALQULUS_PORTAL_ACCENT.tenant.label).toBe("Teal");
+    expect(CALQULUS_PORTAL_ACCENT.platform_admin.hex).toBe("#7043B8");
+    expect(CALQULUS_PORTAL_ACCENT.platform_admin.label).toBe("Premium Purple");
   });
 
   it("exposes spacing, radius, shadow, type, and field tokens", () => {
@@ -160,7 +160,7 @@ describe("index.css Tailwind v4 production safety", () => {
     expect(css).toContain("--muted-foreground: var(--calqulus-text-muted)");
     expect(css).toContain("--ring: var(--calqulus-primary)");
     expect(css).toContain(`[data-portal="manager"] { --portal-accent: var(--calqulus-manager)`);
-    expect(css).toContain(`[data-portal="landlord"] { --portal-accent: var(--calqulus-emerald)`);
+    expect(css).toContain(`[data-portal="landlord"] { --portal-accent: var(--calqulus-landlord)`);
     expect(css).toContain(`[data-portal="agency"] { --portal-accent: var(--calqulus-agency)`);
     expect(css).toContain(`[data-portal="tenant"] { --portal-accent: var(--calqulus-tenant)`);
     expect(css).toContain(`[data-portal="platform_admin"] { --portal-accent: var(--calqulus-platform)`);

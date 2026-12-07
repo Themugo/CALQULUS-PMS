@@ -30,6 +30,29 @@ describe("public site configuration contract", () => {
     expect(result.shell.header.getStartedLabel).toBe("Get Started");
   });
 
+  it("preserves all four public portals, canonical routes and admin-managed artwork", () => {
+    const merged = mergePublicSiteConfig({
+      hero: { slides: [{ id: "hero-custom", image: "https://cdn.example.test/hero.webp", mobileImage: "https://cdn.example.test/hero-mobile.webp", imageAltText: "Nairobi estate" }] },
+      portals: [
+        { id: "agency", title: "Agency Workspace", description: "Agency operations", image: "https://cdn.example.test/agency.webp", imageAltText: "Nairobi gated estate", enabled: false, href: "/wrong-route" },
+        { id: "manager", title: "Manager Workspace", image: "https://cdn.example.test/manager.webp" },
+        { id: "landlord", title: "Landlord Workspace" },
+      ],
+    });
+
+    expect(merged.portals.map((item) => item.id)).toEqual(["agency", "manager", "landlord", "tenant"]);
+    expect(merged.portals.every((item) => item.enabled)).toBe(true);
+    expect(merged.portals.map((item) => item.href)).toEqual([
+      "/agency/login", "/auth", "/landlord/login", "/tenant/login",
+    ]);
+    expect(merged.portals[0].image).toBe("https://cdn.example.test/agency.webp");
+    expect(merged.portals[0].imageAltText).toBe("Nairobi gated estate");
+    expect(merged.portals[3].imageAltText).toBeTruthy();
+    expect(merged.hero.slides[0].image).toBe("https://cdn.example.test/hero.webp");
+    expect(merged.hero.slides[0].mobileImage).toBe("https://cdn.example.test/hero-mobile.webp");
+    expect(merged.hero.slides[0].imageAltText).toBe("Nairobi estate");
+  });
+
   it("supports the compact screenshot composition and configurable proof content", () => {
     expect(DEFAULT_PUBLIC_SITE_CONFIG.hero.floatingCards).toHaveLength(3);
     expect(DEFAULT_PUBLIC_SITE_CONFIG.hero.pills).toHaveLength(4);
@@ -56,6 +79,18 @@ describe("public brand media contract", () => {
     const sql = readFileSync(brandMigration, "utf8");
     expect(sql).toContain("image/svg+xml");
     expect(sql).toContain("public-site-media");
+  });
+});
+
+describe("public site content studio wiring", () => {
+  it("exposes managed hero and portal artwork plus alternative text in Platform Admin", () => {
+    const studio = readFileSync("src/features/webhost/pages/AdminPublicSiteStudio.tsx", "utf8");
+    expect(studio).toContain("Desktop artwork");
+    expect(studio).toContain("Mobile artwork");
+    expect(studio).toContain("Hero image alternative text");
+    expect(studio).toContain("Portal estate artwork");
+    expect(studio).toContain("Image alternative text");
+    expect(studio).toContain("can_manage_platform_settings");
   });
 });
 

@@ -9,7 +9,8 @@ function walk(dir: string, files: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     const st = statSync(path);
-    if (st.isDirectory()) walk(path, files);
+    // Only shipped source: test files may name forbidden classes in negative assertions.
+    if (st.isDirectory()) { if (name !== "test") walk(path, files); }
     else if (/\.(tsx|ts|css)$/.test(name)) files.push(path);
   }
   return files;

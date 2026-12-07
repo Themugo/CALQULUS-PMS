@@ -201,7 +201,7 @@ describe("session expiry and unauthorized access", () => {
   });
 
   it("webhost login re-verifies the role server-side before granting access", () => {
-    expect(webhostAuthSource).toContain("ensureSignedInRole(['webhost'])");
+    expect(webhostAuthSource).toMatch(/ensureSignedInRole\(\[["']webhost["']\]\)/);
     expect(authFlowSource).toContain("ensureSignedInRole");
   });
 });

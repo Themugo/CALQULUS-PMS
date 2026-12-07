@@ -522,9 +522,9 @@ See `.env.example` for complete list of required environment variables.
 ## Testing
 
 Use the test accounts in AGENTS.md for API testing:
-- Manager: jimmythemugo@gmail.com / CALQULUS RMS@2026!
-- Tenant: kamauwamakena@gmail.com / CALQULUS RMS@2026!
-- Webhost: mugo.james27@gmail.com / CALQULUS RMS@2026!
+- Manager: <test-manager-account> / [redacted — stored in the team credential vault]
+- Tenant: <test-tenant-account> / [redacted — stored in the team credential vault]
+- Webhost: <test-webhost-account> / [redacted — stored in the team credential vault]
 
 ## Support
 

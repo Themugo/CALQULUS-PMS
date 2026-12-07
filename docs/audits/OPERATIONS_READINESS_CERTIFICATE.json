@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-04T06:31:03.595Z",
-  "functionCount": 92,
+  "generatedAt": "2026-12-06T17:03:32.789Z",
+  "functionCount": 99,
   "publicJwtDisabledFunctions": [
     "send-overdue-notifications",
     "send-monthly-report",
@@ -13,6 +13,9 @@
     "send-signature-notification",
     "send-manager-approval-notification",
     "stripe-webhook",
+    "paystack-webhook",
+    "reconcile-paystack",
+    "retry-confirmed-payments",
     "activate-account",
     "send-manager-contract-notification",
     "notify-manager-payment",
@@ -37,7 +40,10 @@
     "send-manager-receipt-email",
     "send-overdue-maintenance-notifications",
     "send-payment-reminders",
-    "health-check"
+    "health-check",
+    "unsubscribe",
+    "sms-inbound-webhook",
+    "initiate-shared-payment"
   ],
   "criticalFunctions": [
     "mpesa-callback",

@@ -1,0 +1,33 @@
+BEGIN
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+lookup_found | property_name | email
+t | Test Property | landlord@test.dev
+(1 row)
+SET
+SET
+accepted_invitation_id
+44444444-4444-4444-4444-444444444444
+(1 row)
+status
+accepted
+(1 row)
+landlord_user_id | manager_id | revenue_share_pct
+22222222-2222-2222-2222-222222222222 | 11111111-1111-1111-1111-111111111111 | 100.00
+(1 row)
+role | approval_status
+landlord | approved
+(1 row)
+reaccept_ok
+44444444-4444-4444-4444-444444444444
+(1 row)
+RESET
+RESET
+INSERT 0 1
+SET
+SET
+psql:supabase/tests/rls/landlord_invitation_rpc.sql:25: ERROR:  invitation has already been accepted
+CONTEXT:  PL/pgSQL function accept_landlord_invitation(text) line 18 at RAISE
+ROLLBACK

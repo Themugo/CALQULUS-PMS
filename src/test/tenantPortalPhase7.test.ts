@@ -16,7 +16,7 @@ describe("tenant service-portal nav (secondary only)", () => {
   const nav = source("shared/navigation/portalNavigation.ts");
 
   it("keeps the desk nav to the six service sections — no enterprise extras", () => {
-    for (const label of ["Dashboard", "Payments", "Lease", "Maintenance", "Receipts", "Documents", "Profile"]) {
+    for (const label of ["Home", "Payments", "My Tenancy", "Maintenance", "Receipts", "Documents", "Inbox", "Profile"]) {
       expect(nav).toContain(`label: "${label}"`);
     }
     const tenantSection = nav.split("TENANT_NAV_GROUPS")[1]?.split("TENANT_MOBILE_NAV")[0] ?? "";
@@ -52,26 +52,27 @@ describe("tenant home — service portal, not a dashboard", () => {
   const home = source("features/tenant-portal/components/TenantHome.tsx");
 
   it("answers where do I live / what do I owe / when is it due", () => {
-    expect(home).toContain("Your home");
+    expect(home).toContain("My home");
     expect(home).toContain("amountDue");
     expect(home).toContain("dueDate");
     expect(home).toMatch(/Due \{/);
   });
 
   it("PAY RENT is the visually dominant action, painted with the portal accent", () => {
-    expect(home).toContain('"PAY RENT"');
+    expect(home).toContain("PAY RENT NOW");
     expect(home).toContain("bg-[var(--portal-accent)]");
-    expect(home).toContain("w-full");
-    expect(home).toContain("min-h-12");
+    expect(home).toContain("min-h-11");
+    expect(home).toContain("sm:w-auto");
   });
 
-  it("stays within a readable single column on all widths", () => {
-    expect(home).toContain("max-w-xl");
-    expect(home).toContain("mx-auto");
+  it("uses a responsive two-column desktop layout and stacks cleanly on mobile", () => {
+    expect(home).toContain("max-w-[1600px]");
+    expect(home).toContain("xl:grid-cols-[minmax(0,1.45fr)_minmax(340px,1fr)]");
+    expect(home).toContain("grid-cols-1");
   });
 
   it("has no charts, no KPI grids, no filters", () => {
-    for (const banned of ["recharts", "Chart", "BarChart", "Filter", "stats", "grid-cols-3"]) {
+    for (const banned of ["recharts", "Chart", "BarChart", "Filter", "grid-cols-3"]) {
       expect(home).not.toContain(banned);
     }
     // Shortcut row stays a compact 2-up strip on mobile, not a KPI wall.

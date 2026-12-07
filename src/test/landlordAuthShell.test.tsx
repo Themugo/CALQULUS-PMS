@@ -20,26 +20,31 @@ function renderShell() {
 }
 
 describe("Landlord portal entry chrome", () => {
-  it("renders the two-line Landlord / Portal headline", () => {
+  it("renders the approved owner-focused headline", () => {
     renderShell();
     const headline = screen.getByRole("heading", { level: 1 });
-    expect(headline).toHaveTextContent(/landlord/i);
-    expect(headline).toHaveTextContent(/portal/i);
-    expect(headline.querySelectorAll("span.block").length).toBe(2);
+    expect(headline).toHaveTextContent(/your property/i);
+    expect(headline).toHaveTextContent(/your returns/i);
+    expect(headline).toHaveTextContent(/clear visibility/i);
+    expect(headline.querySelectorAll("span.block").length).toBe(3);
   });
 
-  it("uses the landlord emerald accent and property-photo background", () => {
+  it("uses the landlord premium-blue accent and property-photo background", () => {
     const { container } = renderShell();
     const bgImage = container.querySelector('img[alt=""]');
     expect(bgImage).not.toBeNull();
-    expect(bgImage?.getAttribute("src")).toMatch(/property-commercial/);
-    expect(LANDLORD_ACCENT).toBe("#0F8A6A");
+    expect(bgImage?.getAttribute("src")).toMatch(/property-residential/);
+    expect(LANDLORD_ACCENT).toBe("#1769D2");
   });
 
   it("carries the CALQULUS brand mark and portal description", () => {
-    renderShell();
+    const { container } = renderShell();
     expect(screen.getAllByText(/CALQULUS/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/see how your properties are performing/i)).toBeInTheDocument();
+    expect(screen.getByText("Portfolio")).toBeInTheDocument();
+    expect(screen.getByText("Income")).toBeInTheDocument();
+    expect(screen.getByText("Statements")).toBeInTheDocument();
+    expect(container.querySelector('[data-login-layout="landlord"]')).not.toBeNull();
   });
 
   it("renders the child sign-in form passed to it", () => {

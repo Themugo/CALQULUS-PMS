@@ -50,7 +50,7 @@ export const HOMEPAGE_ROLE_ACCENTS = {
   agency: CALQULUS_PORTAL_ACCENT.agency.hex,
   manager: CALQULUS_PORTAL_ACCENT.manager.hex,
   landlord: CALQULUS_PORTAL_ACCENT.landlord.hex,
-  tenant: "#8B4DE8",
+  tenant: CALQULUS_PORTAL_ACCENT.tenant.hex,
 } as const;
 
 /** Platform overview — capability tiles (verified features, see src/features/*). */

@@ -3,14 +3,14 @@
 ## Goal
 Realign all dashboards to the new role architecture (Webhost, Manager, Landlord, Tenant, Submanager) and implement the UI patterns shown in the HTML mockup files.
 
-**Current production truth (2026-08-19):** independent 30-gate score **55/100** ŌĆö `docs/audits/INDEPENDENT_QUALITY_GATE.md`. Not SOC 2 / ISO / PCI certified. Live anon `tenants` REST still `42P17` until `supabase/sql/apply-live-p1-rls.sql` is pasted. Edge `health-check` is 404 until deployed. Published catalog is **KES per property / month** (Starter 400 / Professional 600 / Enterprise 800). Demo logins: `demo.manager@calqulusrms.com` / `Demo@2026`. AGENTS.md `CALQULUS RMS@2026!` accounts are invalid on live Auth.
+**Current production truth (2026-08-19):** independent 30-gate score **55/100** ŌĆö `docs/audits/INDEPENDENT_QUALITY_GATE.md`. Not SOC 2 / ISO / PCI certified. Live anon `tenants` REST still `42P17` until `supabase/sql/apply-live-p1-rls.sql` is pasted. Edge `health-check` is 404 until deployed. Published catalog is **KES per property / month** (Starter 400 / Professional 600 / Enterprise 800). Demo logins: `demo.manager@calqulusrms.com` / `<DEMO_SEED_PASSWORD>`. AGENTS.md `[redacted — stored in the team credential vault]` accounts are invalid on live Auth.
 
 ## Constraints & Preferences
 - Local folder: `C:\Users\hp\Desktop\CALQULUS-PMS`
 - Repo: `https://github.com/Themugo/CALQULUS-PMS.git` ŌĆö auto-deploys Vercel from `main`
 - Production: `https://www.calqulus.site` / Supabase `aelzsqxllkypbzslxyju.supabase.co`
-- Test accounts: `jimmythemugo@gmail.com` (manager), `kamauwamakena@gmail.com` (tenant), `mugo.james27@gmail.com` (webhost) ├óŌé¼ŌĆØ all pw `CALQULUS RMS@2026!`
-- Demo accounts: `demo.manager@calqulusrms.com`, `demo.landlord@calqulusrms.com` ├óŌé¼ŌĆØ pw `Demo@2026`
+- Test accounts: `<test-manager-account>` (manager), `<test-tenant-account>` (tenant), `<test-webhost-account>` (webhost) ├óŌé¼ŌĆØ all pw `[redacted — stored in the team credential vault]`
+- Demo accounts: `demo.manager@calqulusrms.com`, `demo.landlord@calqulusrms.com` ├óŌé¼ŌĆØ pw `<DEMO_SEED_PASSWORD>`
 - Edge functions deployed: `send-tenant-invitation`, `create-tenant-account`, `notify-manager-tenant-signup`
 - 74 migrations in `supabase/migrations/`
 
@@ -162,13 +162,13 @@ Realign all dashboards to the new role architecture (Webhost, Manager, Landlord,
 - New DB migrations (`20260530000000` through `20260601000001`) not yet applied ├óŌé¼ŌĆØ need Supabase DB password from Project Dashboard ├óŌĆĀŌĆÖ Settings ├óŌĆĀŌĆÖ Database.
 
 ## Key Accounts (test)
-- Manager: `jimmythemugo@gmail.com` / `CALQULUS RMS@2026!`
-- Tenant: `kamauwamakena@gmail.com` / `CALQULUS RMS@2026!`
-- Webhost: `mugo.james27@gmail.com` / `CALQULUS RMS@2026!`
+- Manager: `<test-manager-account>` / `[redacted — stored in the team credential vault]`
+- Tenant: `<test-tenant-account>` / `[redacted — stored in the team credential vault]`
+- Webhost: `<test-webhost-account>` / `[redacted — stored in the team credential vault]`
 - Platform Business: `themugo@calqulusrms.com` (needs seeding)
 - Platform Admin: `admin@calqulusrms.com` (needs seeding)
-- Demo Manager: `demo.manager@calqulusrms.com` / `Demo@2026`
-- Demo Landlord: `demo.landlord@calqulusrms.com` / `Demo@2026`
+- Demo Manager: `demo.manager@calqulusrms.com` / `<DEMO_SEED_PASSWORD>`
+- Demo Landlord: `demo.landlord@calqulusrms.com` / `<DEMO_SEED_PASSWORD>`
 
 ## Supabase
 - URL: `https://aelzsqxllkypbzslxyju.supabase.co`
@@ -240,7 +240,7 @@ Realign all dashboards to the new role architecture (Webhost, Manager, Landlord,
 
 ## Platform Admin Hierarchy
 - `platform_admins` table: 3 tiers ├óŌé¼ŌĆØ owner (`is_immutable`), business, admin
-- Owner: `mugo.james27@gmail.com` ├óŌé¼ŌĆØ cannot be suspended/deleted
+- Owner: `<test-webhost-account>` ├óŌé¼ŌĆØ cannot be suspended/deleted
 - Business: `themugo@calqulusrms.com` ├óŌé¼ŌĆØ can be suspended by Owner only, can create admins
 - Admin: `admin@calqulusrms.com` ├óŌé¼ŌĆØ can be suspended by Owner or Business
 - Suspension rules enforced via DB trigger + application-level checks

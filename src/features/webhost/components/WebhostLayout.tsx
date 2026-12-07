@@ -2,7 +2,7 @@ import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/features/auth/AuthContext";
 import { isDevAccessEnabled } from "@/features/auth/lib/devAccess";
-import { PortalDeskLoading, PortalDeskShell } from "@/shared/components/layout/PortalDeskShell";
+import { PortalDeskLoading, PortalDeskShell } from "@/shared/components/workspace";
 import { portalSurfaceProps } from "@/core/design";
 import { PROPERTY_IMAGES } from "@/features/marketing/propertyImages";
 import { supabase } from "@/integrations/supabase/client";
@@ -52,14 +52,16 @@ export default function WebhostLayout({ children, title, description, actions }:
       showHistoryNav
       userEmail={user?.email ?? "Platform administrator"}
       onSignOut={() => { void signOut().catch(() => undefined); }}
+      homeHref={WEBHOST_ROUTES.dashboard}
       settingsHref={WEBHOST_ROUTES.settings}
       brandSubtitle={surfaceIdentity.brandSubtitle}
       forcePlatformBrand
+      sidebarVariant={location.pathname === WEBHOST_ROUTES.dashboard || surface === "admin" ? "navy" : "default"}
       style={style}
       headerRight={
         <div className="hidden h-10 items-center gap-2.5 rounded-lg border border-border bg-muted/30 pl-2.5 pr-3 sm:flex" title={user?.email ?? "Platform administrator"}>
-          <span aria-hidden className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--portal-accent)]/15 text-[11px] font-bold uppercase text-[var(--portal-accent)]">{user?.email?.charAt(0) || "A"}</span>
-          <span className="max-w-[120px] truncate text-xs font-medium text-foreground">{user?.email ?? "Platform admin"}</span>
+          <span aria-hidden className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--portal-accent)]/15 text-[11px] font-bold uppercase text-[var(--portal-accent)]">{isSuperAdmin ? "SA" : (platformAdminInfo?.display_name?.slice(0, 1) || user?.email?.charAt(0) || "A")}</span>
+          <span className="max-w-[150px] truncate text-xs font-semibold text-foreground">{isSuperAdmin ? "Super Admin" : (platformAdminInfo?.display_name || "Platform Admin")}</span>
         </div>
       }
       {...portalSurfaceProps("platform_admin")}

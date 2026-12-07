@@ -19,7 +19,7 @@ describe("CALQULUS mobile application experience", () => {
     expect(shell).toContain("mobile-app-surface");
     expect(shell).toContain("mobileNavLabel");
     expect(shell).toContain("Open ${mobileNavLabel} menu");
-    expect(shell).toContain("slice(0, 4)");
+    expect(shell).toContain('mobileNavMode === "all" ? 5 : 4');
     expect(shell).toContain("MoreHorizontal");
   });
 

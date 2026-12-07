@@ -15,6 +15,11 @@ import {
   Wrench,
   Settings2,
   ShieldAlert,
+  RefreshCw,
+  LayoutDashboard,
+  ClipboardList,
+  Users,
+  CalendarDays,
 } from "lucide-react";
 import {
   Area,
@@ -114,8 +119,43 @@ export default function AgencyDashboard() {
     <AgencyLayout
       title="Your agency at a glance."
       description="Run the client book from one operating view. Collections, operations and service mix follow the mandate agreed with each landlord."
-      actions={<p className="type-meta whitespace-nowrap text-muted-foreground">Today · {dateLabel}</p>}
+      actions={
+        <div className="flex items-center gap-2">
+          <p className="hidden whitespace-nowrap text-xs text-muted-foreground sm:block">Today · {dateLabel}</p>
+          <Button type="button" variant="outline" size="sm" className="min-h-10" onClick={() => void refetch()} disabled={isLoading}>
+            <RefreshCw className={cn("mr-1.5 h-3.5 w-3.5", isLoading && "animate-spin")} aria-hidden /> Refresh
+          </Button>
+        </div>
+      }
     >
+      <section className="mb-5 flex flex-col gap-3 rounded-2xl border border-border/80 bg-gradient-to-r from-card via-card to-primary/[0.055] p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="min-w-0">
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Agency command centre</p>
+          <h1 className="mt-1 font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl">Good {today.getHours() < 12 ? "morning" : today.getHours() < 17 ? "afternoon" : "evening"}, Agency Manager <span aria-hidden>👋</span></h1>
+          <p className="mt-1 text-sm text-muted-foreground">Your agency portfolio performance and key actions at a glance.</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2 rounded-xl border border-border bg-background/80 px-3 py-2 text-xs text-muted-foreground">
+          <CalendarDays className="h-4 w-4 text-primary" aria-hidden />
+          <span className="font-semibold text-foreground">{dateLabel}</span>
+        </div>
+      </section>
+
+      <nav aria-label="Agency dashboard workspaces" className="mb-5 grid grid-cols-3 gap-1 rounded-xl border border-border bg-card p-1 sm:grid-cols-6">
+        {[
+          { label: "Overview", href: "#agency-dashboard-kpi", icon: LayoutDashboard },
+          { label: "Financials", href: "#agency-dashboard-performance", icon: CreditCard },
+          { label: "Properties", href: "#agency-dashboard-properties", icon: Building2 },
+          { label: "Operations", href: "#agency-dashboard-attention", icon: ClipboardList },
+          { label: "Clients", href: "#agency-dashboard-clients", icon: Users },
+          { label: "Activity", href: "#agency-dashboard-activity", icon: FileChartColumn },
+        ].map((tab, index) => {
+          const Icon = tab.icon;
+          return <a key={tab.label} href={tab.href} className={cn("flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-[11px] font-semibold transition-colors hover:bg-primary/10 hover:text-primary sm:text-xs", index === 0 ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 hover:text-primary-foreground" : "text-muted-foreground")}>
+            <Icon className="h-4 w-4 shrink-0" aria-hidden /><span>{tab.label}</span>
+          </a>;
+        })}
+      </nav>
+
       {isError ? <ErrorState title="Couldn't load the agency book" onRetry={() => void refetch()} className="mb-6" /> : null}
 
       {hasNothingToShow ? (
@@ -140,7 +180,7 @@ export default function AgencyDashboard() {
       ) : null}
 
       {/* In-page jump bar — the sidebar owns navigation to other pages, so this only moves within the dashboard. */}
-      <nav aria-label="Jump to a section of this dashboard" className="mb-6 flex min-w-0 gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1">
+      <nav aria-label="Jump to a section of this dashboard" className="mb-6 hidden min-w-0 gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1">
         {[
           ["Summary", "#agency-dashboard-kpi"],
           ["Needs attention", "#agency-dashboard-attention"],
@@ -239,9 +279,9 @@ export default function AgencyDashboard() {
 
       {/* Portfolio performance + snapshot */}
       <div className="mb-6 grid grid-cols-1 gap-5 xl:grid-cols-12">
-        <section className={cn(AGENCY_CARD.panel, "xl:col-span-7")} aria-labelledby="agency-dashboard-performance">
+        <section id="agency-dashboard-performance" className={cn(AGENCY_CARD.panel, "scroll-mt-24 xl:col-span-7")} aria-labelledby="agency-dashboard-performance-heading">
           <DashboardSectionHeader
-            id="agency-dashboard-performance"
+            id="agency-dashboard-performance-heading"
             eyebrow="Cash flow"
             title="Portfolio performance"
             description="Recorded collections versus outstanding invoices across the client book"
@@ -283,8 +323,8 @@ export default function AgencyDashboard() {
           </div>
         </section>
 
-        <section className={cn(AGENCY_CARD.panel, "xl:col-span-5")} aria-labelledby="agency-dashboard-snapshot">
-          <DashboardSectionHeader id="agency-dashboard-snapshot" title="Portfolio snapshot" className="mb-1" />
+        <section id="agency-dashboard-snapshot" className={cn(AGENCY_CARD.panel, "scroll-mt-24 xl:col-span-5")} aria-labelledby="agency-dashboard-snapshot-heading">
+          <DashboardSectionHeader id="agency-dashboard-snapshot-heading" title="Portfolio snapshot" className="mb-1" />
           {isLoading || !data ? (
             <div className="space-y-2.5 pt-2">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-8 w-full" />)}</div>
           ) : (
@@ -363,9 +403,9 @@ export default function AgencyDashboard() {
         <AgencyArrearsAgeing />
       </div>
 
-      <section className="mb-6 min-w-0" aria-labelledby="agency-dashboard-attention">
+      <section id="agency-dashboard-attention" className="mb-6 min-w-0 scroll-mt-24" aria-labelledby="agency-dashboard-attention-heading">
         <DashboardSectionHeader
-          id="agency-dashboard-attention"
+          id="agency-dashboard-attention-heading"
           eyebrow="Action queue"
           title="Needs attention"
           description="Items across your client portfolios that need a decision"
@@ -419,10 +459,10 @@ export default function AgencyDashboard() {
       </section>
 
       {/* Client portfolio performance */}
-      <section className={cn(AGENCY_CARD.panel, "mb-6")} aria-labelledby="agency-dashboard-clients">
+      <section id="agency-dashboard-clients" className={cn(AGENCY_CARD.panel, "mb-6 scroll-mt-24")} aria-labelledby="agency-dashboard-clients-heading">
         <div className="mb-3 flex items-start justify-between gap-2">
           <DashboardSectionHeader
-            id="agency-dashboard-clients"
+            id="agency-dashboard-clients-heading"
             eyebrow="Client book"
             title="Client portfolio performance"
             description="See how each landlord portfolio is performing this month"
@@ -493,10 +533,10 @@ export default function AgencyDashboard() {
       </section>
 
       {/* Property performance */}
-      <section className={cn(AGENCY_CARD.panel, "mb-6")} aria-labelledby="agency-dashboard-properties">
+      <section id="agency-dashboard-properties" className={cn(AGENCY_CARD.panel, "mb-6 scroll-mt-24")} aria-labelledby="agency-dashboard-properties-heading">
         <div className="mb-3 flex items-start justify-between gap-2">
           <DashboardSectionHeader
-            id="agency-dashboard-properties"
+            id="agency-dashboard-properties-heading"
             eyebrow="Portfolio detail"
             title="Property performance"
             description="Occupancy and collections by building, with real client relationships"
@@ -616,8 +656,8 @@ export default function AgencyDashboard() {
       </section>
 
       {/* Recent activity */}
-      <section className={AGENCY_CARD.panel} aria-labelledby="agency-dashboard-activity">
-        <DashboardSectionHeader id="agency-dashboard-activity" eyebrow="Timeline" title="Recent activity" className="mb-3" />
+      <section id="agency-dashboard-activity" className={cn(AGENCY_CARD.panel, "scroll-mt-24")} aria-labelledby="agency-dashboard-activity-heading">
+        <DashboardSectionHeader id="agency-dashboard-activity-heading" eyebrow="Timeline" title="Recent activity" className="mb-3" />
         <AgencyActivityLog />
       </section>
     </AgencyLayout>

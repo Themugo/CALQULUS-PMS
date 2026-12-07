@@ -65,7 +65,7 @@ If a later live check shows unapplied RLS migrations or a payment double-credit 
 2. **Live migrations incomplete.** `get_manager_dashboard_stats` and `get_landlord_portfolio_stats` are **not** in the live PostgREST cache (PGRST202). `20260812000001` / `0002` recursion fixes are **not** effective: anon `tenants` and `platform_admins` return `42P17`. **SQL Editor accepts SQL only** — pasting `supabase/migrations/...sql` (a path) produces `syntax error at or near "supabase"`. Paste the contents of `supabase/sql/apply-live-p1-rls.sql` first, then `supabase/sql/apply-live-p1-rpcs.sql`. Confirm with anon `GET /rest/v1/tenants?select=id&limit=1` (must not be `42P17`) and authenticated `POST /rest/v1/rpc/get_manager_dashboard_stats` (must not be PGRST202). `log_activity` and `validate_invitation_token` **are** live. Health-check is **not** SQL: Dashboard → Edge Functions → deploy `health-check` with JWT verification off (`verify_jwt = false` in `supabase/config.toml`).
 3. **Backup restore (local only).** `npm run restore:drill` dump/restored 127 tables. Production PITR was **not** run (no DB password).
 4. **`health-check` Edge Function still 404.** Needs `SUPABASE_ACCESS_TOKEN` to deploy. Repo now has SPA `/health` as a Vercel-side probe after this PR ships.
-5. **E2E (partial).** Manager/landlord/tenant demo logins passed. AGENTS.md `CALQULUS RMS@2026!` accounts are **invalid** on live Auth. Webhost not certified. Mutating signup→invoice→receipt was **not** run (would write production data).
+5. **E2E (partial).** Manager/landlord/tenant demo logins passed. AGENTS.md `[redacted — stored in the team credential vault]` accounts are **invalid** on live Auth. Webhost not certified. Mutating signup→invoice→receipt was **not** run (would write production data).
 
 ---
 
@@ -89,7 +89,7 @@ If a later live check shows unapplied RLS migrations or a payment double-credit 
 
 1. ESLint exhaustive-deps warnings (9 remaining).
 2. In-app navigation via `window.location.href` on specialist dashboards (full reload).
-3. Obsolete “CALQULUS RMS” strings in tests, comments, `CALQULUS RMS@2026!` password label, release-report title (report title fixed).
+3. Obsolete “CALQULUS RMS” strings in tests, comments, `[redacted — stored in the team credential vault]` password label, release-report title (report title fixed).
 4. Filename `FINAL_CALQULUS_100_100_CERTIFICATION.md` (disclaimer added; do not treat as current).
 5. `apply-pending-migrations.mjs` prefix list was stale (updated to include `20260819000003` / `0004`).
 6. Capacitor native apps are in the repo; this certification is **web production** (`calqulus.site`), not iOS/Android store review.

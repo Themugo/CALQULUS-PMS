@@ -54,7 +54,7 @@ import { PropertiesOverview } from "@/features/dashboard/components/PropertiesOv
 import {
   Home, RefreshCw, DollarSign, Building2, DoorOpen, Plus, BarChart3,
 } from "lucide-react";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/features/auth/AuthContext";
@@ -63,7 +63,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/select";
 import { useCurrency } from "@/shared/hooks/useCurrency";
 import { useManagerScope } from "@/shared/hooks/useManagerScope";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ErrorBoundary } from "@/shared/components/ErrorBoundary";
 import { ErrorState } from "@/shared/components/ui/error-state";
 import { useLeaseExpiryReminders } from "@/shared/hooks/useLeaseExpiryReminders";
@@ -138,7 +138,7 @@ const Dashboard = () => {
   });
 
   const userName = profile?.full_name?.split(" ")[0] || "there";
-  const [activeDeskTab, setActiveDeskTab] = useState<"overview" | "collections" | "occupancy" | "operations" | "controls">("overview");
+  const [searchParams, setSearchParams] = useSearchParams();
   const deskTabs = [
     { id: "overview" as const, label: "Command center", hint: "Today's priorities" },
     { id: "collections" as const, label: "Collections", hint: "Cash and arrears" },
@@ -146,6 +146,16 @@ const Dashboard = () => {
     { id: "operations" as const, label: "Operations", hint: "Maintenance and service" },
     { id: "controls" as const, label: "Controls", hint: "Finance and governance" },
   ];
+  const requestedWorkspace = searchParams.get("workspace");
+  const activeDeskTab = deskTabs.some((tab) => tab.id === requestedWorkspace)
+    ? (requestedWorkspace as typeof deskTabs[number]["id"])
+    : "overview";
+  const selectDeskTab = (workspace: typeof deskTabs[number]["id"]) => {
+    const nextParams = new URLSearchParams(searchParams);
+    if (workspace === "overview") nextParams.delete("workspace");
+    else nextParams.set("workspace", workspace);
+    setSearchParams(nextParams, { preventScrollReset: true });
+  };
   const canSeeMoney = useCanSeePortfolioMoney();
   const { data: todayStrip } = useManagerTodayStrip(canSeeMoney);
   const attentionItems = useMemo(
@@ -230,17 +240,18 @@ const Dashboard = () => {
       {/* Greeting / context hero — compact, with restrained property imagery */}
       <section
         aria-label="Portfolio overview"
-        className="relative mb-6 overflow-hidden rounded-2xl border border-border/80 bg-card shadow-[0_8px_28px_-22px_rgb(13_39_68/0.28)]"
+        className="relative mb-6 overflow-hidden rounded-2xl border border-[#0d5362]/30 bg-[linear-gradient(115deg,#082b49_0%,#0d465d_58%,#087f79_100%)] text-white shadow-[0_18px_48px_-30px_rgba(4,35,58,0.75)]"
       >
-        <div className="relative flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-1.5 bg-gradient-to-b from-teal-200/80 via-teal-400/70 to-transparent lg:block" aria-hidden />
+        <div className="relative z-10 flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
           <div className="min-w-0">
-            <p className="meta-text mb-1 uppercase tracking-wider text-muted-foreground">
-              Portfolio overview
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-teal-100/90">
+              CALQULUS · Management command center
             </p>
-            <h1 className="font-heading text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-[2rem]">
+            <h1 className="font-heading text-2xl font-semibold tracking-[-0.025em] text-white sm:text-[2rem]">
               {getGreeting()}, <span className="capitalize">{userName}</span>
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-sm text-slate-100/85">
               {isEmptyPortfolio
                 ? `Portfolio setup ${progress.percent}% complete`
                 : stats
@@ -248,7 +259,7 @@ const Dashboard = () => {
                   : "A snapshot of how your portfolio is performing today."}
             </p>
             {scopedPropertyId && (
-              <p className="mt-1 text-xs font-medium text-primary" data-testid="property-scope-notice">
+              <p className="mt-2 inline-flex rounded-full border border-teal-200/25 bg-white/10 px-3 py-1 text-xs font-medium text-teal-50" data-testid="property-scope-notice">
                 Showing {scopedPropertyName ?? "one property"} only. Today, ageing and approvals cards still cover your whole portfolio.
               </p>
             )}
@@ -256,7 +267,7 @@ const Dashboard = () => {
           <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
-              className="min-h-11"
+              className="min-h-11 border border-white/15 bg-white text-[#082b49] shadow-sm hover:bg-teal-50"
               onClick={() => navigate("/properties")}
               aria-label="Add property"
             >
@@ -266,7 +277,7 @@ const Dashboard = () => {
             <Button
               variant="outline"
               size="sm"
-              className="min-h-11"
+              className="min-h-11 border-white/35 bg-white/5 text-white hover:bg-white/15 hover:text-white"
               onClick={() => navigate("/reports")}
               aria-label="View reports"
             >
@@ -281,9 +292,9 @@ const Dashboard = () => {
             src={managerHeroImage}
             alt=""
             loading="lazy"
-            className="h-full w-full object-cover opacity-[0.16]"
+            className="h-full w-full object-cover opacity-[0.12] mix-blend-screen"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-card via-card/85 to-card/10" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#082b49] via-[#0d465d]/85 to-[#087f79]/35" />
         </div>
       </section>
 
@@ -409,32 +420,53 @@ const Dashboard = () => {
 
           {/* Manager operations desk: keep the existing live intelligence, but reveal it through
               a small number of deliberate workspaces instead of one uninterrupted dashboard. */}
-          <section className="mb-6 rounded-2xl border border-border bg-card p-2 shadow-[0_8px_28px_-22px_rgb(13_39_68/0.28)]" aria-label="Manager operations workspaces">
+          <section className="mb-6 overflow-hidden rounded-2xl border border-border/80 bg-card p-2 shadow-[0_14px_40px_-30px_rgba(13,39,68,0.38)] sm:p-3" aria-label="Manager operations workspaces">
             <div className="flex flex-col gap-2 border-b border-border px-2 pb-2 sm:flex-row sm:items-center sm:justify-between">
               <div className="px-2 py-1">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Operations desk</p>
                 <p className="mt-0.5 text-sm font-medium text-foreground">Move from signal to action without losing portfolio context.</p>
               </div>
-              <div className="grid grid-cols-2 gap-1 sm:flex sm:flex-wrap" role="tablist" aria-label="Manager dashboard workspaces">
-                {deskTabs.map((tab) => (
+              <div className="-mx-1 flex max-w-full snap-x snap-mandatory gap-1 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0" role="tablist" aria-label="Manager dashboard workspaces">
+                {deskTabs.map((tab, index) => (
                   <button
                     key={tab.id}
+                    id={`manager-workspace-tab-${tab.id}`}
                     type="button"
                     role="tab"
                     aria-selected={activeDeskTab === tab.id}
-                    onClick={() => setActiveDeskTab(tab.id)}
+                    aria-controls="manager-workspace-panel"
+                    tabIndex={activeDeskTab === tab.id ? 0 : -1}
+                    onClick={() => selectDeskTab(tab.id)}
+                    onKeyDown={(event) => {
+                      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") return;
+                      event.preventDefault();
+                      const nextIndex = event.key === "Home"
+                        ? 0
+                        : event.key === "End"
+                          ? deskTabs.length - 1
+                          : (index + (event.key === "ArrowRight" ? 1 : deskTabs.length - 1)) % deskTabs.length;
+                      const nextTab = deskTabs[nextIndex];
+                      selectDeskTab(nextTab.id);
+                      document.getElementById(`manager-workspace-tab-${nextTab.id}`)?.focus();
+                    }}
                     className={activeDeskTab === tab.id
-                      ? "rounded-lg bg-primary px-3 py-2 text-left text-primary-foreground shadow-sm sm:min-w-[8.5rem]"
-                      : "rounded-lg px-3 py-2 text-left text-muted-foreground hover:bg-muted/60 hover:text-foreground sm:min-w-[8.5rem]"}
+                      ? "min-h-12 min-w-[8.5rem] snap-start rounded-xl border border-teal-300/25 bg-[linear-gradient(135deg,#087f79,#0b6470)] px-3 py-2 text-left text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                      : "min-h-12 min-w-[8.5rem] snap-start rounded-xl border border-transparent bg-muted/35 px-3 py-2 text-left text-muted-foreground transition hover:border-border hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"}
                   >
                     <span className="block text-xs font-semibold">{tab.label}</span>
-                    <span className={activeDeskTab === tab.id ? "block text-[10px] opacity-80" : "block text-[10px] opacity-70"}>{tab.hint}</span>
+                    <span className={activeDeskTab === tab.id ? "block text-[10px] text-teal-50/85" : "block text-[10px] opacity-70"}>{tab.hint}</span>
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="p-2 pt-4">
+            <div
+              id="manager-workspace-panel"
+              role="tabpanel"
+              aria-labelledby={`manager-workspace-tab-${activeDeskTab}`}
+              tabIndex={0}
+              className="min-w-0 p-2 pt-4 outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-inset sm:p-3 sm:pt-5"
+            >
               {activeDeskTab === "overview" && (
                 <div className="space-y-5">
                   <TodayStrip />

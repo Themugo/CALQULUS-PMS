@@ -160,6 +160,14 @@ serve(async (req) => {
     query = query.eq("bank_reference", reference);
   }
 
+  // Scope the lookup to the caller before matching so a reference that belongs to someone else
+  // is indistinguishable from "not found" (no existence oracle across tenants / managers).
+  if (callerRole === "tenant") {
+    query = query.eq("tenant_id", callerTenantId ?? "00000000-0000-0000-0000-000000000000");
+  } else if (callerRole === "manager") {
+    query = query.eq("manager_id", callerUserId);
+  }
+
   // A provider reference is unique per tenant, not globally: take the newest match rather than
   // erroring out when two tenants' rows share one.
   const { data: transaction, error: txErr } = await query.order("initiated_at", { ascending: false }).limit(1).maybeSingle();

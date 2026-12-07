@@ -31,7 +31,7 @@ describe("Portal entry visual contract", () => {
     }
   });
 
-  it("keeps the homepage and Agency entry aligned to the sharp CALQULUS blue", () => {
+  it("keeps the homepage and Agency entry aligned to the deep navy", () => {
     const agency = readFileSync("src/features/auth/components/AgencyPortalChrome.tsx", "utf8");
     expect(agency).toContain("CALQULUS_PORTAL_ACCENT.agency.hex");
     expect(agency).toContain("AGENCY_ACCENT");

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-04T06:31:03.464Z",
-  "functionCount": 91,
+  "generatedAt": "2026-12-06T17:03:32.667Z",
+  "functionCount": 98,
   "critical": [
     "mpesa-callback",
     "stripe-webhook",
@@ -13,19 +13,19 @@
     {
       "function": "accept-admin-invitation",
       "webhook": false,
-      "retrySignals": false,
+      "retrySignals": true,
       "idempotencySignals": true,
       "authGate": true
     },
     {
-      "function": "accept-tenant-invite",
+      "function": "activate-account",
       "webhook": false,
       "retrySignals": false,
       "idempotencySignals": false,
       "authGate": true
     },
     {
-      "function": "activate-account",
+      "function": "announce-payment",
       "webhook": false,
       "retrySignals": false,
       "idempotencySignals": false,
@@ -110,6 +110,13 @@
     },
     {
       "function": "claim-tenant",
+      "webhook": false,
+      "retrySignals": false,
+      "idempotencySignals": false,
+      "authGate": false
+    },
+    {
+      "function": "create-agency-landlord-account",
       "webhook": false,
       "retrySignals": false,
       "idempotencySignals": false,
@@ -249,21 +256,7 @@
       "authGate": true
     },
     {
-      "function": "initiate-manager-mpesa-payment",
-      "webhook": false,
-      "retrySignals": false,
-      "idempotencySignals": false,
-      "authGate": true
-    },
-    {
       "function": "initiate-manager-paystack-payment",
-      "webhook": false,
-      "retrySignals": false,
-      "idempotencySignals": false,
-      "authGate": true
-    },
-    {
-      "function": "initiate-mpesa-payment",
       "webhook": false,
       "retrySignals": false,
       "idempotencySignals": false,
@@ -272,7 +265,7 @@
     {
       "function": "initiate-mpesa-stk-push",
       "webhook": false,
-      "retrySignals": false,
+      "retrySignals": true,
       "idempotencySignals": false,
       "authGate": true
     },
@@ -287,13 +280,6 @@
       "function": "initiate-shared-payment",
       "webhook": false,
       "retrySignals": true,
-      "idempotencySignals": false,
-      "authGate": true
-    },
-    {
-      "function": "initiate-subscription-mpesa",
-      "webhook": false,
-      "retrySignals": false,
       "idempotencySignals": false,
       "authGate": true
     },
@@ -343,7 +329,7 @@
       "function": "notify-new-manager-signup",
       "webhook": false,
       "retrySignals": false,
-      "idempotencySignals": false,
+      "idempotencySignals": true,
       "authGate": false
     },
     {
@@ -361,10 +347,17 @@
       "authGate": true
     },
     {
+      "function": "paystack-webhook",
+      "webhook": true,
+      "retrySignals": true,
+      "idempotencySignals": true,
+      "authGate": true
+    },
+    {
       "function": "process-due-invoice-notifications",
       "webhook": false,
       "retrySignals": false,
-      "idempotencySignals": false,
+      "idempotencySignals": true,
       "authGate": true
     },
     {
@@ -372,6 +365,13 @@
       "webhook": false,
       "retrySignals": true,
       "idempotencySignals": true,
+      "authGate": true
+    },
+    {
+      "function": "recall-credit",
+      "webhook": false,
+      "retrySignals": false,
+      "idempotencySignals": false,
       "authGate": true
     },
     {
@@ -389,6 +389,13 @@
       "authGate": true
     },
     {
+      "function": "reconcile-paystack",
+      "webhook": false,
+      "retrySignals": true,
+      "idempotencySignals": false,
+      "authGate": true
+    },
+    {
       "function": "record-payment",
       "webhook": false,
       "retrySignals": true,
@@ -399,6 +406,20 @@
       "function": "resolve-dispute",
       "webhook": false,
       "retrySignals": false,
+      "idempotencySignals": false,
+      "authGate": true
+    },
+    {
+      "function": "retry-confirmed-payments",
+      "webhook": false,
+      "retrySignals": true,
+      "idempotencySignals": true,
+      "authGate": true
+    },
+    {
+      "function": "retry-notification-failure",
+      "webhook": false,
+      "retrySignals": true,
       "idempotencySignals": false,
       "authGate": true
     },
@@ -421,7 +442,7 @@
       "webhook": false,
       "retrySignals": false,
       "idempotencySignals": false,
-      "authGate": true
+      "authGate": false
     },
     {
       "function": "send-admin-invitation",
@@ -441,7 +462,7 @@
       "function": "send-bulk-sms",
       "webhook": false,
       "retrySignals": false,
-      "idempotencySignals": false,
+      "idempotencySignals": true,
       "authGate": false
     },
     {
@@ -474,6 +495,13 @@
     },
     {
       "function": "send-invoice-notification",
+      "webhook": false,
+      "retrySignals": false,
+      "idempotencySignals": false,
+      "authGate": true
+    },
+    {
+      "function": "send-landlord-invitation",
       "webhook": false,
       "retrySignals": false,
       "idempotencySignals": false,
@@ -525,14 +553,14 @@
       "function": "send-overdue-maintenance-notifications",
       "webhook": false,
       "retrySignals": false,
-      "idempotencySignals": false,
+      "idempotencySignals": true,
       "authGate": true
     },
     {
       "function": "send-overdue-notifications",
       "webhook": false,
       "retrySignals": false,
-      "idempotencySignals": false,
+      "idempotencySignals": true,
       "authGate": true
     },
     {
@@ -553,7 +581,7 @@
       "function": "send-payment-reminders",
       "webhook": false,
       "retrySignals": false,
-      "idempotencySignals": false,
+      "idempotencySignals": true,
       "authGate": true
     },
     {
@@ -616,7 +644,7 @@
       "function": "send-welcome-email",
       "webhook": false,
       "retrySignals": false,
-      "idempotencySignals": false,
+      "idempotencySignals": true,
       "authGate": true
     },
     {
@@ -627,10 +655,31 @@
       "authGate": true
     },
     {
+      "function": "set-tenant-sms-opt-out",
+      "webhook": false,
+      "retrySignals": false,
+      "idempotencySignals": false,
+      "authGate": false
+    },
+    {
+      "function": "sms-inbound-webhook",
+      "webhook": true,
+      "retrySignals": false,
+      "idempotencySignals": true,
+      "authGate": true
+    },
+    {
       "function": "stripe-webhook",
       "webhook": true,
       "retrySignals": true,
       "idempotencySignals": true,
+      "authGate": true
+    },
+    {
+      "function": "unsubscribe",
+      "webhook": false,
+      "retrySignals": false,
+      "idempotencySignals": false,
       "authGate": true
     },
     {

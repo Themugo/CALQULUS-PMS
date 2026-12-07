@@ -26,6 +26,33 @@
  */
 
 import { getCorsHeaders } from "./cors.ts";
+import { createClient } from "supabase/supabase-js@2";
+import { getEnv } from "./env.ts";
+
+// check_rate_limit() is executable by service_role only (migration 031), so the
+// check always runs through an internal service-role client, whatever client the
+// caller passes in. Callers that hold an anon/user client no longer fail closed.
+let adminClient: any = null;
+function rateLimitClient(fallback: any): any {
+  if (adminClient) return adminClient;
+  const url = getEnv("SUPABASE_URL");
+  const key = getEnv("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !key) return fallback;
+  adminClient = createClient(url, key, { auth: { persistSession: false } });
+  return adminClient;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** p_user_id is a uuid: map non-uuid keys (IP addresses, tokens) to a stable uuid. */
+export async function rateLimitSubject(key: string): Promise<string> {
+  if (UUID_RE.test(key)) return key;
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`rl:${key}`)));
+  const b = digest.slice(0, 16);
+  b[6] = (b[6] & 0x0f) | 0x50;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
 
 /**
  * Functions where we MUST fail closed on rate-limit infra failure.
@@ -70,8 +97,8 @@ export async function checkRateLimit(
   const failClosed = options.failClosed ?? isSensitive(functionName);
 
   try {
-    const { data, error } = await supabase.rpc("check_rate_limit", {
-      p_user_id:      userId,
+    const { data, error } = await rateLimitClient(supabase).rpc("check_rate_limit", {
+      p_user_id:      await rateLimitSubject(userId),
       p_function:     functionName,
       p_max_per_hour: maxPerHour,
     });

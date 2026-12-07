@@ -129,16 +129,18 @@ For deployment instructions, see the [deployment documentation](deployment/app-a
 
 ## Demo Accounts
 
-These accounts are pre-seeded with sample data. Sign in at the matching portal:
+No sign-in credentials are published in this repository.
 
-| Role          | Email                         | Password          |
-|---------------|-------------------------------|-------------------|
-| Demo Manager  | demo.manager@calqulusrms.com  | Demo@2026         |
-| Demo Landlord | demo.landlord@calqulusrms.com | Demo@2026         |
-| Test Manager  | jimmythemugo@gmail.com        | CALQULUS RMS@2026!|
+Demo data is seeded by the `seed-demo-data` Edge Function (service-role only,
+refuses to run when `ENVIRONMENT=production`). The demo password is read from the
+`DEMO_SEED_PASSWORD` function secret at seed time and must be distributed through
+the team credential vault. See
+[docs/DEMO_ACCOUNTS_AND_PAYMENT_FLOW.md](docs/DEMO_ACCOUNTS_AND_PAYMENT_FLOW.md)
+for seeding and the demo payment flow.
 
-> The `Demo*` accounts use the `Demo@2026` password; the `Test Manager` account uses
-its own credentials. See [docs/DEMO_ACCOUNTS_AND_PAYMENT_FLOW.md](docs/DEMO_ACCOUNTS_AND_PAYMENT_FLOW.md) for details on seeding and the demo payment flow.
+> Credentials previously listed here were published in a public repository and
+> must be treated as compromised: rotate them (see
+> `docs/market-readiness/REMAINING-BLOCKERS.md`).
 
 ## License
 

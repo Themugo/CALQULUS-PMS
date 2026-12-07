@@ -1,17 +1,18 @@
 {
-  "generatedAt": "2026-09-04T06:25:08.528Z",
-  "status": "EXTERNAL_REQUIRED",
+  "generatedAt": "2026-12-06T17:03:33.834Z",
+  "status": "BLOCKED",
   "checks": {
     "rollbackRunbook": true,
     "restoreDrillScript": true,
     "migrationRepairPlan": true,
     "deploymentRunbook": true,
     "rollbackEvidenceRecorded": false,
-    "artifactProvenance": true,
+    "artifactProvenance": false,
     "deploymentManifestPresent": true
   },
   "missingRepositoryPrerequisites": [
-    "rollbackEvidenceRecorded"
+    "rollbackEvidenceRecorded",
+    "artifactProvenance"
   ],
   "requiredExternalEvidence": [
     "approved backup/PITR restore point",
@@ -19,6 +20,6 @@
     "release operator and execution IDs"
   ],
   "rollbackEvidenceStatus": "EXTERNAL_REQUIRED",
-  "artifactProvenanceStatus": "PASS",
+  "artifactProvenanceStatus": "BLOCKED",
   "rule": "Rollback readiness may be prepared in-repository, but production recovery is never certified without external backup/restore and approved execution evidence."
 }

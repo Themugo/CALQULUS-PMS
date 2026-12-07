@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-04T15:48:22.100Z",
+  "generatedAt": "2026-12-06T17:03:29.576Z",
   "status": "PASS",
   "requiredArtifacts": [
     "supabase/config.toml",
@@ -11,8 +11,8 @@
     "scripts/audit-release-readiness.mjs",
     "scripts/smoke-deploy.mjs"
   ],
-  "migrationCount": 210,
-  "destructiveMigrationCount": 87,
+  "migrationCount": 324,
+  "destructiveMigrationCount": 127,
   "verifyJwtFalseFunctions": [
     "backfill-tenant-accounts",
     "send-payment-confirmation",
@@ -25,6 +25,9 @@
     "notify-new-manager-signup",
     "send-manager-approval-notification",
     "stripe-webhook",
+    "paystack-webhook",
+    "reconcile-paystack",
+    "retry-confirmed-payments",
     "activate-account",
     "send-manager-contract-notification",
     "parse-contract-document",
@@ -49,7 +52,10 @@
     "send-manager-receipt-email",
     "send-overdue-maintenance-notifications",
     "send-payment-reminders",
-    "auto-send-rent-report"
+    "auto-send-rent-report",
+    "unsubscribe",
+    "sms-inbound-webhook",
+    "announce-payment"
   ],
   "gitWorkingTreeClean": null,
   "externalGates": [

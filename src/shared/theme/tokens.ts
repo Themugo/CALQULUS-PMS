@@ -71,34 +71,56 @@ export const CALQULUS_COLOR = {
 export const CALQULUS_PORTAL_ACCENT = {
   manager: {
     id: "manager",
-    label: "CALQULUS Blue",
-    hex: "#0074E6",
+    label: "Garnet",
+    hex: "#8B2342",
   },
   landlord: {
     id: "landlord",
-    label: "Emerald",
-    /** Secondary accent only; status colors stay semantic. Approved vs
-        the white-desk check in deriveBrandPalette. */
-    hex: "#10B981",
+    label: "Premium Blue",
+    hex: "#1769D2",
   },
   agency: {
     id: "agency",
-    label: "CALQULUS Blue",
-    /** Agency is the primary business gateway and follows the sharp CALQULUS blue. */
-    hex: "#0074E6",
+    label: "Deep Navy",
+    hex: "#102D4D",
   },
   tenant: {
     id: "tenant",
-    label: "Cyan",
-    /** Tenant uses a clean cyan identity for a clear residential/persona distinction. */
-    hex: "#06B6D4",
+    label: "Teal",
+    hex: "#0D9488",
   },
   platform_admin: {
     id: "platform_admin",
-    label: "Cyan",
-    /** Cyan identity step — keeps the platform control surface distinct. */
-    hex: "#06B6D4",
+    label: "Premium Purple",
+    hex: "#7043B8",
   },
+} as const;
+
+/** Semantic status colours never inherit a portal identity accent. */
+export const CALQULUS_SEMANTIC = {
+  success: { foreground: "#2F8061", text: "#047857", surface: "#E8FAF3" },
+  warning: { foreground: "#A66A16", text: "#B45309", surface: "#FFF7E6" },
+  danger: { foreground: "#B94A48", text: "#B91C1C", surface: "#FEF2F2" },
+  info: { foreground: "#3B82F6", text: "#1D4ED8", surface: "#EFF6FF" },
+} as const;
+
+/** Shared type scale. Outfit is self-hosted in public/fonts. */
+export const CALQULUS_TYPOGRAPHY = {
+  family: { sans: '"Outfit", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', heading: '"Outfit", system-ui, sans-serif', mono: '"JetBrains Mono", "Fira Code", monospace' },
+  weight: { regular: 400, medium: 500, semibold: 600, bold: 700 },
+  size: { xs: "0.75rem", sm: "0.875rem", base: "0.9375rem", md: "1rem", lg: "1.125rem", xl: "1.25rem", "2xl": "1.5rem", "3xl": "1.875rem" },
+  lineHeight: { tight: 1.25, snug: 1.35, normal: 1.5, relaxed: 1.65 },
+} as const;
+
+export const CALQULUS_BREAKPOINT = {
+  sm: "640px", md: "768px", lg: "1024px", xl: "1280px", "2xl": "1536px",
+} as const;
+
+export const CALQULUS_SURFACE = {
+  canvas: "#F1F5F9", canvasSoft: "#EAF2F8", canvasMuted: "#E2E8F0",
+  surface: "#FFFFFF", surfaceRaised: "#FFFFFF", surfaceSoft: "#F8FAFC",
+  border: "#E2E8F0", borderStrong: "#CBD5E1", borderSoft: "#EDF2F7",
+  disabled: "#F1F5F9",
 } as const;
 
 /** PWA chrome matches navy identity, not a light browser default. */

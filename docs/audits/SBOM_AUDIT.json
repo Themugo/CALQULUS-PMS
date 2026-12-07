@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-09-03T15:47:18.848Z",
+  "generatedAt": "2026-12-06T17:03:29.843Z",
   "status": "PASS",
   "sbomPresent": true,
   "lockfilePresent": true,
-  "lockfileSha256": "16764a542eb0efc6431ba30c25da33a9052207e35d0b1dda8fa82f581a79510e",
-  "componentCount": 886,
+  "lockfileSha256": "e2668723d56181ab5bca9e45f4aa4481d5b88f47363622dc5e74df1e1677c7cc",
+  "componentCount": 893,
   "duplicatePurls": [],
   "externalVulnerabilityScan": "EXTERNAL_REQUIRED",
   "errors": [],

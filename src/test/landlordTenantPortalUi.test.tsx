@@ -14,9 +14,9 @@ describe("landlord and tenant portal UI structure", () => {
 
   it("keeps tenant home focused on rent, operations and notices", () => {
     const source = read("src/features/tenant-portal/components/TenantHome.tsx");
-    expect(source).toContain("Home, bills and requests in one place");
-    expect(source).toContain('>View all</Link>');
+    expect(source).toContain("Your tenant dashboard");
+    expect(source).toContain('Open inbox');
     expect(source).toContain('TENANT_OPS_ROUTES.inbox');
-    expect(source).toContain('aria-label="Common tasks"');
+    expect(source).toContain('aria-label="Tenant quick links"');
   });
 });

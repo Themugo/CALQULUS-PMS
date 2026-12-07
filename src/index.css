@@ -71,8 +71,8 @@
 
 /* ── Theme (design tokens) ──────────────────────────────────────────── */
 @theme {
-  --font-sans: "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", sans-serif;
-  --font-heading: "Outfit", sans-serif;
+  --font-sans: "Outfit", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Outfit", system-ui, sans-serif;
 
   --color-border: var(--border);
   --color-input: var(--input);
@@ -405,14 +405,14 @@
     --calqulus-primary-light: #67B7FF;
     --calqulus-emerald-strong: #047857;
     --calqulus-cyan-strong: #0E7490;
-    --calqulus-manager: var(--calqulus-primary);
-    --calqulus-agency: var(--calqulus-primary);
-
-    /* Role accents — identity chrome only; status colours remain semantic. */
+    /* Portal identity accents — kept distinct from semantic status colours. */
+    --calqulus-manager: #8B2342;
+    --calqulus-landlord: #1769D2;
+    --calqulus-agency: #102D4D;
     --calqulus-emerald: #10B981;
     --calqulus-cyan: #06B6D4;
-    --calqulus-tenant: #06B6D4;
-    --calqulus-platform: #06B6D4;
+    --calqulus-tenant: #0D9488;
+    --calqulus-platform: #7043B8;
     --calqulus-admin: #123B5D;
     --calqulus-amber: #C08A37;
 
@@ -484,7 +484,7 @@
     --brand-primary-foreground: #FFFFFF;
 
     /* Portal identity stripe — overridden by [data-portal] */
-    --portal-accent: var(--navy-mid);
+    --portal-accent: var(--calqulus-agency);
     --portal-accent-foreground: #FFFFFF;
     --portal-accent-muted: color-mix(in srgb, var(--portal-accent) 18%, #FFFFFF);
     --portal-accent-border: color-mix(in srgb, var(--portal-accent) 28%, transparent);
@@ -566,7 +566,7 @@
   /* Portal identity stripes — secondary accents only. Brand stays
      CALQULUS NAVY + BLUE/CYAN; status colors are never brand accents. */
   [data-portal="manager"] { --portal-accent: var(--calqulus-manager); }
-  [data-portal="landlord"] { --portal-accent: var(--calqulus-emerald); }
+  [data-portal="landlord"] { --portal-accent: var(--calqulus-landlord); }
   [data-portal="agency"] { --portal-accent: var(--calqulus-agency); }
   [data-portal="tenant"] { --portal-accent: var(--calqulus-tenant); }
   [data-portal="platform_admin"] { --portal-accent: var(--calqulus-platform); }
@@ -574,31 +574,31 @@
   /* Portal identity becomes the default interactive theme. White-label
      organization branding can override --primary at runtime. */
   [data-active-portal="manager"] {
-    --primary: var(--portal-primary, var(--calqulus-primary));
-    --primary-hover: var(--portal-primary-hover, var(--calqulus-primary-hover));
-    --primary-active: var(--portal-primary-active, var(--calqulus-primary-active));
-    --primary-text: var(--portal-primary-active, var(--calqulus-primary-active));
-    --ring: var(--portal-primary-focus, var(--calqulus-primary));
+    --primary: var(--portal-primary, var(--calqulus-manager));
+    --primary-hover: var(--portal-primary-hover, var(--calqulus-manager));
+    --primary-active: var(--portal-primary-active, var(--calqulus-manager));
+    --primary-text: var(--portal-primary-active, var(--calqulus-manager));
+    --ring: var(--portal-primary-focus, var(--calqulus-manager));
     --accent: var(--primary);
   }
   [data-active-portal="landlord"] {
-    --primary: var(--portal-primary, var(--calqulus-emerald-strong));
-    --primary-hover: var(--portal-primary-hover, var(--calqulus-emerald));
-    --primary-active: var(--portal-primary-active, var(--calqulus-emerald));
-    --primary-text: var(--portal-primary-active, var(--calqulus-emerald));
-    --ring: var(--portal-primary-focus, var(--calqulus-emerald));
+    --primary: var(--portal-primary, var(--calqulus-landlord));
+    --primary-hover: var(--portal-primary-hover, var(--calqulus-landlord));
+    --primary-active: var(--portal-primary-active, var(--calqulus-landlord));
+    --primary-text: var(--portal-primary-active, var(--calqulus-landlord));
+    --ring: var(--portal-primary-focus, var(--calqulus-landlord));
     --accent: var(--primary);
   }
   [data-active-portal="agency"] {
-    --primary: var(--portal-primary, var(--calqulus-primary));
-    --primary-hover: var(--portal-primary-hover, var(--calqulus-cyan));
-    --primary-active: var(--portal-primary-active, var(--calqulus-cyan));
-    --primary-text: var(--portal-primary-active, var(--calqulus-cyan));
-    --ring: var(--portal-primary-focus, var(--calqulus-cyan));
+    --primary: var(--portal-primary, var(--calqulus-agency));
+    --primary-hover: var(--portal-primary-hover, var(--calqulus-agency));
+    --primary-active: var(--portal-primary-active, var(--calqulus-agency));
+    --primary-text: var(--portal-primary-active, var(--calqulus-agency));
+    --ring: var(--portal-primary-focus, var(--calqulus-agency));
     --accent: var(--primary);
   }
   [data-active-portal="tenant"] {
-    --primary: var(--portal-primary, var(--calqulus-cyan-strong));
+    --primary: var(--portal-primary, var(--calqulus-tenant));
     --primary-hover: var(--portal-primary-hover, var(--calqulus-tenant));
     --primary-active: var(--portal-primary-active, var(--calqulus-tenant));
     --primary-text: var(--portal-primary-active, var(--calqulus-tenant));
@@ -606,7 +606,7 @@
     --accent: var(--primary);
   }
   [data-active-portal="platform_admin"] {
-    --primary: var(--portal-primary, var(--calqulus-cyan-strong));
+    --primary: var(--portal-primary, var(--calqulus-platform));
     --primary-hover: var(--portal-primary-hover, var(--calqulus-platform));
     --primary-active: var(--portal-primary-active, var(--calqulus-platform));
     --primary-text: var(--portal-primary-active, var(--calqulus-platform));

@@ -1,0 +1,44 @@
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 2
+t1_full
+{"success": true, "idempotent": false, "allocations": [{"amount": 10000.00, "closed": true, "invoice_id": "f1f1f1f1-1111-1111-1111-111111111111"}], "advance_credit": 0.00, "credit_balance": 0, "transaction_id": "484c0ed4-ba36-48bc-b9fd-b808fb566e3b", "total_allocated": 10000.00}
+(1 row)
+check | pass
+T1 closes | t
+(1 row)
+t2_idempotent
+true
+(1 row)
+check | pass
+T2 single tx | t
+(1 row)
+t3_partial
+{"success": true, "idempotent": false, "allocations": [{"amount": 3000.00, "closed": false, "invoice_id": "f2f2f2f2-2222-2222-2222-222222222222"}], "advance_credit": 0.00, "credit_balance": 0, "transaction_id": "6897c736-ecf6-4fb4-822f-e0c48c5ac032", "total_allocated": 3000.00}
+(1 row)
+check | pass
+T3 partial | t
+(1 row)
+t4_over
+{"success": true, "idempotent": false, "allocations": [{"amount": 5000.00, "closed": true, "invoice_id": "f2f2f2f2-2222-2222-2222-222222222222"}], "advance_credit": 4000.00, "credit_balance": 4000.00, "transaction_id": "a0d4f0d5-d94f-47b2-8ee2-0ad14677d79c", "total_allocated": 5000.00}
+(1 row)
+check | pass
+T4 overpay closes | t
+(1 row)
+check | pass
+T4 credit banked | t
+(1 row)
+check | pass
+T5 allocations reconcile | t
+(1 row)
+check | pass
+T6 money conserved | t
+(1 row)
+check | pass
+T7 audit logged | t
+(1 row)
+ROLLBACK

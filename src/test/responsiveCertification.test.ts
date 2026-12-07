@@ -28,7 +28,7 @@ describe("Phase 11 responsive certification contracts", () => {
     const home = src("src/features/tenant-portal/components/TenantHome.tsx");
     expect(home).toContain("amount-display");
     expect(home).toContain("PAY RENT");
-    expect(home).not.toMatch(/text-4xl font-bold tracking-tight/);
+    expect(home).toContain("max-w-[1600px]");
   });
 
   it("keeps all five tenant mobile nav labels visible", () => {
@@ -42,15 +42,14 @@ describe("Phase 11 responsive certification contracts", () => {
     expect(nav).toContain('label: "Docs"');
     expect(nav).toContain('label: "Me"');
     const shell = src("src/shared/components/layout/PortalDeskShell.tsx");
-    // 180c8ae: the bottom bar shows the first four destinations plus a "More"
-    // button that opens the full nav (Lease, Receipts, Profile are reached there).
-    const mobileNavRender = shell.split("visibleMobileNav.slice(0, 4).map")[1]?.split("</nav>")[0] ?? "";
-    expect(mobileNavRender).toContain("{item.label}");
-    expect(mobileNavRender).toContain("{mobileNavLabel}");
-    expect(mobileNavRender).not.toContain("truncate");
+    // Portals retain the four-plus-More default; the tenant opts into all five direct destinations.
+    expect(shell).toContain('visibleMobileNav.slice(0, mobileNavMode === "all" ? 5 : 4)');
+    expect(shell).toContain('mobileNavMode === "more"');
+    expect(shell).toContain("{item.label}");
+    expect(shell).not.toMatch(/text-\[10px\][^\n]*truncate/);
     // Every tenant destination stays reachable from the sidebar drawer.
     expect(nav).toContain("TENANT_NAV_GROUPS");
-    for (const label of ["Lease", "Receipts", "Profile"]) expect(nav).toContain(`label: "${label}"`);
+    for (const label of ["My Tenancy", "Receipts", "Inbox", "Profile"]) expect(nav).toContain(`label: "${label}"`);
   });
 
   it("does not hide the maintenance property column in the design preview", () => {

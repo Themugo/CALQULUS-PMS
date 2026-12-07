@@ -8,7 +8,7 @@ import { serve } from "std/http/server.ts";
 import { getCorsHeaders, preflightResponse } from "../_shared/cors.ts";
 import { createClient } from "supabase/supabase-js@2";
 import { requireEnv, getEnv } from "../_shared/env.ts";
-import { rejectUnlessUserServiceOrCron } from "../_shared/assertCaller.ts";
+import { rejectUnlessUserServiceOrCron, isServiceRoleRequest } from "../_shared/assertCaller.ts";
 
 const SUPABASE_URL = requireEnv("SUPABASE_URL");
 const SERVICE_KEY = requireEnv("SUPABASE_SERVICE_ROLE_KEY");
@@ -29,7 +29,7 @@ serve(async (req) => {
 
   // ── Authentication: service-role key only ──────────────────────────
   const authHeader = req.headers.get("Authorization") ?? "";
-  if (authHeader !== `Bearer ${SERVICE_KEY}`) {
+  if (!isServiceRoleRequest(req)) {
     return new Response(JSON.stringify({ error: "Unauthorized: service-role key required" }),
       { status: 401, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } });
   }

@@ -1,108 +1,100 @@
-# CALQULUS RMS / PMS — ENTERPRISE DESIGN SYSTEM SPECIFICATION
+# CALQULUS PMS — Global Design System
 
-**Version:** 1.0 Enterprise  
-**Brand Archetype:** Professional, Modern, Premium, Minimal, Data-First Enterprise Platform  
-**Target Applications:** CALQULUS Property Management System (RMS/PMS) — Web & Mobile PWA
+**Status:** Phase 1 global identity foundation  
+**Source of truth:** `src/shared/theme/tokens.ts` (TypeScript) and the matching CSS custom properties in `src/index.css`.
 
----
+## 1. Global platform identity
 
-## 1. DESIGN TOKENS & COLOR SYSTEM
+CALQULUS uses a restrained enterprise property-operations identity: CALQULUS Blue for platform actions, Deep Navy for structural chrome, Cyan as a supporting brand accent, Mist/White for working surfaces, and Outfit for the interface typeface. The visual system is light-first, data-led and accessible. Navy is reserved for brand chrome and selected surfaces; it is not a full-page dashboard fill.
 
-The visual system is built on strict high-contrast enterprise neutrals and functional semantic accents. It explicitly bans black branding, gold/yellow accenting, random gradients, and glassmorphism.
+| Role | Token | Value | Use |
+|---|---|---:|---|
+| Primary action | `CALQULUS_COLOR.primary` | `#0074E6` | Global links, actions and focus when no portal theme is active |
+| Deep navy | `CALQULUS_COLOR.navyPrimary` | `#0A2540` | Platform identity and structural chrome |
+| Supporting cyan | `CALQULUS_COLOR.accent` | `#06B6D4` | Supporting brand accents |
+| Mist | `CALQULUS_COLOR.background` | `#F1F5F9` | Application canvas |
+| White | `CALQULUS_COLOR.white` | `#FFFFFF` | Cards, dialogs and elevated surfaces |
+| Primary text | `CALQULUS_COLOR.textPrimary` | `#0F2942` | Headings and primary content |
+| Secondary text | `CALQULUS_COLOR.textSecondary` | `#64748B` | Supporting content |
 
-### 1.1 Palette & Hex Tokens
+The approved CALQULUS logo and wordmark assets remain unchanged. Do not redraw, recolour or distort the logo as part of routine theme work.
 
-| Token Name | Hex Code | HSL Representation | Enterprise Usage |
-| :--- | :--- | :--- | :--- |
-| **Primary (Deep Indigo)** | `#304FFE` | `231 100% 59%` | Primary actions, focused navigation, key interactive triggers |
-| **Secondary (Slate Blue)** | `#546E7A` | `201 18% 41%` | Structural elements, secondary buttons, subheaders |
-| **Success (Emerald)** | `#00A878` | `163 100% 33%` | Paid invoices, occupied units, active leases, positive metrics |
-| **Info / Accent (Sky Blue)**| `#039BE5` | `199 97% 45%` | Informational badges, active tabs, progress indicators |
-| **Warning (Soft Orange)** | `#F57C00` | `30 100% 48%` | Pending payments, maintenance alerts, upcoming contract expirations |
-| **Destructive (Red)** | `#EF4444` | `0 84% 60%` | Overdue balances, lease terminations, system errors |
-| **Background Light** | `#F6F8FB` | `216 43% 97%` | Main viewport canvas, page backgrounds |
-| **Surface White** | `#FFFFFF` | `0 0% 100%` | Raised cards, modal dialogs, table rows, dropdown menus |
-| **Border Neutral** | `#E5E7EB` | `220 13% 91%` | Clean structural dividers, card outlines |
-| **Text Primary** | `#1F2937` | `215 25% 17%` | Headings, high-emphasis typography, data labels |
-| **Text Muted** | `#6B7280` | `215 9% 46%` | Secondary descriptions, timestamps, metadata labels |
+## 2. Portal identities
 
-### 1.2 Dark Mode System Tokens
+The portal identity is distinct from the global platform identity. Each portal has its own primary colour and fallback theme. The portal identity may colour its own login and workspace accents, but must never replace semantic status colours.
 
-| Token | HSL Value | Purpose |
-| :--- | :--- | :--- |
-| `--background` | `215 28% 12%` | Deep Slate canvas background (`#111827`) |
-| `--card` | `215 25% 16%` | Raised surface background |
-| `--popover` | `215 25% 18%` | Dropdowns and contextual popovers |
-| `--border` | `215 20% 24%` | High-legibility border divider |
-| `--foreground` | `210 40% 98%` | High-contrast text on dark surfaces |
+| Portal | Canonical key | Primary | Character |
+|---|---|---:|---|
+| Agency | `agency` | `#102D4D` | Institutional, portfolio-oriented |
+| Property Manager | `manager` | `#8B2342` | Operational, confident, premium garnet |
+| Landlord | `landlord` | `#1769D2` | Ownership, performance and financial visibility |
+| Tenant | `tenant` | `#0D9488` | Residential, approachable and service-oriented |
+| Platform Admin | `platform_admin` | `#7043B8` | Governance and platform administration; restricted internal URL |
 
----
+Platform Admin is not a public portal card. Public portal access exposes Agency, Property Manager, Landlord and Tenant only. Platform Admin remains accessible through its restricted `/webhost` route family.
 
-## 2. TYPOGRAPHY & SPACING SYSTEM
+## 3. Semantic status colours
 
-### 2.1 Font Stack & Hierarchy
-* **Primary System Font:** Outfit, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif.
-* Runtime source of truth: `src/index.css` (`@theme` / `--font-sans`). This markdown must not specify Inter.
-* **Monospace Font (Data & Numerical):** JetBrains Mono, "Fira Code", monospace.
+Status meaning is invariant across every portal:
 
-### 2.2 Mathematical Typographic Scale
+- Success: `#2F8061` (text `#047857`, surface `#E8FAF3`).
+- Warning: `#A66A16` (text `#B45309`, surface `#FFF7E6`).
+- Danger: `#B94A48` (text `#B91C1C`, surface `#FEF2F2`).
+- Information: `#3B82F6` (text `#1D4ED8`, surface `#EFF6FF`).
 
-| Level | Size | Weight | Line Height | Application |
-| :--- | :--- | :--- | :--- | :--- |
-| **Display H1** | `24px` (`1.5rem`) | `700` (Bold) | `1.25` | Page titles, key dashboard headlines |
-| **Header H2** | `20px` (`1.25rem`) | `600` (SemiBold) | `1.3` | Section headings, modal titles |
-| **Subhead H3** | `16px` (`1rem`) | `600` (SemiBold) | `1.4` | Card titles, group labels |
-| **Body Large** | `15px` (`0.9375rem`) | `400` / `500` | `1.5` | Lead narrative text |
-| **Body Standard**| `14px` (`0.875rem`) | `400` (Regular) | `1.5` | Form inputs, table cell data, body paragraphs |
-| **Caption / Label**| `12px` (`0.75rem`) | `500` (Medium) | `1.4` | Table headers, stat card labels, badges |
+Do not use portal identity colours to communicate paid, overdue, failed, pending, warning or informational states. Status must not be conveyed by colour alone; pair it with a label or icon.
 
-### 2.3 Spacing & Radius Rules
-* **Container Padding:** Standard outer container padding is `16px` (`p-4`) on mobile, `24px` (`p-6`) on desktop.
-* **Component Radius:**
-  * Small inputs, buttons, badges: `6px` (`rounded-md`, `var(--radius): 0.5rem`).
-  * Cards & Containers: `8px` (`rounded-lg`).
-  * Modals & Drawers: `12px` (`rounded-xl`).
-  * **Rule:** Extreme pill shapes (`rounded-full`) are strictly reserved for circular avatars and status indicator dots.
+## 4. Typography
 
----
+Outfit is the platform interface typeface and is self-hosted in `public/fonts`. CSS uses `font-display: swap` and a system sans-serif fallback. Keep the Latin and Latin Extended font-face declarations aligned for weights 400, 500, 600 and 700. Numeric and code-oriented content may use the monospace stack defined in `CALQULUS_TYPOGRAPHY`.
 
-## 3. REUSABLE ENTERPRISE UI COMPONENT SPECIFICATIONS
+Use the shared type scale and line-height tokens rather than introducing portal-specific font families. Financial values should remain tabular and legible at narrow widths.
 
-All reusable UI components are exported from `src/shared/components/ui/` and share strict design token bindings:
+## 5. Layout and component foundations
 
-### 3.1 Buttons (`button.tsx`)
-* **Primary Variant:** `bg-primary text-primary-foreground font-semibold shadow-sm hover:bg-primary/90` (Deep Indigo `#304FFE`).
-* **Secondary Variant:** `bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80` (Slate Blue tint).
-* **Destructive Variant:** `bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90`.
-* **Outline Variant:** `border border-input bg-background hover:bg-muted text-foreground`.
-* **Sizes:** `sm` (h-8), `default` (h-9), `lg` (h-10), `icon` (h-9 w-9).
+- Canvas: Mist; primary surfaces: white; soft surfaces: near-white neutral.
+- Borders: neutral slate; use stronger borders only for inputs and meaningful separation.
+- Radius: compact controls and cards; reserve full pills for badges and circular controls.
+- Shadows: restrained navy-tinted elevation; avoid decorative glow as a default.
+- Focus: visible, high-contrast focus ring based on the active portal accent or global primary.
+- Disabled controls: visibly muted and non-interactive.
+- Responsive breakpoints: `sm 640px`, `md 768px`, `lg 1024px`, `xl 1280px`, `2xl 1536px`.
 
-### 3.2 Badges (`badge.tsx`)
-* Standardized semantic pill status labels with `border-transparent px-2 py-0.5 text-xs font-semibold rounded-md`:
-  * `success`: Emerald `#00A878` tint for Paid/Occupied states.
-  * `warning`: Soft Orange `#F57C00` tint for Pending/Maintenance states.
-  * `info`: Sky Blue `#039BE5` tint for Neutral metadata.
-  * `indigo`: Deep Indigo `#304FFE` tint for System/Role tags.
-  * `destructive`: Red `#EF4444` tint for Overdue/Vacant states.
+Shared components should consume semantic tokens. Individual portal dashboards may keep their existing component structure and workflows; Phase 1 does not redesign them.
 
-### 3.3 Tables (`table.tsx`)
-* Enterprise data table styling with sticky header capabilities:
-  * Headers: `bg-muted/50 text-xs font-medium text-muted-foreground uppercase tracking-wider h-9 border-b border-border`.
-  * Rows: `border-b border-border transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted`.
-  * Density: Compact row padding (`py-2.5 px-4`) prioritizing data density over whitespace.
+## 6. Token architecture and runtime resolution
 
-### 3.4 Feedback & Communication States
-* **Alerts (`alert.tsx`):** `default`, `destructive`, `success`, `warning`, `info` variants with consistent icon placement.
-* **Empty State (`empty-state.tsx`):** Dashed border enclosure (`border-dashed border-border`), icon container, title, description, and primary CTA trigger.
-* **Loading State (`loading-state.tsx`):** Centered animated spinner (`Loader2`) with customizable status message.
-* **Error State (`error-state.tsx`):** Destructive alert container with explicit "Try Again" recovery callback button.
-* **Search Input (`search.tsx`):** Integrated search bar with leading search icon and instant clear (`X`) button.
+1. `src/shared/theme/tokens.ts` defines canonical platform, portal, semantic, typography, spacing, radius, shadow, breakpoint and surface values.
+2. `src/index.css` mirrors the runtime CSS custom properties and maps them to Tailwind theme variables.
+3. `CALQULUS_PORTAL_ACCENT` is the canonical default portal palette. CSS portal fallbacks must match it exactly.
+4. `PortalIdentityProvider` resolves portal identity from the current route first, then the authenticated role fallback. URL routing remains the active portal source of truth for multi-role users.
+5. Database-configured portal identity is validated and falls back to the canonical portal identity when missing or invalid.
+6. Derived colour variants are accepted only when the candidate passes the existing contrast and floor checks in `deriveBrandPalette`.
+7. Runtime identity variables are applied before paint to avoid a visible default-theme flash. Cleanup removes only variables owned by the provider.
+8. Organisation white-label configuration remains separate from platform portal identity and is governed by its existing ownership and sanitisation controls.
 
----
+The optional neutral/white theme preference is a user preference; it does not rewrite the stored portal identity or the portal's identity stripe.
 
-## 4. VERIFICATION & COMPLIANCE
+## 7. Administrative branding controls
 
-1. **Compilation Check:** Verified clean build via `compile_applet`.
-2. **Linting Check:** Verified zero syntax or rule violations via `lint_applet`.
-3. **Backend Logic:** Preserved 100% of Supabase RLS policies, RPCs (`get_manager_dashboard_stats`), and Edge Functions.
-4. **Role Isolation:** Preserved 6-tier RBAC firewall rules (Webhost, Manager, Agency, Submanager, Landlord, Tenant).
+Platform-controlled portal identity settings remain in the internal Brand Studio and use the existing persistence RPC, storage bucket, authorisation and audit controls. Do not add client-side-only settings that imply persistence. Custom colours must pass `deriveBrandPalette`; unsafe values must not be published. Platform Admin dashboard design is outside the scope of Phase 1.
+
+## 8. Accessibility and validation
+
+- Validate approved portal colours against the existing WCAG AA contrast helper.
+- Keep focus indicators visible for keyboard navigation.
+- Keep semantic status colours independent from portal themes.
+- Test layouts at 320, 360, 390, 430, tablet and desktop widths.
+- Validate theme fallbacks, route resolution, public portal visibility and restricted Platform Admin access with automated tests.
+
+## 9. Change policy
+
+Add new design values to the central token exports and mirror only the runtime values required in CSS. Do not add competing palette constants in feature components. When adding a portal, update the portal catalog, canonical identity, runtime CSS fallback, access-control tests and this document together. Never change authentication, RLS, financial calculations or operational workflow as a side effect of visual token work.
+
+## Shared workspace framework (Phase 2)
+
+Portal application shells must consume the canonical workspace API from `@/shared/components/workspace`. This entry point re-exports the single `PortalDeskShell`, page header, breadcrumbs and existing UI primitives (cards, buttons, badges, tables, tabs, dialogs, drawers, alerts, empty, loading and error states). Do not create a parallel portal shell or duplicate an existing primitive.
+
+Portal-specific navigation groups, routes, permission filtering and business content remain owned by their feature modules. `PortalDeskShell` provides shared presentation and client-side navigation visibility; it is not an authorization boundary. Every protected route and backend operation must continue enforcing its existing authenticated role, permission and tenant-isolation rules. Platform Admin remains on the restricted webhost route and must not be added to public portal access.
+
+Mobile navigation triggers must expose their expanded state and the controlled sidebar relationship. Keep keyboard focus visible, preserve the skip link and maintain touch targets. Validate the shell in a real browser at 320, 360, 390, 430, 768, 1366 and 1440px before release.

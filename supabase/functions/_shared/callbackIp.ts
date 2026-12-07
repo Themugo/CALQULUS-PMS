@@ -10,10 +10,21 @@ export function parseAllowedIps(raw: string | undefined | null): string[] {
   return String(raw ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 }
 
+/**
+ * Best-effort caller IP that a client cannot forge by sending its own
+ * X-Forwarded-For. Prefer headers set (and overwritten) by the edge proxy,
+ * then the LAST X-Forwarded-For hop (appended by the proxy). The first XFF
+ * entry is client-controlled and must never be trusted for allow-listing.
+ */
 export function clientIpFromHeaders(headers: Headers): string | null {
+  const edge = headers.get("cf-connecting-ip")?.trim() || headers.get("x-real-ip")?.trim();
+  if (edge) return edge;
   const fwd = headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim() || null;
-  return headers.get("x-real-ip")?.trim() || null;
+  if (fwd) {
+    const hops = fwd.split(",").map((part) => part.trim()).filter(Boolean);
+    return hops.length ? hops[hops.length - 1] : null;
+  }
+  return null;
 }
 
 /** True when no list is configured, or the caller's IP is on it. */

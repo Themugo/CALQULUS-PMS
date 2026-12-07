@@ -1,7 +1,7 @@
 -- ============================================================
 -- CALQULUS RMS Demo Seed Data
 -- Run this in Supabase SQL Editor to create a full demo environment.
--- All demo users use password: Demo@2026
+-- All demo users use password: <DEMO_SEED_PASSWORD>
 -- ============================================================
 -- 
 -- DEMO ACCOUNTS:
@@ -76,13 +76,13 @@ BEGIN
 -- ── Auth users (Supabase stores these in auth.users) ──────────
 -- NOTE: We cannot insert directly into auth.users via SQL safely.
 -- Instead, use the Supabase Dashboard > Authentication > Users to create:
---   demo.manager@calqulusrms.com  / Demo@2026
---   demo.tenant1@calqulusrms.com  / Demo@2026
---   demo.tenant2@calqulusrms.com  / Demo@2026
---   demo.tenant3@calqulusrms.com  / Demo@2026
---   demo.landlord@calqulusrms.com / Demo@2026
---   demo.agent@calqulusrms.com    / Demo@2026
---   demo.provider@calqulusrms.com / Demo@2026
+--   demo.manager@calqulusrms.com  / <DEMO_SEED_PASSWORD>
+--   demo.tenant1@calqulusrms.com  / <DEMO_SEED_PASSWORD>
+--   demo.tenant2@calqulusrms.com  / <DEMO_SEED_PASSWORD>
+--   demo.tenant3@calqulusrms.com  / <DEMO_SEED_PASSWORD>
+--   demo.landlord@calqulusrms.com / <DEMO_SEED_PASSWORD>
+--   demo.agent@calqulusrms.com    / <DEMO_SEED_PASSWORD>
+--   demo.provider@calqulusrms.com / <DEMO_SEED_PASSWORD>
 -- Then update the UUIDs at the top of this script with the actual IDs.
 --
 -- OR use the create_demo_users() function defined below.
@@ -356,7 +356,7 @@ INSERT INTO public.manager_invoices (
 ) ON CONFLICT DO NOTHING;
 
 RAISE NOTICE 'Demo data seeded successfully.';
-RAISE NOTICE 'Demo accounts (all password: Demo@2026):';
+RAISE NOTICE 'Demo accounts (all password: <DEMO_SEED_PASSWORD>):';
 RAISE NOTICE '  Manager/Agency:   demo.manager@calqulusrms.com  → /';
 RAISE NOTICE '  Tenant 1 (Grace): demo.tenant1@calqulusrms.com  → /portal';
 RAISE NOTICE '  Tenant 2 (Brian): demo.tenant2@calqulusrms.com  → /portal';

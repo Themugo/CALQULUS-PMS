@@ -1,11 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PublicLandingPage } from "@/features/marketing/PublicLandingPage";
 import { PUBLIC_ROUTES } from "@/features/marketing/publicConfig";
-import { DEFAULT_PUBLIC_SITE_CONFIG } from "@/features/marketing/publicSiteConfig";
+import { DEFAULT_PUBLIC_SITE_CONFIG, mergePublicSiteConfig } from "@/features/marketing/publicSiteConfig";
 
 // Public landing tests validate the canonical default contract, not whichever
 // admin-managed configuration may be reachable in the test environment.
@@ -13,6 +12,8 @@ const mocks = vi.hoisted(() => ({ config: undefined as unknown }));
 vi.mock("@/features/marketing/hooks/usePublicSiteConfig", () => ({
   usePublicSiteConfig: () => ({ data: mocks.config }),
 }));
+
+afterEach(() => { mocks.config = undefined; });
 
 function renderAt(path: string) {
   const client = new QueryClient({
@@ -28,20 +29,85 @@ function renderAt(path: string) {
 }
 
 describe("PublicLandingPage", () => {
-  it("renders the approved hero hierarchy with a single h1", () => {
+  it("renders the operational access desk hierarchy with a single h1", () => {
     renderAt("/");
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings).toHaveLength(1);
-    expect(headings[0]).toHaveTextContent("One Platform. Every Property. A Better Tomorrow.");
-    expect(screen.getByText(/manage, automate and grow your real estate portfolio/i)).toBeInTheDocument();
+    expect(headings[0]).toHaveTextContent(/manage your estate, properties, tenants and finances/i);
+    expect(screen.getByText(/ridgeview estate, nairobi/i)).toBeInTheDocument();
   });
 
-  it("keeps working portal routes on the hero and final CTA", () => {
+  it("shows a finished product preview rather than empty device placeholders", () => {
     renderAt("/");
-    const getStarted = screen.getAllByRole("link", { name: /get started/i });
-    expect(getStarted.length).toBeGreaterThanOrEqual(1);
-    expect(getStarted.every((link) => link.getAttribute("href") === PUBLIC_ROUTES.portalAccessSignUp)).toBe(true);
-    expect(screen.getByRole("link", { name: /explore portals/i })).toHaveAttribute("href", "#portals");
+    expect(screen.getByText("Estate overview")).toBeInTheDocument();
+    expect(screen.getByText("Portfolio activity")).toBeInTheDocument();
+    expect(screen.getByText("Work queue")).toBeInTheDocument();
+    expect(screen.getByText("My workspace")).toBeInTheDocument();
+    expect(screen.queryByText("Illustrative interface")).not.toBeInTheDocument();
+  });
+
+  it("uses the approved distinct portal identities on the public workspace cards", () => {
+    renderAt("/");
+    const expected = [
+      ["Agency sign in", "rgb(16, 45, 77)"],
+      ["Property Manager sign in", "rgb(139, 35, 66)"],
+      ["Landlord sign in", "rgb(23, 105, 210)"],
+      ["Tenant sign in", "rgb(13, 148, 136)"],
+    ] as const;
+    for (const [name, color] of expected) {
+      const card = screen.getByRole("link", { name });
+      expect(card).toBeInTheDocument();
+      expect(card.querySelector("span[style]")).toHaveStyle({ backgroundColor: color });
+    }
+    expect(screen.queryByRole("link", { name: /platform admin sign in/i })).not.toBeInTheDocument();
+  });
+
+
+  it("renders admin-managed hero and portal imagery and descriptions", () => {
+    const config = structuredClone(DEFAULT_PUBLIC_SITE_CONFIG);
+    config.hero.slides[0].image = "https://cdn.example.test/ridgeview-hero.webp";
+    config.hero.slides[0].mobileImage = "https://cdn.example.test/ridgeview-mobile.webp";
+    config.hero.slides[0].imageAltText = "Ridgeview Estate Nairobi aerial view";
+    const agency = config.portals.find((item) => item.id === "agency")!;
+    agency.image = "https://cdn.example.test/agency-estate.webp";
+    agency.imageAltText = "Landscaped Nairobi estate managed by an agency";
+    agency.description = "Manage landlord relationships, property portfolios and agency operations.";
+    mocks.config = config;
+
+    renderAt("/");
+
+    expect(screen.getByAltText("Ridgeview Estate Nairobi aerial view")).toHaveAttribute(
+      "src",
+      "https://cdn.example.test/ridgeview-hero.webp",
+    );
+    expect(screen.getByAltText("Landscaped Nairobi estate managed by an agency")).toHaveAttribute(
+      "src",
+      "https://cdn.example.test/agency-estate.webp",
+    );
+    expect(screen.getByText(agency.description)).toBeInTheDocument();
+  });
+
+  it("keeps all four public portals enabled and binds their canonical sign-in routes", () => {
+    const config = structuredClone(DEFAULT_PUBLIC_SITE_CONFIG);
+    config.portals = config.portals.filter((item) => item.id !== "tenant");
+    config.portals[0].enabled = false;
+    mocks.config = mergePublicSiteConfig(config);
+
+    renderAt("/");
+
+    expect(screen.getByRole("link", { name: /agency sign in/i })).toHaveAttribute("href", PUBLIC_ROUTES.agencyLogin);
+    expect(screen.getByRole("link", { name: /property manager sign in/i })).toHaveAttribute("href", PUBLIC_ROUTES.managerSignIn);
+    expect(screen.getByRole("link", { name: /landlord sign in/i })).toHaveAttribute("href", PUBLIC_ROUTES.landlordLogin);
+    expect(screen.getByRole("link", { name: /tenant sign in/i })).toHaveAttribute("href", PUBLIC_ROUTES.tenantLogin);
+  });
+
+  it("keeps workspace routes available from the operations access desk", () => {
+    renderAt("/");
+    expect(screen.getByRole("link", { name: /agency sign in/i })).toHaveAttribute("href", PUBLIC_ROUTES.agencyLogin);
+    expect(screen.getByRole("link", { name: /property manager sign in/i })).toHaveAttribute("href", PUBLIC_ROUTES.managerSignIn);
+    expect(screen.getByRole("link", { name: /landlord sign in/i })).toHaveAttribute("href", PUBLIC_ROUTES.landlordLogin);
+    expect(screen.getByRole("link", { name: /tenant sign in/i })).toHaveAttribute("href", PUBLIC_ROUTES.tenantLogin);
+    expect(screen.getByRole("link", { name: /request access/i })).toHaveAttribute("href", PUBLIC_ROUTES.portalAccessSignUp);
   });
 
   it("uses only working primary navigation in a compact order", () => {
@@ -50,13 +116,12 @@ describe("PublicLandingPage", () => {
     const labels = within(primary)
       .getAllByRole("link")
       .map((link) => link.textContent);
-    expect(labels).toEqual(["Home", "Properties", "Portals", "Pricing"]);
-    expect(primary).not.toHaveTextContent("Platform");
+    expect(labels).toEqual(["Overview", "Workspaces", "Plans", "Support"]);
     expect(primary).not.toHaveTextContent("Solutions");
     expect(primary).not.toHaveTextContent("Resources");
     expect(primary).not.toHaveTextContent("Contact");
     const header = screen.getByRole("banner");
-    expect(within(header).getByRole("link", { name: /login/i })).toHaveAttribute(
+    expect(within(header).getByRole("link", { name: /sign in/i })).toHaveAttribute(
       "href",
       PUBLIC_ROUTES.portalAccessSignIn,
     );
@@ -65,8 +130,8 @@ describe("PublicLandingPage", () => {
 
   it("keeps the pricing route reachable and free of fabricated prices on the homepage", () => {
     renderAt("/");
-    const pricingLinks = screen.getAllByRole("link", { name: /pricing/i });
-    expect(pricingLinks.some((link) => link.getAttribute("href") === PUBLIC_ROUTES.pricing)).toBe(true);
+    const planLinks = screen.getAllByRole("link", { name: /plans/i });
+    expect(planLinks.some((link) => link.getAttribute("href") === PUBLIC_ROUTES.pricing)).toBe(true);
     expect(screen.queryByText(/\/ property \/ month/i)).not.toBeInTheDocument();
   });
 
@@ -78,57 +143,29 @@ describe("PublicLandingPage", () => {
     expect(screen.getAllByText(/\/ property \/ month/i).length).toBeGreaterThan(0);
   });
 
-  it("renders configured trust logos (regression: strip rendered blank)", () => {
-    mocks.config = {
-      ...DEFAULT_PUBLIC_SITE_CONFIG,
-      trust: {
-        ...DEFAULT_PUBLIC_SITE_CONFIG.trust,
-        logos: [
-          { id: "l1", name: "Acme Estates", image: null, href: "#", enabled: true },
-          { id: "l2", name: "Linked Realty", image: null, href: "https://example.com", enabled: true },
-          { id: "l3", name: "Hidden Partner", image: null, href: "#", enabled: false },
-        ],
-      },
-    };
-    try {
-      renderAt("/");
-      expect(screen.getByText("Acme Estates")).toBeInTheDocument();
-      expect(screen.getByText("Linked Realty")).toBeInTheDocument();
-      expect(screen.queryByText("Hidden Partner")).toBeNull();
-    } finally {
-      mocks.config = undefined;
-    }
-  });
-
-  it("defaults to a calm 30-second hero cadence with a configurable transition", () => {
-    const source = readFileSync("src/features/marketing/publicSiteConfig.ts", "utf8");
-    expect(source).toContain("intervalMs: 30000");
-    expect(source).toContain("transitionMs: 900");
-  });
-
-  it("uses the current blue public chrome without dead platform anchors", () => {
-    const { container } = renderAt("/");
-    expect(container.querySelector(".public-canvas")).toBeTruthy();
-    const header = screen.getByRole("banner");
-    expect(header.className).toMatch(/bg-\[linear-gradient/);
-    expect(container.querySelector("footer")).toBeTruthy();
-    expect(container.querySelector("#platform")).toBeNull();
-    expect(container.querySelector("#solutions")).toBeNull();
-  });
-
-  it("keeps the approved public sections available", () => {
+  it("renders operational work areas without fabricated live metrics", () => {
     renderAt("/");
-    for (const heading of [
-      /choose your portal to get started/i,
-      /different properties\. smarter management/i,
-      /discover premium properties/i,
-      /built for serious property operations/i,
-    ]) {
-      expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
-    }
+    expect(screen.getByRole("heading", { name: /the work behind every property/i })).toBeInTheDocument();
+    expect(screen.getByText(/role-based access/i)).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /browse published listings/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /property search/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/all systems operational/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /find a property|browse listings|property directory/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/\d+ active tenants/i)).not.toBeInTheDocument();
   });
 
+  it("does not render promotional carousel, testimonial or newsletter signup", () => {
+    const { container } = renderAt("/");
+    expect(container.querySelector('[aria-roledescription="carousel"]')).toBeNull();
+    expect(container.querySelector('form input[type="email"]')).toBeNull();
+    expect(screen.queryByText(/ready to run your portfolio/i)).not.toBeInTheDocument();
+  });
 
+  it("keeps the pricing page reachable", () => {
+    renderAt("/pricing");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Simple pricing for property operations.");
+    expect(screen.getAllByText(/\/ property \/ month/i).length).toBeGreaterThan(0);
+  });
 
   it("does not fabricate certifications or fake social links", () => {
     renderAt("/");
@@ -138,21 +175,5 @@ describe("PublicLandingPage", () => {
     expect(screen.queryByRole("link", { name: /linkedin|facebook|instagram/i })).not.toBeInTheDocument();
   });
 
-  it("renders a deep-navy final CTA with get-started and sign-in actions", () => {
-    renderAt("/");
-    const heading = screen.getByRole("heading", {
-      name: /run your whole portfolio from one connected workspace\./i,
-    });
-    const ctaSection = heading.closest("section");
-    expect(ctaSection).not.toBeNull();
-    expect(ctaSection!.querySelector("div.relative.overflow-hidden")?.className ?? "").toMatch(/bg-\[linear-gradient/);
-    expect(within(ctaSection as HTMLElement).getByRole("link", { name: /get started/i })).toHaveAttribute(
-      "href",
-      PUBLIC_ROUTES.portalAccessSignUp,
-    );
-    expect(within(ctaSection as HTMLElement).getByRole("link", { name: /contact sales/i })).toHaveAttribute(
-      "href",
-      "mailto:enterprise@calqulusrms.com",
-    );
-  });
+
 });

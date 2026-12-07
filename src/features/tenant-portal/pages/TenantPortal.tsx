@@ -607,9 +607,20 @@ const TenantPortal = () => {
           onPayRent={() => openStkPay(urgentInvoices as PayableInvoice[])}
           payDisabled={isOffline || urgentInvoices.length === 0}
           maintenanceOpen={maintenanceSummary.openCount}
-          activeMaintenance={(activeMaintenance ?? []).map((m) => ({ title: m.title, status: m.status, href: '/portal/maintenance' }))}
+          activeMaintenance={(activeMaintenance ?? []).map((m) => ({ id: m.id, title: m.title, status: m.status, href: '/portal/maintenance' }))}
           recentNotices={recentNotices ?? []}
           recentActivity={recentActivity}
+          leaseSummary={lease ? {
+            startDate: lease.start_date,
+            endDate: lease.end_date,
+            monthlyRent: Number(lease.monthly_rent),
+            status: lease.status,
+          } : null}
+          lastPayment={recentPayments[0] ? {
+            amount: recentPayments[0].amount,
+            paidDate: recentPayments[0].paid_date,
+            invoiceNumber: recentPayments[0].invoice_number,
+          } : null}
         />
       )}
 

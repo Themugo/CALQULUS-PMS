@@ -1,5 +1,6 @@
 import { getFromAddress } from "../_shared/email.ts";
 import { serve } from "std/http/server.ts";
+import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { getCorsHeaders, preflightResponse } from "../_shared/cors.ts";
 import { createClient } from "supabase/supabase-js@2";
 
@@ -276,17 +277,8 @@ serve(async (req: Request): Promise<Response> => {
 
     const requestData: ReceiptNotificationRequest = await req.json();
 
-    const {
-      managerId,
-      tenantName,
-      tenantEmail,
-      propertyName,
-      unit,
-      amount,
-      paymentDate,
-      paymentMethod,
-      referenceNumber,
-    } = requestData;
+    const { managerId, amount, paymentDate } = requestData;
+    let { tenantName, tenantEmail, propertyName, unit, paymentMethod, referenceNumber } = requestData;
 
     if (!managerId || !tenantName || !propertyName || !amount) {
       logStep("Missing required fields", { managerId, tenantName, propertyName, amount });
@@ -326,6 +318,25 @@ serve(async (req: Request): Promise<Response> => {
           headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
         });
       }
+    }
+
+    // Free-text fields reach the manager by email/SMS/push: cap, strip markup and
+    // control characters, and rate limit so the function cannot be used for SMS spam.
+    const clean = (v: unknown, n: number) => String(v ?? "").replace(/[\p{Cc}<>]/gu, " ").trim().slice(0, n);
+    tenantName = clean(tenantName, 80);
+    tenantEmail = clean(tenantEmail, 120);
+    propertyName = clean(propertyName, 80);
+    unit = unit ? clean(unit, 20) : unit;
+    paymentMethod = paymentMethod ? clean(paymentMethod, 30) : paymentMethod;
+    referenceNumber = referenceNumber ? clean(referenceNumber, 40) : referenceNumber;
+    if (!Number.isFinite(Number(amount)) || Number(amount) <= 0 || Number(amount) > 100_000_000) {
+      return new Response(JSON.stringify({ error: "Invalid amount" }), {
+        status: 400,
+        headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
+      });
+    }
+    if (!(await checkRateLimit(supabaseAdmin, user.id, "notify-manager-receipt-upload", 10, { failClosed: true }))) {
+      return rateLimitResponse(req);
     }
 
     logStep("Fetching manager details", { managerId });

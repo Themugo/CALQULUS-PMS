@@ -71,8 +71,8 @@ serve(async (req: Request): Promise<Response> => {
 
     const body = await req.json();
     const accountId = String(body.accountId ?? "");
-    const managerName = String(body.managerName ?? "");
-    const accountLabel = String(body.accountLabel ?? "");
+    const clientManagerName = String(body.managerName ?? "");
+    const accountLabel = String(body.accountLabel ?? "").replace(/[\p{Cc}<>]/gu, " ").trim().slice(0, 60);
     const isNew = Boolean(body.isNew);
     const requestedEmails: { email: string; name?: string }[] = Array.isArray(body.tenantEmails) ? body.tenantEmails : [];
 
@@ -130,6 +130,9 @@ serve(async (req: Request): Promise<Response> => {
 
     const action = isNew ? "added new" : "updated";
     const subject = `Payment Details ${isNew ? "Added" : "Updated"} - CALQULUS RMS`;
+    // The sender name in a payment-redirection email comes from the database, not the request.
+    const { data: mgrProfile } = await supabaseAdmin.from("profiles").select("full_name").eq("id", effectiveManagerId).maybeSingle();
+    const managerName = String((mgrProfile as { full_name?: string } | null)?.full_name || clientManagerName.replace(/[\p{Cc}<>]/gu, " ").trim().slice(0, 80) || "Your property manager");
     const safeManagerName = escapeHtml(managerName);
     const safeAccountLabel = escapeHtml(accountLabel);
 
@@ -211,10 +214,10 @@ serve(async (req: Request): Promise<Response> => {
           }),
         });
         const data = await res.json();
-        results.push({ email: tenant.email, success: res.ok, data });
+        results.push({ email: tenant.email, success: res.ok, id: (data as { id?: string })?.id ?? null });
       } catch (error) {
         console.error(`Failed to send email to ${tenant.email}:`, error);
-        results.push({ email: tenant.email, success: false, error: String(error) });
+        results.push({ email: tenant.email, success: false });
       }
     }
 

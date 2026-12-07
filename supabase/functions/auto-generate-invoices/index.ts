@@ -1,5 +1,6 @@
 import { getCorsHeaders, preflightResponse } from "../_shared/cors.ts";
 import { requireEnv } from "../_shared/env.ts";
+import { isServiceRoleRequest } from "../_shared/assertCaller.ts";
 
 const SUPABASE_URL = requireEnv("SUPABASE_URL");
 const SERVICE_KEY = requireEnv("SUPABASE_SERVICE_ROLE_KEY");
@@ -9,8 +10,8 @@ const SERVICE_KEY = requireEnv("SUPABASE_SERVICE_ROLE_KEY");
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return preflightResponse(req);
 
-  const authHeader = req.headers.get("Authorization") ?? "";
-  if (authHeader !== `Bearer ${SERVICE_KEY}`) {
+  // Constant-time service-role check (shared helper) instead of a plain string compare.
+  if (!isServiceRoleRequest(req)) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
@@ -33,8 +34,8 @@ Deno.serve(async (req) => {
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Invoice generation service unreachable";
-    return new Response(JSON.stringify({ success: false, error: message }), {
+    console.error("[auto-generate-invoices] upstream call failed", error instanceof Error ? error.name : "unknown");
+    return new Response(JSON.stringify({ success: false, error: "Invoice generation service unreachable" }), {
       status: 502,
       headers: { ...getCorsHeaders(req), "Content-Type": "application/json" },
     });

@@ -3,7 +3,7 @@ import { Navigate } from "react-router-dom";
 import { Building2 } from "lucide-react";
 import { useAuth } from "@/features/auth/AuthContext";
 import { isDevAccessEnabled } from "@/features/auth/lib/devAccess";
-import { PortalDeskLoading, PortalDeskShell } from "@/shared/components/layout/PortalDeskShell";
+import { PortalDeskLoading, PortalDeskShell } from "@/shared/components/workspace";
 import { portalSurfaceProps } from "@/core/design";
 import { MANAGER_NAV_GROUPS, MANAGER_MOBILE_NAV } from "@/shared/navigation/portalNavigation";
 import { useManagerPropertiesSimple } from "@/shared/hooks/useManagerPropertiesSimple";
@@ -52,8 +52,11 @@ export default function ManagerLayout({ children, title, description, actions, s
       mobileNav={MANAGER_MOBILE_NAV}
       userEmail={user?.email}
       onSignOut={() => void signOut()}
+      homeHref="/"
       settingsHref="/settings"
-      contentMaxWidth="max-w-7xl"
+      contentMaxWidth="max-w-[1680px]"
+      sidebarVariant="navy"
+      brandSubtitle="Property management"
       {...portalSurfaceProps("manager")}
     >
       {children}

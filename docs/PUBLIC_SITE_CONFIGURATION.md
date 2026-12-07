@@ -21,3 +21,20 @@ Public-site media lives in the `public-site-media` bucket. Anonymous reads are a
 ## Design guardrails
 
 The CMS is deliberately not an arbitrary page builder. Administrators control content and composition while the CALQULUS design system remains responsible for typography, accessibility, responsive behavior, navigation, status semantics and portal security.
+
+
+## Public homepage composition update — 6 December 2026
+
+The public `/` route now uses an operational access-desk composition rather than the legacy marketing-first hero/feature/testimonial funnel.
+
+The live composition prioritises:
+- Role-based workspace entry (Agency, Property Manager, Landlord, Tenant)
+- Core property operations directory
+- Public property category browsing
+- Public property search
+- Request-access and sign-in routes
+- Privacy and access guidance
+
+The existing public configuration contract remains in use for brand identity, portal destinations and descriptions, property categories, and public search configuration. Legacy hero slides, floating promotional cards, testimonials, trust logos, marketing overlays, and newsletter presentation are not rendered by the new homepage composition. Their stored configuration remains untouched for compatibility and potential future re-use.
+
+Do not add live platform health, tenant totals, payment performance, or organization statistics to the public page unless a specifically approved public-safe data source and disclosure policy are implemented.

@@ -83,7 +83,7 @@ const LandlordPortalAuth = () => {
         isGoogleSubmitting={isGoogleSubmitting}
         footNote={
           <p className="text-center text-xs text-muted-foreground">
-            This portal is for property owners. Your manager invites you by email.
+            This portal is for property owners. Your property manager invites you by email.
           </p>
         }
       />

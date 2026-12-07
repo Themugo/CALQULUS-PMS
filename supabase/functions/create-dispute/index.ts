@@ -15,6 +15,7 @@ import {
   errorResponse,
   AuthorizationError,
 } from "../_shared/middleware.ts";
+import { ValidationError } from "../_shared/errors.ts";
 
 serve(
   withMiddleware(
@@ -85,11 +86,22 @@ serve(
         effectiveManagerId = tenantRow?.manager_id ?? null;
       }
 
-      const { data: dispute, error } = await ctx.supabase.rpc("create_dispute_atomic", {
+      // Evidence must be https links on this project's own storage host.
+      const storageHost = (() => { try { return new URL(Deno.env.get("SUPABASE_URL") ?? "").host; } catch { return ""; } })();
+      const evidenceList: string[] = Array.isArray(evidence) ? evidence : [];
+      const badEvidence = evidenceList.length > 10 || evidenceList.some((u) => {
+        if (typeof u !== "string" || u.length > 500) return true;
+        try { const x = new URL(u); return x.protocol !== "https:" || !storageHost || x.host !== storageHost; } catch { return true; }
+      });
+      if (badEvidence) throw new ValidationError("Evidence must be up to 10 https links from this platform's storage");
+
+      // create_dispute_atomic authorises through auth.uid(): call it with the caller's own
+      // JWT client (the service client has no uid, so the RPC always rejected tenants).
+      const { data: dispute, error } = await ctx.supabaseUser.rpc("create_dispute_atomic", {
         p_tenant_id: tenantId,
         p_invoice_id: invoiceId || null,
         p_reason: description.trim(),
-        p_evidence_urls: evidence || [],
+        p_evidence_urls: evidenceList,
       });
 
       if (error) throw error;

@@ -1,0 +1,17 @@
+BEGIN
+INSERT 0 4
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+INSERT 0 2
+SET
+SET
+check | invoice_number | amount
+tenantA invoices: | INV-A-001 | 1000
+(1 row)
+check | name
+tenantA tenants visible: | Tenant A
+(1 row)
+RESET
+ROLLBACK

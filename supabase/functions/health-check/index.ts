@@ -9,6 +9,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
 import { requireEnv, getEnv } from '../_shared/env.ts';
 import { startTelemetry, finishTelemetry, failTelemetry, withRequestId } from '../_shared/observability.ts';
 import { getCorsHeaders } from '../_shared/cors.ts';
+import { isServiceOrCron } from '../_shared/assertCaller.ts';
 
 // Use the shared, allowlisted CORS helper (reflects a known origin +
 // Allow-Credentials) instead of a hand-rolled wildcard, for consistency
@@ -51,8 +52,13 @@ serve(async (req: Request) => {
   }
 
   const url = new URL(req.url);
-  const detailed = url.searchParams.get('detailed') === 'true';
-  const includeMetrics = url.searchParams.get('metrics') === 'true';
+  // Public callers get the summary only. Component error detail and the
+  // service-role metrics query are restricted to service-role / cron callers so
+  // this unauthenticated endpoint cannot leak internals or be used to fan out
+  // privileged backend queries.
+  const privileged = isServiceOrCron(req);
+  const detailed = privileged && url.searchParams.get('detailed') === 'true';
+  const includeMetrics = privileged && url.searchParams.get('metrics') === 'true';
 
   const start = Date.now();
   const health: HealthStatus = {

@@ -1,0 +1,1311 @@
+{
+ "applied": 326,
+ "failed": 0,
+ "attempted": 326,
+ "results": [
+  {
+   "file": "20230101000000_base_schema.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000000_fix_properties_manager_column.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000001_landlord_role_and_property_ownership.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000002_authority_structure_v2.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000003_comprehensive_payment_schema.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000004_unit_charge_configs_and_line_items.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000005_unit_centric_history_and_archiving.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000006_complete_tenant_unit_relationships.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000007_messaging_and_physical_documents.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000008_tenant_portal_completion.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000009_photos_checklist_water_counties.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000010_billing_modes_unit_management.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000011_landlord_portal_completion.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000012_complete_rbac_enforcement.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000013_submanager_write_permissions.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000014_manager_agency_relationship.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000015_scheduled_jobs.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000016_multi_unit_payment_details.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000017_monetisation_enforcement.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000018_property_taxonomy_and_tier_system.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000019_service_providers_and_orphan_tenants.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000020_security_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000021_payment_idempotency.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000022_water_company_paybills.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000023_invoice_number_sequence.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000024_unit_first_integrity.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000025_mpesa_policy_fixes.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000026_mpesa_property_scoping.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000027_missing_platform_tables.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000028_unit_tenant_landlord_flow.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000029_payment_destination_and_landlord_mpesa.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260506000030_tenant_portability_and_orphan_support.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260518000000_production_rls_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260519000000_webhook_dead_letter_and_idempotency.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260520000000_payment_idempotency_and_notification_failures.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260523000000_operating_model_authority.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260525000000_auth_signup_role_bootstrap.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260526000000_settings_storage_and_notifications.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260526001000_core_flow_storage_buckets.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260527000000_missing_unit_tables.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260528000000_missing_audit_tables.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260529000000_final_production_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260530000000_platform_admin_hierarchy.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260530000001_customer_billing_blocks.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260530000002_tenant_phone_on_invitation.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260530000003_add_agency_app_role.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260531000000_remove_agency_id_from_property_landlords.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260601000000_enforce_management_structure.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260601000001_optimized_queries.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260601000002_add_agency_app_role.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260601000003_role_firewall_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260602000000_mfa_and_device_management.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260603000000_remove_agency_id_from_properties.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260604000000_financial_amount_check_constraints.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260605000000_validate_amount_check_constraints.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260626000000_rent_report_schedules.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260714000001_schedule_rent_report.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260720000000_platform_billing_rules_rls.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260728000000_security_audit_fixes.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260728000001_comprehensive_security_audit_fixes.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260728000002_atomic_payment_processing.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260803000000_activation_token_functions.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260811000000_multi_tenant_rls_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260811000001_security_definer_rpc_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260811000002_storage_security_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260811000003_auth_privileged_action_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260812000000_phase1_invitation_audit_rls_tightening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260812000001_fix_platform_admins_rls_recursion.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260812000002_fix_user_roles_rls_recursion.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260819000000_phase2_landlord_finance_rpc.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260819000001_phase3_audit_log_insert.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260819000002_phase3_leftover_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260819000003_phase4_financial_integrity.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260819000004_manager_dashboard_stats_complete.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260819000005_validate_invitation_token_invited_by_text.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260820000000_tenants_select_role_in.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260820000001_org_brand_white_label.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260820000002_brand_config_layer.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260822000000_rls_permissive_policy_lockdown.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260822000001_fix_log_payment_processed_trigger.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260822000002_repair_tenant_id_foreign_keys.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260822000003_golden_path_restrict_delete.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260822000004_restrict_tenant_delete_financial.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260822000005_account_activation_token_default.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260824000001_tenant_invitation_phase7.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260824000002_admin_invitation_phase8.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260824000003_webhost_operator_phase9.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260827000000_platform_authority_system_admin.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260902000001_atomic_lease_creation.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260902000002_atomic_invoice_creation.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260902000003_atomic_bank_reconciliation.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260902000004_invoices_invoice_type_column.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260902000005_atomic_invoice_creation_v2.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260902000006_atomic_record_payment_installment.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260902000007_payment_lifecycle_credit_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000000_payment_lifecycle_credit_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000001_platform_billing_atomicity.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000002_atomic_bank_webhook_reconciliation.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000003_platform_invoice_management_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000004_bank_reconciliation_ui_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000005_platform_invoice_lifecycle_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000006_bank_integration_settings_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000007_bank_webhook_secret_security.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000008_stripe_webhook_event_lifecycle_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000009_payment_failure_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000010_tenant_invoice_lifecycle_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000011_commission_integrity_cleanup.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000012_deposit_lifecycle_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000013_payment_receipt_lifecycle_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000014_payout_lifecycle_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000015_dispute_resolution_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000016_landlord_invoice_lifecycle_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000017_lease_lifecycle_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000018_unit_charge_config_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000019_contract_lifecycle_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000020_orphan_payment_lifecycle_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000021_water_reading_lifecycle_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000022_maintenance_lifecycle_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000023_expenditure_lifecycle_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000024_contract_lease_lifecycle_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000025_property_landlord_relationship_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000026_phase45_46_operational_mutations_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000027_team_and_payer_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000028_water_billing_lifecycle_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000029_core_portfolio_lifecycle_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000030_tenant_lifecycle_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000031_phase47_48_tenant_portal_lease_convergence.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000032_phase49_50_payment_capture_receivables_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000033_phase51_service_provider_mutation_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000034_phase52_maintenance_expenditure_convergence.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000035_phase53_provider_review_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000036_phase54_unit_photo_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000037_phase55_landlord_portal_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000038_phase56_payout_reconciliation_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000039_phase57_dispute_convergence.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000040_phase58_wallet_ledger_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000041_phase70_71_platform_admin_tier_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000042_phase59_activation_policy_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000043_phase60_payment_audit_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000044_phase61_commission_ledger_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000045_phase62_platform_billing_config_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000046_phase63_customer_billing_block_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000047_phase64_payment_processing_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000048_insurance_marketplace_baseline_tables.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000049_phase65_loan_application_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000050_marketplace_extras_baseline_tables.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000051_phase66_insurance_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000052_phase67_contractor_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000053_phase68_fraud_flag_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000054_phase69_notification_failure_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000055_phase72_workflow_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000056_phase74_manager_admin_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000057_phase73_utility_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000058_phase75_webhook_dead_letter_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000059_phase76_manager_settings_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000060_phase78_webhost_admin_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000061_phase77_submanager_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000062_phase79_role_admin_boundary.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000063_phase80_notification_push_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000064_phase81_identity_audit_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000065_phase82_communications_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000066_phase83_residual_mutations_atomic.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000067_phase84_residual_mutation_convergence.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000068_phase85_storage_path_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000069_phase86_administration_orchestration_convergence.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000070_phase88_privileged_execution_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000071_phase90_self_registration_role_isolation.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000072_phase87_storage_path_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260903000073_phase92_migration_security_certification.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000000_portal_identity_theme_system.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000001_portal_identity_theme_system.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000002_property_tenancy_operations_ecosystem.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000003_financial_billing_operations_ecosystem.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000004_billing_due_payment_routing.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000005_unit_first_multi_payer_bulk_payments.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000006_payment_receipt_delivery_and_stk_completion.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000007_unit_payment_reconciliation_portal.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000008_third_party_payer_portal.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000009_tenant_share_payment_links.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000010_payment_configuration_privacy_device_security.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000011_payment_authority_convergence.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000012_payment_closeout_integrity.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000013_payment_reconciliation_visibility.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000014_payment_recovery_idempotency.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000015_notification_retry_control.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000016_payment_exception_control_center.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000017_operation_work_queue.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000018_work_queue_sla_control.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000019_work_queue_assignment_performance.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000020_management_analytics_reporting.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000021_executive_portfolio_intelligence.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000022_portfolio_financial_intelligence.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000023_revenue_leakage_receivables_intelligence.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000024_collections_recovery_automation.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000025_collections_communications_promise_monitoring.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000026_property_revenue_lease_optimization.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000027_lease_renewal_retention_management.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000028_tenant_retention_churn_intelligence.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000029_tenant_experience_service_quality_intelligence.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000030_tenant_service_recovery_communications.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000031_post_intelligence_integration_convergence.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000032_financial_close_owner_statement_integrity.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000033_owner_payout_settlement_management.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000034_landlord_settlement_transparency.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000035_document_evidence_governance.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000036_financial_operational_reconciliation_command_center.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000037_financial_audit_pack_period_end_governance.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000038_management_compliance_assurance.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000039_controlled_management_reporting_releases.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000040_double_entry_ledger_integrity.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000041_ledger_adjustments_reversals_governance.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000042_trial_balance_general_ledger_financial_statements.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000043_budget_forecast_variance_control.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000044_cash_flow_treasury_liquidity_control.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000045_expense_commitment_payables_control.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000046_vendor_procurement_contract_performance_control.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000047_maintenance_procurement_work_order_cost_control.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000048_maintenance_sla_vendor_dispatch_completion_assurance.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000049_preventive_maintenance_lifecycle_control.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000050_maintenance_asset_register_condition_lifecycle_intelligence.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000051_property_inspections_compliance_condition_assurance.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000052_property_safety_regulatory_risk_remediation.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000053_security_hardening_audit.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000054_paystack_webhook_and_reconciliation.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260904000055_schedule_reconcile_paystack.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260905000000_deep_dive_rls_and_authz_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260905000001_dashboard_arrears_partially_paid_fix.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260905000002_operational_resilience_recovery_assurance.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260905000003_dashboard_arrears_balance_due_fallback_fix.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260905000004_public_site_configuration.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260905000005_public_site_brand_svg.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260905000006_tenant_portability_identity_and_independent_records.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260905000007_tenant_portability_claims_and_private_documents.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260906000000_agency_service_model_matrix.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260906000001_agency_service_runtime_enforcement.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260906000002_agency_service_workflow_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260906000003_agency_contract_rules_financial_workbench.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260906000004_agency_contract_runtime_controls.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260906000005_agency_external_settlement_and_financial_controls.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260906000006_agency_payment_scope_rules_tenant_visibility_and_notices.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260906000007_manager_operating_model.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260906000008_utilities_amenities_contract_document_control.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260906000009_agency_manager_money_data_boundary_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260906000010_landlord_control_center.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260906000011_agency_client_arrangement_financial_integrity.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260906000012_shared_management_configuration_hierarchy.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260906000013_agency_landlord_account_provisioning.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260906000014_agency_operations_scope_reconciliation.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260907000001_calqulus_brand_identity_refresh.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260907000002_check_rate_limit_search_path.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260907000003_restrict_internal_definer_functions.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260908000001_signup_trigger_role_derivation.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260908000002_notification_dedup.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000001_notification_dedup_leases.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000002_comms_consent_and_optouts.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000003_tenant_claim_consent.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000004_token_hash_storage.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000005_auth_user_email_lookup.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000006_tenant_invitation_token_hash.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000007_oauth_signup_role_completion.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000008_payment_self_credit_lockdown.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000009_tenant_credit_recall.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000010_credit_application_mode.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000011_credit_ledger_write_lockdown.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000012_revive_failed_payment_on_confirmed_money.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000013_payment_trace_end_to_end.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000014_payment_destination_snapshot.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000015_company_settings_partial_save.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000016_collection_destination_routing.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000017_property_management_handover.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000018_departed_operator_archive_access.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000019_complete_pending_stk_multi_tenant.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000020_payer_destination_visibility.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000021_confirmed_payment_protection.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000022_bank_matching_and_announcements.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000023_manual_payment_payer_and_balance.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000024_payer_share_enforcement.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000025_public_tier_description_accuracy.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000026_landlord_collection_account.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000027_manual_payment_destination_consistency.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000028_legacy_tier_property_limits.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000029_accept_landlord_invitation_coowner_key.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000030_missing_runtime_objects.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000031_close_anon_callable_internal_functions.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000032_payment_transactions_policy_and_secret_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000033_payout_request_guards.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000034_late_penalty_policies.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000035_invoice_adjustments_waive_discount_writeoff.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000036_admin_permissions_platform_settings_flag.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000037_agency_money_ageing_approvals.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000038_enforce_agency_charge_catalog.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000039_manager_today_adjustment_requests_evidence.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000040_finance_scope_alignment.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000041_submanager_scope_checks_dashboard_rpc_fix.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000042_dashboard_rpc_cash_revenue.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000043_maintenance_property_link.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000044_dashboard_rpc_rent_collected_allocated.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000045_maintenance_submanager_policy_manager_scope.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000046_submanager_scope_helper_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000047_payment_scope_submanager_hardening.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000048_submanager_permission_helper.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000049_broadcast_requires_notice_permission.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000050_pin_definer_search_path.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000051_payer_unit_link_manager_only.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000052_rls_ownership_helpers_perf.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000053_tenant_self_update_guard.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000054_tenant_link_tables_select_only.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000055_revoke_unneeded_table_privileges.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000056_fix_tenant_agency_policy_property_agency_column.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000057_pgcrypto_search_path.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000058_fix_broken_manager_rpcs.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000059_fix_unused_broken_rpcs.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000060_revoke_internal_core_functions.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000061_restrict_occupancy_refresh_and_agency_lookup.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000062_block_unapproved_operator_writes.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000063_harden_provision_submanager.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000064_harden_landlord_team_member.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000065_fix_remove_platform_admin_null_guard.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000066_loan_transition_null_guard.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000067_landlord_invitation_requires_email_match.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000068_payout_role_resolution.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000069_landlord_acceptance_drops_placeholder_manager_role.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20260909000070_role_resolution_null_safe_guards.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20261206000001_calqulus_five_portal_identity_refresh.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20261207000001_fix_sync_tenant_payment_details_target.sql",
+   "status": "OK"
+  },
+  {
+   "file": "20261207000002_lock_anonymous_tenant_writes.sql",
+   "status": "OK"
+  }
+ ]
+}

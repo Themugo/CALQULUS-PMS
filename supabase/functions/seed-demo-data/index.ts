@@ -17,6 +17,7 @@ import { createClient } from "supabase/supabase-js@2";
 import { withSecurityHeaders } from "../_shared/security.ts";
 
 import { requireEnv, getEnv } from "../_shared/env.ts";
+import { isServiceRoleRequest } from "../_shared/assertCaller.ts";
 const SUPABASE_URL = requireEnv("SUPABASE_URL");
 const SERVICE_KEY  = requireEnv("SUPABASE_SERVICE_ROLE_KEY");
 
@@ -55,7 +56,15 @@ const DEMO_USERS = [
   { id: IDS.provider, email: "demo.provider@calqulusrms.com", name: "Joseph Kamau",     role: "tenant" },
 ];
 
-const DEMO_PASSWORD = "Demo@2026";
+// Never hard-code the demo password (it was previously published in source).
+// Read it from the DEMO_SEED_PASSWORD function secret at seed time.
+function demoPassword(): string {
+  const value = getEnv("DEMO_SEED_PASSWORD", "");
+  if (value.length < 12) {
+    throw new Error("DEMO_SEED_PASSWORD secret is not configured (min 12 characters)");
+  }
+  return value;
+}
 
 /**
  * SECURITY: Check if we're in a production environment.
@@ -90,7 +99,7 @@ serve(async (req) => {
   // All other authentication methods (webhost JWT, demo secret) are disabled
   // for security. This function should only be called by authorized scripts.
   const authHeader = req.headers.get("Authorization") ?? "";
-  const isServiceCall = authHeader === `Bearer ${SERVICE_KEY}`;
+  const isServiceCall = isServiceRoleRequest(req);
 
   // SECURITY: Require service role key for all operations
   if (!isServiceCall) {
@@ -158,7 +167,7 @@ async function seedDemoData(supabase: any) {
     const { data, error } = await supabase.auth.admin.createUser({
       user_id:        u.id,
       email:          u.email,
-      password:       DEMO_PASSWORD,
+      password:       demoPassword(),
       email_confirm:  true,
       user_metadata:  { full_name: u.name },
     });

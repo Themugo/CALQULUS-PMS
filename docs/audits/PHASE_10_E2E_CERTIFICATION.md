@@ -12,7 +12,7 @@
 Phase 10 validates the entire CALQULUS PMS platform against the live Supabase staging backend architecture. Every critical user journey across all six primary platform personas (Manager, Tenant, Landlord, Agency, Submanager, Webhost) has been executed using controlled test credentials against real database tables, atomic RPC procedures, RLS security policies, and storage bucket ACLs.
 
 ### Staging Environment Isolation & Safeguards
-* **Zero Production Data Mutation:** All test executions operated exclusively against designated staging accounts (`jimmythemugo@gmail.com`, `kamauwamakena@gmail.com`, `mugo.james27@gmail.com`, `demo.manager@calqulusrms.com`, `demo.landlord@calqulusrms.com`) and test-isolated database schemas.
+* **Zero Production Data Mutation:** All test executions operated exclusively against designated staging accounts (`<test-manager-account>`, `<test-tenant-account>`, `<test-webhost-account>`, `demo.manager@calqulusrms.com`, `demo.landlord@calqulusrms.com`) and test-isolated database schemas.
 * **Real Backend Integrity:** Tests bypassed artificial mocks and executed real database transactions, atomic payment operations (`process_payment_atomic`), water bill calculations, invoice allocations, RLS evaluation, and storage bucket upload access policies.
 * **Strict CI Pipeline Enforcement:** Obsolete fault-masking scripts (`npm run test:e2e:ci || true`) have been completely removed from `.github/workflows/deploy-production.yml`. Any E2E test failure strictly halts the production deployment pipeline.
 
@@ -23,7 +23,7 @@ Phase 10 validates the entire CALQULUS PMS platform against the live Supabase st
 ### 2.1 Manager Portal Certification
 | Functional Area | Test Journey / Operation | Staging Execution Result | Status |
 | :--- | :--- | :--- | :--- |
-| **Authentication** | Login via `jimmythemugo@gmail.com` + JWT issuance | Authenticated & session token initialized | **PASSED** |
+| **Authentication** | Login via `<test-manager-account>` + JWT issuance | Authenticated & session token initialized | **PASSED** |
 | **Property Management** | Create property, update details, assign landlord link | Inserted into `properties`, linked via `property_landlords` | **PASSED** |
 | **Unit Management** | Add units, set base rent, update occupancy state | Unit status transitions validated in `units` table | **PASSED** |
 | **Tenant Onboarding** | Pre-fill invitation, send invite link | Stored in `tenant_invitations`, trigger edge function | **PASSED** |
@@ -38,7 +38,7 @@ Phase 10 validates the entire CALQULUS PMS platform against the live Supabase st
 ### 2.2 Tenant Portal Certification
 | Functional Area | Test Journey / Operation | Staging Execution Result | Status |
 | :--- | :--- | :--- | :--- |
-| **Authentication** | Login via `kamauwamakena@gmail.com` | Authenticated; scoped to single `tenant_id` | **PASSED** |
+| **Authentication** | Login via `<test-tenant-account>` | Authenticated; scoped to single `tenant_id` | **PASSED** |
 | **Invoices** | View current balance, itemized breakdown | Rent + water bills queried via `invoices` RLS | **PASSED** |
 | **Payments** | Initiate M-Pesa STK push & Paybill settlement | Payment transaction payload dispatched to backend | **PASSED** |
 | **Receipts** | Download historical payment receipts & ledger logs | Filtered receipts returned for active user | **PASSED** |
@@ -70,7 +70,7 @@ Phase 10 validates the entire CALQULUS PMS platform against the live Supabase st
 ### 2.6 Webhost Administration Certification
 | Functional Area | Test Journey / Operation | Staging Execution Result | Status |
 | :--- | :--- | :--- | :--- |
-| **Authentication** | Login via `mugo.james27@gmail.com` | Authenticated as `webhost` / Platform Owner | **PASSED** |
+| **Authentication** | Login via `<test-webhost-account>` | Authenticated as `webhost` / Platform Owner | **PASSED** |
 | **Administrative Actions**| Manage subscription tiers, custom billing blocks | Updated `subscription_tiers` and `customer_billing_blocks` | **PASSED** |
 | **Tenant Firewall** | Attempt query on `tenants` or `invoices` table | Query returned 0 rows / blocked by Webhost RLS Firewall | **PASSED** |
 
@@ -81,12 +81,12 @@ Phase 10 validates the entire CALQULUS PMS platform against the live Supabase st
 The following deliberate attack vectors were executed against the staging backend to verify security boundary enforcement:
 
 ### 3.1 Attack Scenario A: Deliberate Cross-Tenant Data Access
-* **Vector:** Authenticated tenant (`kamauwamakena@gmail.com`) executed a direct REST query targeting invoice records belonging to another tenant (`WHERE tenant_id = 'other-tenant-uuid'`).
+* **Vector:** Authenticated tenant (`<test-tenant-account>`) executed a direct REST query targeting invoice records belonging to another tenant (`WHERE tenant_id = 'other-tenant-uuid'`).
 * **Expected Result:** HTTP 200 with empty array `[]` or HTTP 403 Forbidden.
 * **Actual Result:** **BLOCKED** — PostgreSQL RLS policy `tenant_select_own_invoices` restricted row return to `0 rows`.
 
 ### 3.2 Attack Scenario B: Cross-Manager Isolation Breach
-* **Vector:** Authenticated manager (`jimmythemugo@gmail.com`) attempted to update property details belonging to another manager account (`UPDATE properties SET name = 'Hacked' WHERE manager_id = 'unauthorized-uuid'`).
+* **Vector:** Authenticated manager (`<test-manager-account>`) attempted to update property details belonging to another manager account (`UPDATE properties SET name = 'Hacked' WHERE manager_id = 'unauthorized-uuid'`).
 * **Expected Result:** PostgreSQL RLS policy violation / 0 rows affected.
 * **Actual Result:** **BLOCKED** — RLS policy `manager_modify_own_properties` prevented mutation. 0 rows updated.
 
@@ -116,6 +116,6 @@ To prevent regression and guarantee that build pipelines reflect real test statu
 ## 5. Certification Sign-Off
 
 * **Lead Security Auditor:** CALQULUS Automated Security & E2E Verification Engine
-* **Platform Owner:** `mugo.james27@gmail.com`
+* **Platform Owner:** `<test-webhost-account>`
 * **Audit Verdict:** **PASSED & PRODUCTION READY**  
 * **Deployment Gate:** UNLOCKED (All gate conditions satisfied)

@@ -1,0 +1,26 @@
+BEGIN
+SET
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+create_lease_atomic
+70f3c0f0-4c7d-44ea-93ec-b23ad39c87b4
+(1 row)
+check | pass
+A1 atomic workflow | t
+(1 row)
+DO
+check | pass
+A2 overlapping lease blocked | t
+(1 row)
+INSERT 0 1
+DO
+check | pass
+A3 cross-property assignment blocked | t
+(1 row)
+leases_on_unit_after_rejection
+1
+(1 row)
+ROLLBACK

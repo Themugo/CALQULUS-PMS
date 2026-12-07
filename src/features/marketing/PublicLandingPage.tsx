@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, BarChart3, Building2, ChevronLeft, ChevronRight, Clock3, Cloud, FileStack, Home, Landmark, Search, ShieldCheck, Sparkles, TrendingUp, Users, Wrench, Leaf, Settings2 } from "lucide-react";
+import { ArrowRight, BarChart3, Building2, ChevronLeft, ChevronRight, Clock3, Cloud, FileStack, Home, Landmark, Search, ShieldCheck, Sparkles, TrendingUp, Users, Wrench, Leaf, Settings2, ClipboardList, CreditCard, Receipt } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/shared/components/ui/button";
 import { PublicPricing } from "@/features/marketing/components/PublicPricing";
-import { MobileQuickAccess } from "@/features/marketing/components/MobileAppChrome";
 import { PublicShell } from "@/features/marketing/components/PublicShell";
 import { usePublicTiers } from "@/features/marketing/hooks/usePublicTiers";
 import { usePublicSiteConfig } from "@/features/marketing/hooks/usePublicSiteConfig";
 import { PUBLIC_ROUTES } from "@/features/marketing/publicConfig";
 import { PROPERTY_IMAGES } from "@/features/marketing/propertyImages";
+import ridgeviewEstateHero from "@/assets/marketing/ridgeview-estate-nairobi-hero.webp";
 import { DEFAULT_PUBLIC_SITE_CONFIG, resolveStartingPrice, type PublicSiteConfig, type PublicSiteSectionId, type PublicSiteRailId, type PublicSiteMarketingAd } from "@/features/marketing/publicSiteConfig";
 import { usePortalIdentity } from "@/core/product/PortalIdentityProvider";
 import { CALQULUS_PORTAL_ACCENT } from "@/shared/theme/tokens";
@@ -419,12 +419,204 @@ function Rail({ config }: { config: PublicSiteConfig }) {
   return <aside className={`${config.rail.width === "narrow" ? "lg:w-[260px]" : "lg:w-[292px] xl:w-[310px]"} min-w-0 shrink-0 space-y-4`} aria-label="Public site sidebar">{ordered.map((section) => render(section.id))}</aside>;
 }
 
-function HomeView() {
+const OPERATIONS_MODULES = [
+  { title: "Properties & units", detail: "A connected property and unit register", icon: Building2 },
+  { title: "Tenants & leases", detail: "Occupancy, agreements and renewals", icon: Users },
+  { title: "Billing & payments", detail: "Rent, charges, receipts and statements", icon: CreditCard },
+  { title: "Maintenance & service", detail: "Requests, assignments and follow-up", icon: Wrench },
+  { title: "Payouts & approvals", detail: "Controlled financial operations", icon: Receipt },
+  { title: "Reports & audit trail", detail: "Operational visibility and activity history", icon: BarChart3 },
+] as const;
+
+const PORTAL_IMAGE_FALLBACKS = {
+  agency: ridgeviewEstateHero,
+  manager: PROPERTY_IMAGES.commercial,
+  landlord: PROPERTY_IMAGES.office,
+  tenant: PROPERTY_IMAGES.residential,
+} as const;
+
+const PORTAL_PRESENTATION = {
+  agency: {
+    accent: CALQULUS_PORTAL_ACCENT.agency.hex,
+    context: "Managed estates & client portfolios", icon: Building2,
+  },
+  manager: {
+    accent: CALQULUS_PORTAL_ACCENT.manager.hex,
+    context: "Apartment blocks & daily operations", icon: ClipboardList,
+  },
+  landlord: {
+    accent: CALQULUS_PORTAL_ACCENT.landlord.hex,
+    context: "Property ownership & investment", icon: Home,
+  },
+  tenant: {
+    accent: CALQULUS_PORTAL_ACCENT.tenant.hex,
+    context: "Residential living & tenant services", icon: Users,
+  },
+} as const;
+
+function OperationsPortalGrid({ items }: { items: PublicSiteConfig["portals"] }) {
+  const visible = items.filter((item) => item?.enabled);
+  return (
+    <section id="portals" className="scroll-mt-24 bg-[#F4F8FC] py-7 sm:py-9">
+      <div className={CONTAINER}>
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#078D79]">Workspace portals</p>
+            <h2 className="mt-1 font-heading text-2xl font-semibold tracking-[-0.035em] text-[#102A43] sm:text-[30px]">One platform. Four dedicated workspaces.</h2>
+          </div>
+          <p className="max-w-md text-sm leading-6 text-slate-600">Choose your role to go straight to its secure sign-in.</p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {visible.map((item) => {
+            const preset = PORTAL_PRESENTATION[item.id];
+            const Icon = preset?.icon ?? PORTAL_ICONS[item.id] ?? Building2;
+            const accent = preset?.accent ?? PORTAL_COLORS[item.id];
+            const image = item.image || PORTAL_IMAGE_FALLBACKS[item.id];
+            const imageFallback = PORTAL_IMAGE_FALLBACKS[item.id];
+            const context = softCase(item.eyebrow) || preset?.context || "Workspace";
+            const description = item.description;
+            return (
+              <Link key={item.id} to={item.href} aria-label={`${item.title.replace(" Portal", "")} sign in`} className="group flex min-w-0 flex-col overflow-hidden rounded-[18px] border border-slate-200/90 bg-white shadow-[0_5px_18px_rgba(16,42,67,0.06)] transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_14px_30px_rgba(16,42,67,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:ring-offset-2 motion-reduce:transform-none">
+                <div className="relative h-[112px] overflow-hidden sm:h-[128px]">
+                  <img src={image} alt={item.imageAltText || `${item.title.replace(" Portal", "")} property workspace`} loading="lazy" decoding="async" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = imageFallback; }} className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.035]" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#071D32]/60 via-transparent to-transparent" />
+                  <span className="absolute bottom-3 left-3 rounded-full border border-white/35 bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-800">{context}</span>
+                  <span className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-xl border border-white/60 bg-white/95 shadow-md" style={{ color: accent }}><Icon className="h-5 w-5" /></span>
+                </div>
+                <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+                  <div className="flex items-center gap-2">
+                    <span className="h-1.5 w-7 rounded-full" style={{ backgroundColor: accent }} />
+                    <span className="text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: accent }}>{softCase(item.eyebrow)}</span>
+                  </div>
+                  <h3 className="mt-2 font-heading text-[19px] font-semibold tracking-[-0.025em] text-[#102A43]">{item.title.replace(" Portal", "")}</h3>
+                  <p className="mt-1.5 min-h-[50px] text-[13px] leading-[1.55] text-slate-600">{description}</p>
+                  <span className="mt-4 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold text-white shadow-sm transition group-hover:brightness-105" style={{ backgroundColor: accent }}>
+                    Sign in to workspace <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+                <div className="h-1" style={{ backgroundColor: accent }} />
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function OperationsModuleGrid() {
+  return (
+    <section id="operations" className="bg-white py-6 sm:py-7">
+      <div className={CONTAINER}>
+        <div className="grid gap-4 rounded-[18px] border border-slate-200 bg-white p-4 shadow-[0_6px_20px_rgba(16,42,67,0.055)] sm:grid-cols-[220px_1fr] sm:items-center sm:p-5">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#078D79]">Core operations</p>
+            <h2 className="mt-1 font-heading text-xl font-semibold tracking-[-0.03em] text-[#102A43]">The work behind every property.</h2>
+            <p className="mt-1 text-xs leading-5 text-slate-500">Connected workflows inside the secure portals.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+            {OPERATIONS_MODULES.map((item) => {
+              const Icon = item.icon;
+              return <div key={item.title} className="flex min-w-0 flex-col items-center justify-center rounded-xl bg-[#F6FAFC] px-2 py-3 text-center">
+                <Icon className="h-6 w-6 text-[#079B7F]" strokeWidth={2.1} />
+                <span className="mt-2 text-xs font-bold leading-4 text-[#102A43]">{item.title}</span>
+                <span className="mt-1 hidden text-[10px] leading-4 text-slate-500 xl:block">{item.detail}</span>
+              </div>;
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function OperationsHome() {
   const { data = DEFAULT_PUBLIC_SITE_CONFIG } = usePublicSiteConfig();
   const config = data ?? DEFAULT_PUBLIC_SITE_CONFIG;
-  const heroVisible = config.sections.find((section) => section.id === "hero")?.visible ?? true;
-  return <div className="bg-transparent overflow-x-clip">{heroVisible ? <Hero config={config}/> : null}<MobileQuickAccess portals={config.portals} searchVisible={config.rail.visible}/><div className={`${CONTAINER} flex min-w-0 flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_292px] lg:items-start xl:grid-cols-[minmax(0,1fr)_310px] lg:gap-6`}><main className="min-w-0 overflow-hidden"><MainContent config={config}/></main><Rail config={config}/></div></div>;
+  return (
+    <div className="min-h-screen bg-[#F4F8FC]">
+      <section id="overview" className="relative isolate overflow-hidden bg-[#071D32]">
+        {(() => {
+          const configuredHero = config.hero.slides.find((slide) => slide.enabled && (slide.image || slide.mobileImage));
+          const desktopImage = configuredHero?.image || ridgeviewEstateHero;
+          const mobileImage = configuredHero?.mobileImage || desktopImage;
+          return <picture className="absolute inset-0 block h-full w-full">
+            <source media="(max-width: 639px)" srcSet={mobileImage} />
+            <img src={desktopImage} alt={configuredHero?.imageAltText || "Ridgeview Estate, Nairobi — landscaped gated residential community"} fetchPriority="high" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.parentElement?.querySelector("source")?.removeAttribute("srcset"); event.currentTarget.src = ridgeviewEstateHero; }} className="h-full w-full object-cover object-center" />
+          </picture>;
+        })()}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#061B30] via-[#061B30]/95 to-[#061B30]/15" />
+        <div className={`${CONTAINER} relative grid min-h-[390px] items-center gap-7 py-10 sm:min-h-[430px] sm:py-12 lg:grid-cols-[1.05fr_.95fr] lg:gap-4`}>
+          <div className="max-w-[650px] text-white">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.17em] text-emerald-200 sm:text-xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> Property operations & financial management
+            </div>
+            <h1 className="mt-4 max-w-[630px] font-heading text-[clamp(2.1rem,4.2vw,3.65rem)] font-semibold leading-[1.04] tracking-[-0.045em] text-white">Manage your estate, properties, tenants and finances in <span className="text-emerald-300">one connected system.</span></h1>
+            <p className="mt-4 max-w-[550px] text-sm leading-6 text-slate-100/90 sm:text-base sm:leading-7">A secure property operations platform for estates, apartments, commercial buildings and mixed-use portfolios across Kenya.</p>
+            <p className="mt-3 text-xs font-semibold tracking-[0.08em] text-white/75">FEATURED ESTATE · RIDGEVIEW ESTATE, NAIROBI</p>
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <Button asChild className="h-11 rounded-xl bg-[#00D5AE] px-5 font-bold text-[#06283A] shadow-[0_8px_22px_rgba(0,213,174,0.2)] hover:bg-[#28E4C0]"><a href="#portals">Access your workspace <ArrowRight className="ml-2 h-4 w-4" /></a></Button>
+              <Button asChild variant="outline" className="h-11 rounded-xl border-white/55 bg-white/5 px-5 font-semibold text-white hover:bg-white/15 hover:text-white"><Link to={PUBLIC_ROUTES.pricing}>View plans</Link></Button>
+            </div>
+          </div>
+          <div className="relative mx-auto flex w-full max-w-[610px] items-center justify-center py-2 lg:min-h-[330px] lg:py-0">
+            {/* Purpose-built product presentation: real estate context with a detailed, non-live UI preview. */}
+            <div className="relative w-full max-w-[520px] rounded-[22px] border border-white/70 bg-[#DCE7EF] p-2.5 pb-3 shadow-[0_28px_75px_rgba(0,0,0,.38)] sm:p-3">
+              <div className="overflow-hidden rounded-[13px] border border-slate-300 bg-[#F7FAFC]">
+                <div className="flex h-8 items-center justify-between border-b border-slate-200 bg-white px-3">
+                  <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#F28B82]"/><span className="h-2 w-2 rounded-full bg-[#F6C66A]"/><span className="h-2 w-2 rounded-full bg-[#65BE91]"/></div>
+                  <span className="text-[8px] font-semibold tracking-[.16em] text-slate-500">CALQULUS · PROPERTY OPERATIONS</span>
+                  <span className="h-1.5 w-8 rounded-full bg-slate-200"/>
+                </div>
+                <div className="grid min-h-[205px] grid-cols-[82px_1fr] sm:grid-cols-[104px_1fr]">
+                  <aside className="bg-[#09243A] px-2 py-3 text-white">
+                    <div className="mb-4 flex items-center gap-1.5"><span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#00C7A5]"><Building2 className="h-3 w-3 text-[#06283A]"/></span><span className="text-[8px] font-extrabold tracking-wide">CALQULUS</span></div>
+                    {[[Home,"Overview"],[Building2,"Properties"],[Users,"Tenants"],[FileStack,"Leases"],[CreditCard,"Billing"],[Wrench,"Maintenance"]].map(([Icon,label],i)=>{const I=Icon as typeof Home;return <div key={String(label)} className={`mb-1 flex items-center gap-1.5 rounded-md px-1.5 py-1.5 ${i===0?"bg-[#0C8F7B]":"text-slate-300"}`}><I className="h-2.5 w-2.5 shrink-0"/><span className="truncate text-[7px] font-medium">{String(label)}</span></div>;})}
+                  </aside>
+                  <div className="min-w-0 p-3 sm:p-4">
+                    <div className="flex items-start justify-between gap-2"><div><p className="text-[7px] font-bold uppercase tracking-[.16em] text-[#078D79]">Portfolio workspace</p><p className="mt-1 text-[13px] font-bold tracking-tight text-[#102A43] sm:text-[15px]">Estate overview</p><p className="text-[8px] text-slate-500">Properties, people and financial activity</p></div><span className="rounded-md border border-[#B8DCD3] bg-[#EFFAF6] px-2 py-1 text-[7px] font-semibold text-[#087B68]">Operations desk</span></div>
+                    <div className="mt-3 grid grid-cols-3 gap-1.5">
+                      {[{icon:Building2,label:"Properties"},{icon:Users,label:"Tenancies"},{icon:CreditCard,label:"Collections"}].map(({icon:Icon,label})=><div key={label} className="rounded-lg border border-slate-200 bg-white px-1.5 py-2"><Icon className="h-3.5 w-3.5 text-[#079B7F]"/><p className="mt-1 text-[8px] font-semibold text-[#102A43]">{label}</p><div className="mt-1 h-1 w-full rounded-full bg-slate-100"><div className="h-1 w-2/3 rounded-full bg-[#69CDB7]"/></div></div>)}
+                    </div>
+                    <div className="mt-2.5 grid grid-cols-[1.25fr_.75fr] gap-2">
+                      <div className="rounded-lg border border-slate-200 bg-white p-2"><div className="flex items-center justify-between"><span className="text-[8px] font-bold text-[#102A43]">Portfolio activity</span><span className="text-[7px] text-slate-400">Overview</span></div><div className="mt-2 flex h-[54px] items-end gap-1 border-b border-slate-100 px-1">{[34,48,41,61,52,76,67,88,72,96,80,100].map((h,i)=><span key={i} className="flex-1 rounded-t-[2px] bg-gradient-to-t from-[#079B7F] to-[#6AD9C0]" style={{height:`${h}%`}}/>)}</div><div className="mt-1 flex justify-between text-[6px] text-slate-400"><span>Portfolio activity</span><span>Product interface</span></div></div>
+                      <div className="rounded-lg border border-slate-200 bg-white p-2"><div className="flex items-center justify-between"><span className="text-[8px] font-bold text-[#102A43]">Work queue</span><span className="text-[6px] font-semibold text-slate-400">TODAY</span></div>{[{label:"Lease renewal",state:"Review",tone:"bg-amber-400"},{label:"Payment allocation",state:"Ready",tone:"bg-emerald-500"},{label:"Maintenance request",state:"Open",tone:"bg-sky-500"}].map((task)=><div key={task.label} className="mt-2 flex min-w-0 items-center gap-1.5"><span className={`h-1.5 w-1.5 shrink-0 rounded-full ${task.tone}`}/><span className="min-w-0 flex-1 truncate text-[7px] text-slate-600">{task.label}</span><span className="shrink-0 rounded bg-slate-100 px-1 py-0.5 text-[6px] font-semibold text-slate-500">{task.state}</span></div>)}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="mx-auto mt-0 h-2 w-[28%] rounded-b-xl bg-gradient-to-b from-[#AEBCC8] to-[#65798A]"/>
+              <div className="mx-auto h-1 w-[42%] rounded-b-full bg-[#8295A4]"/>
+            </div>
+            <div className="absolute -bottom-1 right-1 z-20 w-[92px] rounded-[19px] border-[4px] border-[#0A2338] bg-[#F8FBFD] p-1.5 shadow-[0_18px_38px_rgba(0,0,0,.4)] sm:right-0 sm:w-[108px] lg:-right-1 lg:bottom-0">
+              <div className="mx-auto mb-1 h-1 w-7 rounded-full bg-slate-300"/><div className="rounded-[12px] bg-white p-2"><div className="flex items-center gap-1"><span className="flex h-4 w-4 items-center justify-center rounded bg-[#00C7A5]"><Home className="h-2.5 w-2.5 text-[#06283A]"/></span><span className="text-[6px] font-extrabold text-[#102A43]">CALQULUS</span></div><p className="mt-2 text-[8px] font-bold text-[#102A43]">My workspace</p><p className="text-[6px] text-slate-500">On the move</p>{[[Building2,"Properties"],[CreditCard,"Payments"],[Wrench,"Requests"],[FileStack,"Statements"]].map(([Icon,label])=>{const I=Icon as typeof Home;return <div key={String(label)} className="mt-1.5 flex items-center gap-1 rounded-md bg-slate-50 px-1.5 py-1"><I className="h-2.5 w-2.5 text-[#079B7F]"/><span className="text-[6px] font-semibold text-slate-600">{String(label)}</span></div>;})}</div><div className="mx-auto mt-1 h-1 w-5 rounded-full bg-slate-300"/>
+            </div>
+          </div>
+        </div>
+      </section>
+      <OperationsPortalGrid items={config.portals} />
+      <OperationsModuleGrid />
+      <section className="border-y border-emerald-100 bg-[#E9FAF5] py-4">
+        <div className={`${CONTAINER} grid grid-cols-2 gap-3 sm:grid-cols-4`}>
+          {[
+            { icon: ShieldCheck, title: "Role-based access", copy: "Permissions scoped by workspace" },
+            { icon: Cloud, title: "Built to scale", copy: "From one property to portfolios" },
+            { icon: FileStack, title: "Operationally connected", copy: "Property, people and finance" },
+            { icon: ClipboardList, title: "Traceable activity", copy: "Records across core workflows" },
+          ].map((item) => { const Icon = item.icon; return <div key={item.title} className="flex items-center gap-2.5"><Icon className="h-6 w-6 shrink-0 text-[#078D67]"/><div><p className="text-xs font-bold text-[#102A43]">{item.title}</p><p className="mt-0.5 text-[10px] leading-4 text-slate-600">{item.copy}</p></div></div>; })}
+        </div>
+      </section>
+      <section className="bg-[#071D32] py-4 text-white">
+        <div className={`${CONTAINER} flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between`}>
+          <div><p className="font-heading text-sm font-bold">CALQULUS PMS</p><p className="text-[11px] text-slate-300">Property operations for estates, apartments, commercial and mixed-use portfolios across Kenya.</p></div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-200"><Link to={PUBLIC_ROUTES.pricing} className="hover:text-emerald-300">Plans</Link><a href="mailto:enterprise@calqulusrms.com" className="hover:text-emerald-300">Support</a><Link to={PUBLIC_ROUTES.legalPrivacy} className="hover:text-emerald-300">Privacy</Link><Link to={PUBLIC_ROUTES.legalTerms} className="hover:text-emerald-300">Terms</Link></div>
+        </div>
+      </section>
+    </div>
+  );
 }
+
+function HomeView() { return <OperationsHome/>; }
 
 function PricingView() { const { data: tiers = [] } = usePublicTiers(); return <section className={`${CONTAINER} py-10 sm:py-12`}><div className="mb-6 max-w-2xl"><p className={EYEBROW}>Pricing</p><h1 className="mt-1 text-balance font-heading text-3xl font-semibold tracking-tight text-navy-deep sm:text-4xl">Simple pricing for property operations.</h1><p className="mt-1 text-sm leading-6 text-muted-foreground">Published rates in Kenyan shillings, with custom options for larger portfolios.</p></div><PublicPricing tiers={tiers}/></section>; }
 

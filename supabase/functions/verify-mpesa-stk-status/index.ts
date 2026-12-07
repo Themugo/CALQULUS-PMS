@@ -92,7 +92,7 @@ serve(async (req) => {
     const canView =
       isLinkedPayer ||
       callerRole === 'webhost' ||
-      (callerRole === 'tenant' && roleRow?.tenant_id === transaction.tenant_id) ||
+      (callerRole === 'tenant' && !!roleRow?.tenant_id && roleRow.tenant_id === transaction.tenant_id) ||
       transaction.manager_id === user.id ||
       (callerRole === 'submanager' && submanagerRow?.manager_id === transaction.manager_id);
 

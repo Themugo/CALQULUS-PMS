@@ -93,6 +93,19 @@ describe("landlord dashboard redesign invariants", () => {
     }
   });
 
+  it("provides an owner portfolio snapshot and dedicated attention panel", () => {
+    expect(dashboard).toContain('aria-label="Portfolio snapshot"');
+    expect(dashboard).toContain('aria-label="Needs your attention"');
+    expect(dashboard).toContain("You're all caught up");
+  });
+
+  it("provides quick links only to existing landlord-authorised destinations", () => {
+    for (const route of ["LANDLORD_ROUTES.statements", "LANDLORD_ROUTES.portfolio", "LANDLORD_ROUTES.maintenance", "LANDLORD_ROUTES.documents", "LANDLORD_ROUTES.management"]) {
+      expect(dashboard).toContain(route);
+    }
+    expect(dashboard).toContain('aria-label="Quick actions"');
+  });
+
   it("keeps money figures neutral — no success-green paint", () => {
     expect(dashboard).not.toContain("text-success");
     expect(dashboard).not.toContain("CALQULUS_COLOR.success");

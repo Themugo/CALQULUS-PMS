@@ -183,18 +183,15 @@ serve(
       // unit/property/manager columns; fall back to them instead of refusing a payable bill.
       let managerId = lease?.properties?.manager_id ?? (invoice as { manager_id?: string | null }).manager_id ?? null;
       let unitNumber = lease?.units?.unit_number ?? null;
-      let propertyName = lease?.properties?.name ?? null;
-      if ((!managerId || !propertyName) && propertyId) {
-        const { data: propRow } = await ctx.supabase.from("properties").select("manager_id, name").eq("id", propertyId).maybeSingle();
+      if (!managerId && propertyId) {
+        const { data: propRow } = await ctx.supabase.from("properties").select("manager_id").eq("id", propertyId).maybeSingle();
         managerId = managerId ?? (propRow as { manager_id?: string | null } | null)?.manager_id ?? null;
-        propertyName = propertyName ?? (propRow as { name?: string | null } | null)?.name ?? null;
       }
       if (!unitNumber && unitId) {
         const { data: unitRow } = await ctx.supabase.from("units").select("unit_number").eq("id", unitId).maybeSingle();
         unitNumber = (unitRow as { unit_number?: string | null } | null)?.unit_number ?? null;
       }
       unitNumber = unitNumber ?? "N/A";
-      propertyName = propertyName ?? "Property";
 
       if (!managerId) {
         throw errorResponse(

@@ -1,0 +1,50 @@
+[
+ {
+  "file": "20260811000003_auth_privileged_action_hardening.sql",
+  "existed_before_32a4caa": true,
+  "manifest_hash_matched_file_before_32a4caa": "20260811000003_auth_privileged_action_hardening.sql",
+  "same_as_pre_32a4caa": false
+ },
+ {
+  "file": "20260902000005_atomic_invoice_creation_v2.sql",
+  "existed_before_32a4caa": false,
+  "manifest_hash_matched_file_before_32a4caa": null,
+  "same_as_pre_32a4caa": null
+ },
+ {
+  "file": "20260903000031_phase47_48_tenant_portal_lease_convergence.sql",
+  "existed_before_32a4caa": false,
+  "manifest_hash_matched_file_before_32a4caa": null,
+  "same_as_pre_32a4caa": null
+ },
+ {
+  "file": "20260903000037_phase55_landlord_portal_atomic.sql",
+  "existed_before_32a4caa": false,
+  "manifest_hash_matched_file_before_32a4caa": null,
+  "same_as_pre_32a4caa": null
+ },
+ {
+  "file": "20260903000041_phase70_71_platform_admin_tier_atomic.sql",
+  "existed_before_32a4caa": false,
+  "manifest_hash_matched_file_before_32a4caa": null,
+  "same_as_pre_32a4caa": null
+ },
+ {
+  "file": "20260903000066_phase83_residual_mutations_atomic.sql",
+  "existed_before_32a4caa": false,
+  "manifest_hash_matched_file_before_32a4caa": null,
+  "same_as_pre_32a4caa": null
+ },
+ {
+  "file": "20260903000067_phase84_residual_mutation_convergence.sql",
+  "existed_before_32a4caa": false,
+  "manifest_hash_matched_file_before_32a4caa": null,
+  "same_as_pre_32a4caa": null
+ },
+ {
+  "file": "20260903000070_phase88_privileged_execution_hardening.sql",
+  "existed_before_32a4caa": false,
+  "manifest_hash_matched_file_before_32a4caa": null,
+  "same_as_pre_32a4caa": null
+ }
+]

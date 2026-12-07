@@ -8,7 +8,7 @@ import { serve } from "std/http/server.ts";
 import { getCorsHeaders, preflightResponse } from "../_shared/cors.ts";
 import Stripe from "stripe/stripe@18.5.0";
 import { createClient } from "supabase/supabase-js@2";
-import { requireEnv } from "../_shared/env.ts";
+import { requireEnv, getEnv } from "../_shared/env.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
 import { checkApiVersion, withApiVersion, CURRENT_API_VERSION } from "../_shared/apiVersion.ts";
 
@@ -99,6 +99,19 @@ serve(async (req) => {
       { status: 403, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } });
   }
 
+  // Managers may only open a session for their own invoices; webhost (tenant firewall),
+  // sub-managers and any other role may not pay on a tenant's behalf here.
+  if (callerRole !== "tenant" && !((callerRole === "manager" || callerRole === "agency") && invoice.manager_id === caller.id)) {
+    return new Response(JSON.stringify({ error: "Forbidden: you cannot pay this invoice" }),
+      { status: 403, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } });
+  }
+
+  // Only invoices that are actually collectable.
+  if (!["pending", "partially_paid", "overdue", "failed"].includes(String(invoice.status))) {
+    return new Response(JSON.stringify({ error: `Invoice is ${invoice.status} and cannot be paid online` }),
+      { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } });
+  }
+
   if (invoice.status === "paid") {
     return new Response(JSON.stringify({ error: "Invoice is already paid" }),
       { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } });
@@ -142,7 +155,10 @@ serve(async (req) => {
   const customers = await stripe.customers.list({ email: customerEmail, limit: 1 });
   const customerId = customers.data.length > 0 ? customers.data[0].id : undefined;
 
-  const origin = req.headers.get("origin") || "https://www.calqulus.site";
+  // Return URLs must not come from a caller-controlled header: allow only our own origins.
+  const SITE = (getEnv("SITE_URL", "https://www.calqulus.site") || "https://www.calqulus.site").replace(/\/$/, "");
+  const reqOrigin = req.headers.get("origin") ?? "";
+  const origin = reqOrigin === SITE || /^http:\/\/localhost:\d+$/.test(reqOrigin) ? reqOrigin : SITE;
   const reference = `STRIPE-INV-${crypto.randomUUID()}`;
 
   const session = await stripe.checkout.sessions.create({

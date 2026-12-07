@@ -5,6 +5,7 @@ import { createClient } from "supabase/supabase-js@2";
 
 import { requireEnv, getEnv } from "../_shared/env.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rateLimit.ts";
+import { clientIpFromHeaders } from "../_shared/callbackIp.ts";
 import { sha256Hex } from "../_shared/tokens.ts";
 const RESEND_API_KEY = getEnv("RESEND_API_KEY");
 
@@ -294,6 +295,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
           JSON.stringify({ error: "userId is required when claiming an invitation" }),
           { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
         );
+      }
+      // Unauthenticated path: throttle per client IP (token guessing / signup abuse).
+      const ip = clientIpFromHeaders(req.headers) ?? "unknown";
+      if (!(await checkRateLimit(supabaseClient, `ip:${ip}`, "create-tenant-account-invitee", 20, { failClosed: true }))) {
+        return rateLimitResponse(req);
       }
     } else {
       const { data: { user: caller }, error: authError } = await supabaseClient.auth.getUser();

@@ -25,6 +25,7 @@ import { getCorsHeaders, preflightResponse } from "../_shared/cors.ts";
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "../_shared/rateLimit.ts";
 import { createClient } from "supabase/supabase-js@2";
 import { getEnv } from "../_shared/env.ts";
+import { normalizeKenyanMsisdn } from "../_shared/mpesaPhone.ts";
 import { chargePaystackMpesa } from "../_shared/paystackMobileMoney.ts";
 
 const logStep = (step: string, details?: unknown) => {
@@ -109,8 +110,21 @@ serve(async (req) => {
       throw new Error(`Amount mismatch: expected KES ${Math.round(Number(balance))}, received KES ${Math.round(amount)}`);
     }
 
-    let formattedPhone = phoneNumber.replace(/\s+/g, "").replace(/^(\+?254|0)/, "254");
-    if (!formattedPhone.startsWith("254")) formattedPhone = "254" + formattedPhone;
+    const formattedPhone = normalizeKenyanMsisdn(phoneNumber);
+    if (!formattedPhone) throw new Error("Enter a valid Kenyan mobile number (e.g. 0712345678)");
+
+    // One live prompt per invoice: repeat clicks must not stack charges.
+    const inflightSince = new Date(Date.now() - 3 * 60 * 1000).toISOString();
+    const { data: inflight } = await supabaseAdmin
+      .from("payment_transactions")
+      .select("id")
+      .eq("invoice_id", invoice.id)
+      .in("status", ["pending", "initiating"])
+      .gte("initiated_at", inflightSince)
+      .limit(1);
+    if (inflight?.length) {
+      throw new Error("A payment prompt for this invoice is already in progress. Complete it on your phone or wait a few minutes.");
+    }
 
     // Create the pending reconciliation record BEFORE contacting Paystack —
     // money must never be requested unless we already have a durable record

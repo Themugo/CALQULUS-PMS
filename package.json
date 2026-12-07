@@ -120,7 +120,10 @@
     "mobile:sync": "npm run build && npx cap sync",
     "mobile:android": "npm run build && npx cap sync android && npx cap open android",
     "mobile:ios": "npm run build && npx cap sync ios && npx cap open ios",
-    "mobile:init": "npm run build && npx cap add android && npx cap add ios && npx cap sync"
+    "mobile:init": "npm run build && npx cap add android && npx cap add ios && npx cap sync",
+    "phase3:portal-check": "node scripts/phase-3-portal-experience-check.mjs",
+    "phase4:workflow-check": "node scripts/phase-4-cross-portal-certification.mjs",
+    "audit:phase4": "npm run phase4:workflow-check && npm run audit:property-tenancy-operations && npm run audit:financial-billing-operations && npm run audit:billing-due-payment-routing && npm run audit:cross-role && npm run brand:doctor && npm run phase3:portal-check"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.0",
@@ -219,6 +222,7 @@
   "author": "CALQULUS PMS",
   "license": "UNLICENSED",
   "engines": {
-    "node": ">=20.0.0"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0",
+    "npm": ">=10.0.0"
   }
 }

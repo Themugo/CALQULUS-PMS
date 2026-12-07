@@ -136,8 +136,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
           callerProfile.email.toLowerCase() === String(request.tenant_email).toLowerCase()) {
         authorized = true;
       }
+      const callerIsRequestTenant = authorized;
       if (!authorized && request.manager_id) {
         authorized = await callerRelatesToManager(supabaseAdmin, gate.userId, request.manager_id);
+      }
+      // A tenant may only announce a NEW request (never forge status/assignee updates), and at
+      // most a few times per request.
+      if (authorized && callerIsRequestTenant) {
+        if (type !== "created") {
+          return new Response(JSON.stringify({ error: "Forbidden" }),
+            { status: 403, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } });
+        }
+        const perRequestOk = await checkRateLimit(supabaseAdmin, `${gate.userId}:${requestId}`, "send-maintenance-notification-created", 3, { failClosed: true });
+        if (!perRequestOk) return rateLimitResponse(req);
       }
       if (!authorized) {
         console.error("Forbidden: caller has no relationship to maintenance request", { callerUserId: gate.userId, requestId });

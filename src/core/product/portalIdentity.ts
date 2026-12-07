@@ -1,6 +1,7 @@
 import type { PortalId } from "./portals";
 import { CALQULUS_PORTAL_ACCENT } from "@/shared/theme/tokens";
 import { PROPERTY_IMAGES } from "@/features/marketing/propertyImages";
+import narobiEstateAgencyHero from "@/assets/marketing/narobi-estate-agency-hero.webp";
 
 export interface PortalIdentity {
   portalId: PortalId;
@@ -34,7 +35,7 @@ export const DEFAULT_PORTAL_IDENTITIES: Record<PortalId, PortalIdentity> = {
     shortName: "Agency",
     tagline: "Grow your agency. Manage every portfolio with confidence.",
     primaryHex: CALQULUS_PORTAL_ACCENT.agency.hex,
-    backgroundImageUrl: PROPERTY_IMAGES.office,
+    backgroundImageUrl: narobiEstateAgencyHero,
   },
   tenant: {
     portalId: "tenant",

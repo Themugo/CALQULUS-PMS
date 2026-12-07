@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-04T06:25:25.810Z",
+  "generatedAt": "2026-12-07T03:53:01.500Z",
   "status": "BLOCKED",
   "currentReleaseCommit": null,
   "expectedReleaseCommit": null,
@@ -8,6 +8,18 @@
   "artifactMismatches": [
     {
       "path": "package.json",
+      "reason": "hash-or-size-mismatch"
+    },
+    {
+      "path": "package-lock.json",
+      "reason": "hash-or-size-mismatch"
+    },
+    {
+      "path": "vite.config.ts",
+      "reason": "hash-or-size-mismatch"
+    },
+    {
+      "path": "supabase/config.toml",
       "reason": "hash-or-size-mismatch"
     }
   ],

@@ -135,7 +135,7 @@ Deno.serve(async (req: Request) => {
         created: false,
         pendingLandlordConsent: true,
         propertyCount: 0,
-        message: "If this landlord can be added, they will receive an email with next steps.",
+        message: "Nothing was linked. If this email belongs to an existing landlord, they are never linked automatically: ask them to accept an invitation from you instead.",
       });
     }
 

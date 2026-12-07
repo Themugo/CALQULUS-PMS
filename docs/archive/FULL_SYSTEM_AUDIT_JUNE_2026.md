@@ -188,9 +188,9 @@ The CALQULUS RMS system has undergone a comprehensive audit covering build integ
   - Can be applied when DB password is available
 
 ### Test Accounts Status
-- ✅ Manager: jimmythemugo@gmail.com / CALQULUS RMS@2026!
-- ✅ Tenant: kamauwamakena@gmail.com / CALQULUS RMS@2026!
-- ✅ Webhost: mugo.james27@gmail.com / CALQULUS RMS@2026!
+- ✅ Manager: <test-manager-account> / [redacted — stored in the team credential vault]
+- ✅ Tenant: <test-tenant-account> / [redacted — stored in the team credential vault]
+- ✅ Webhost: <test-webhost-account> / [redacted — stored in the team credential vault]
 - ✅ Demo accounts seeding scripts available (seed_demo_data.sql, seed_demo_data.ps1)
   - Scripts are comprehensive and ready to run
   - Requires auth.users to be created first via Supabase Dashboard

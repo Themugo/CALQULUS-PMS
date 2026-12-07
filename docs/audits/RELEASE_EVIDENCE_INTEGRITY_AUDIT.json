@@ -1,7 +1,23 @@
 {
-  "generatedAt": "2026-09-03T15:54:18.332Z",
-  "status": "PASS",
+  "generatedAt": "2026-12-06T17:03:33.720Z",
+  "status": "FAIL",
   "ledgerPresent": true,
-  "findings": [],
+  "findings": [
+    "Hash mismatch: LIVE_RELEASE_EVIDENCE.json",
+    "Byte-count mismatch: LIVE_RELEASE_EVIDENCE.json",
+    "Hash mismatch: SIGNED_RELEASE_MANIFEST.json",
+    "Byte-count mismatch: SIGNED_RELEASE_MANIFEST.json",
+    "Hash mismatch: RELEASE_ARTIFACT_PROVENANCE.json",
+    "Byte-count mismatch: RELEASE_ARTIFACT_PROVENANCE.json",
+    "Hash mismatch: DEPLOYMENT_DRIFT.json",
+    "Byte-count mismatch: DEPLOYMENT_DRIFT.json",
+    "Hash mismatch: ROLLBACK_READINESS.json",
+    "Hash mismatch: RELEASE_PROMOTION_LOCK.json",
+    "Byte-count mismatch: RELEASE_PROMOTION_LOCK.json",
+    "Hash mismatch: PRODUCTION_CHANGE_TRACE.json",
+    "Byte-count mismatch: PRODUCTION_CHANGE_TRACE.json",
+    "Hash mismatch: SECURITY_REGRESSION_MATRIX.json",
+    "Hash mismatch: CI_RELEASE_GATE.json"
+  ],
   "rule": "Any recorded evidence mutation is a release-blocking FAIL. Missing externally generated evidence remains EXTERNAL_REQUIRED."
 }

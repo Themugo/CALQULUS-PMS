@@ -285,3 +285,25 @@ verify_jwt = false
 
 [functions.send-landlord-invitation]
 verify_jwt = true
+
+# ── Explicit exposure declarations (remediation 2026-12-07) ─────────────────
+# Previously undeclared; deploy default was implicit. Every function directory
+# must now be declared (enforced by src/test/edgeFunctionConfigCoverage.test.ts).
+
+# Unauthenticated by design: invitees have no session yet. Protected in-function
+# by fail-closed IP rate limit, SHA-256 hashed single-use token, expiry check,
+# password policy and server-side role seeding with the service role.
+[functions.accept-admin-invitation]
+verify_jwt = false
+
+# Requires a signed-in platform admin; withMiddleware enforces role.
+[functions.send-admin-invitation]
+verify_jwt = true
+
+# Requires a signed-in approved agency user (auth.getUser on caller token).
+[functions.create-agency-landlord-account]
+verify_jwt = true
+
+# Requires a signed-in user; authorization via claim_notification_failure_retry_atomic RPC.
+[functions.retry-notification-failure]
+verify_jwt = true

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-03T15:47:19.509Z",
+  "generatedAt": "2026-12-06T17:03:30.520Z",
   "status": "PASS",
   "policyVersion": "1.0",
   "directDependencyCount": 89,
@@ -8,7 +8,7 @@
     {
       "name": "@capacitor/android",
       "spec": "^8.4.0",
-      "lockedVersion": "8.5.0",
+      "lockedVersion": "8.5.3",
       "majorPinned": false
     },
     {
@@ -20,7 +20,7 @@
     {
       "name": "@capacitor/cli",
       "spec": "^8.4.0",
-      "lockedVersion": "8.5.0",
+      "lockedVersion": "8.5.3",
       "majorPinned": false
     },
     {
@@ -38,7 +38,7 @@
     {
       "name": "@capacitor/ios",
       "spec": "^8.4.0",
-      "lockedVersion": "8.5.0",
+      "lockedVersion": "8.5.3",
       "majorPinned": false
     },
     {
@@ -272,7 +272,7 @@
     {
       "name": "dompurify",
       "spec": "^3.3.1",
-      "lockedVersion": "3.4.13",
+      "lockedVersion": "3.4.17",
       "majorPinned": false
     },
     {
@@ -457,8 +457,8 @@
     },
     {
       "name": "@vitest/coverage-v8",
-      "spec": "^4.1.8",
-      "lockedVersion": "4.1.10",
+      "spec": "^4.1.12",
+      "lockedVersion": "4.1.12",
       "majorPinned": false
     },
     {
@@ -506,7 +506,7 @@
     {
       "name": "postcss",
       "spec": "^8.5.6",
-      "lockedVersion": "8.5.26",
+      "lockedVersion": "8.5.31",
       "majorPinned": false
     },
     {
@@ -530,13 +530,13 @@
     {
       "name": "vite",
       "spec": "^8.0.15",
-      "lockedVersion": "8.2.1",
+      "lockedVersion": "8.3.5",
       "majorPinned": false
     },
     {
       "name": "vitest",
-      "spec": "^4.1.8",
-      "lockedVersion": "4.1.10",
+      "spec": "^4.1.12",
+      "lockedVersion": "4.1.12",
       "majorPinned": false
     }
   ],
