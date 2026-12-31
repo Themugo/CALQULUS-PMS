@@ -114,6 +114,19 @@
   --color-glow: var(--glow);
   --color-spark: var(--spark);
 
+  --color-public-navy: var(--public-navy);
+  --color-public-navy-700: var(--public-navy-700);
+  --color-public-navy-600: var(--public-navy-600);
+  --color-public-teal: var(--public-teal);
+  --color-public-teal-ink: var(--public-teal-ink);
+  --color-public-mint: var(--public-mint);
+  --color-public-porcelain: var(--public-porcelain);
+  --color-public-white: var(--public-white);
+  --color-public-ink: var(--public-ink);
+  --color-public-muted: var(--public-muted);
+  --color-public-line: var(--public-line);
+  --color-public-on-navy-soft: var(--public-on-navy-soft);
+
   --color-purple: var(--purple);
   --color-purple-foreground: var(--purple-foreground);
   --color-purple-bg: var(--purple-bg);
@@ -415,6 +428,23 @@
     --calqulus-platform: #7043B8;
     --calqulus-admin: #123B5D;
     --calqulus-amber: #C08A37;
+
+    /* ── Public marketing surface tokens ───────────────────────────────
+       Used only by the public homepage/header/footer. The authenticated
+       desk tokens above are untouched. Teal is graphics-only; small text
+       on light uses teal-ink to stay above 4.5:1. */
+    --public-navy: #081F30;
+    --public-navy-700: #12344A;
+    --public-navy-600: #1B4A63;
+    --public-teal: #008F83;
+    --public-teal-ink: #00665C;
+    --public-mint: #00C9A7;
+    --public-porcelain: #F4F7F8;
+    --public-white: #FFFFFF;
+    --public-ink: #0E2433;
+    --public-muted: #55697C;
+    --public-line: #E2EAEE;
+    --public-on-navy-soft: #C4D5E0;
 
     --calqulus-background: #F1F5F9;
     --calqulus-background-soft: #EAF2F8;
@@ -1224,5 +1254,79 @@
   /* Prevent iOS Safari from zooming focused form controls. */
   .mobile-app-surface :is(input, select, textarea) {
     font-size: 16px;
+  }
+}
+
+/* ── Public homepage hero photography ─────────────────────────────────
+   The estate photo sits on the right and is feathered into the navy
+   field; on phones it becomes a top band. Public surface only. */
+.public-hero-photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 24%;
+  z-index: 0;
+  overflow: hidden;
+}
+.public-hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+}
+.public-hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--public-navy) 0%, rgba(8, 31, 48, 0.9) 22%, rgba(8, 31, 48, 0.45) 46%, rgba(8, 31, 48, 0.12) 72%),
+    linear-gradient(0deg, rgba(8, 31, 48, 0.5) 0%, rgba(8, 31, 48, 0) 46%);
+}
+@media (min-width: 1024px) {
+  .public-hero-photo {
+    left: 38%;
+  }
+  .public-hero-photo::after {
+    background:
+      linear-gradient(90deg, var(--public-navy) 0%, rgba(8, 31, 48, 0.82) 10%, rgba(8, 31, 48, 0.2) 34%, rgba(8, 31, 48, 0) 60%),
+      linear-gradient(0deg, rgba(8, 31, 48, 0.5) 0%, rgba(8, 31, 48, 0) 42%);
+  }
+}
+.public-hero-band {
+  position: relative;
+  height: 208px;
+  overflow: hidden;
+}
+.public-hero-band img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+  transform: scale(1.34);
+  transform-origin: 10% 60%;
+}
+.public-hero-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 31, 48, 0.1) 0%, rgba(8, 31, 48, 0.2) 55%, var(--public-navy) 100%);
+}
+@media (min-width: 640px) {
+  .public-hero-photo {
+    display: block;
+  }
+  .public-hero-band {
+    display: none;
+  }
+}
+@media (max-width: 639px) {
+  .public-hero-photo {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-home-rise {
+    animation: none !important;
   }
 }

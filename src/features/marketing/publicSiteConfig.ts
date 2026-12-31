@@ -1,5 +1,6 @@
 import { PROPERTY_IMAGES } from "@/features/marketing/propertyImages";
 import ridgeviewEstateHero from "@/assets/marketing/ridgeview-estate-nairobi-hero.webp";
+import narobiEstateHero from "@/assets/marketing/narobi-estate-agency-hero.webp";
 import { PUBLIC_ROUTES } from "@/features/marketing/publicConfig";
 import { formatKes, type CommercialTier } from "@/shared/lib/commercialCatalog";
 
@@ -332,10 +333,10 @@ export const DEFAULT_PUBLIC_SITE_CONFIG: PublicSiteConfig = {
     { id: "institutions", title: "Institutions", description: "Schools, Hospitals, Organizations", image: PROPERTY_IMAGES.residential, icon: "landmark", href: "/discover/institutions", enabled: true },
   ],
   portals: [
-    { id: "agency", eyebrow: "AGENCY", title: "Agency Portal", description: "Coordinate landlord relationships, managed portfolios and agency operations.", image: ridgeviewEstateHero, imageAltText: "Landscaped Nairobi estate with managed residential properties", href: PUBLIC_ROUTES.agencyLogin, enabled: true },
-    { id: "manager", eyebrow: "PROPERTY MANAGER", title: "Property Manager Portal", description: "Manage buildings, units, tenants, leases, maintenance and daily operations.", image: PROPERTY_IMAGES.commercial, imageAltText: "Residential apartment block for property management operations", href: PUBLIC_ROUTES.managerSignIn, enabled: true },
-    { id: "landlord", eyebrow: "LANDLORD", title: "Landlord Portal", description: "Monitor property performance, rent collections, statements and payouts.", image: PROPERTY_IMAGES.office, imageAltText: "Nairobi city property viewed as a landlord investment asset", href: PUBLIC_ROUTES.landlordLogin, enabled: true },
-    { id: "tenant", eyebrow: "TENANT", title: "Tenant Portal", description: "View rent, statements, tenancy documents and service requests.", image: PROPERTY_IMAGES.residential, imageAltText: "Welcoming residential home and tenant living environment", href: PUBLIC_ROUTES.tenantLogin, enabled: true },
+    { id: "agency", eyebrow: "AGENCY", title: "Agency Portal", description: "Manage client portfolios, landlord relationships and agency operations.", image: narobiEstateHero, imageAltText: "Illustrative architectural image of a gated residential estate at dusk", href: PUBLIC_ROUTES.agencyLogin, enabled: true },
+    { id: "manager", eyebrow: "PROPERTY MANAGER", title: "Property Manager Portal", description: "Oversee properties, occupancy, tenants, leases and daily operations.", image: PROPERTY_IMAGES.commercial, imageAltText: "Apartment blocks viewed from the courtyard", href: PUBLIC_ROUTES.managerSignIn, enabled: true },
+    { id: "landlord", eyebrow: "LANDLORD", title: "Landlord Portal", description: "Monitor property performance, rent collections, statements and payouts.", image: PROPERTY_IMAGES.office, imageAltText: "Multi-storey commercial building", href: PUBLIC_ROUTES.landlordLogin, enabled: true },
+    { id: "tenant", eyebrow: "TENANT", title: "Tenant Portal", description: "Access rent information, statements, tenancy documents and service requests.", image: PROPERTY_IMAGES.residential, imageAltText: "Residential apartment courtyard", href: PUBLIC_ROUTES.tenantLogin, enabled: true },
   ],
   why: {
     eyebrow: "WHY CHOOSE CALQULUS?",

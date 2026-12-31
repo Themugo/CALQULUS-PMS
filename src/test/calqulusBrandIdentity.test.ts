@@ -26,8 +26,8 @@ describe("CALQULUS brand identity", () => {
     expect(mark).not.toContain('<rect width="256"');
     expect(logo).toContain("CALQULUS");
     expect(logo).toContain("PROPERTY MANAGEMENT SYSTEM");
-    expect(header).toContain("var(--calqulus-navy-900)");
-    expect(footer).toContain("var(--calqulus-navy-900)");
+    expect(header).toContain("var(--public-navy)");
+    expect(footer).toContain("var(--public-navy)");
     expect(header).toContain("config.brand.logoUrl");
     expect(footer).toContain("config.brand.logoUrl");
   });

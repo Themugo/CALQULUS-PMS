@@ -29,24 +29,28 @@ function renderAt(path: string) {
 }
 
 describe("PublicLandingPage", () => {
-  it("renders the operational access desk hierarchy with a single h1", () => {
+  it("renders the approved homepage headline as a single h1", () => {
     renderAt("/");
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings).toHaveLength(1);
-    expect(headings[0]).toHaveTextContent(/manage your estate, properties, tenants and finances/i);
-    expect(screen.getByText(/ridgeview estate, nairobi/i)).toBeInTheDocument();
+    expect(headings[0]).toHaveTextContent(/every property/i);
+    expect(headings[0]).toHaveTextContent(/every operation/i);
+    expect(headings[0]).toHaveTextContent(/one connected system/i);
+    expect(screen.queryByText(/ridgeview estate/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/featured estate/i)).not.toBeInTheDocument();
   });
 
-  it("shows a finished product preview rather than empty device placeholders", () => {
+  it("shows a labelled product preview grounded in real workspace navigation", () => {
     renderAt("/");
-    expect(screen.getByText("Estate overview")).toBeInTheDocument();
-    expect(screen.getByText("Portfolio activity")).toBeInTheDocument();
+    expect(screen.getByText("Operations overview")).toBeInTheDocument();
     expect(screen.getByText("Work queue")).toBeInTheDocument();
-    expect(screen.getByText("My workspace")).toBeInTheDocument();
-    expect(screen.queryByText("Illustrative interface")).not.toBeInTheDocument();
+    expect(screen.getByText("Tenant workspace")).toBeInTheDocument();
+    expect(screen.getByText("Illustrative product view — sample data")).toBeInTheDocument();
+    expect(screen.queryByText("Portfolio activity")).not.toBeInTheDocument();
+    expect(screen.queryByText("Estate overview")).not.toBeInTheDocument();
   });
 
-  it("uses the approved distinct portal identities on the public workspace cards", () => {
+  it("keeps the approved portal identities in the role icon only", () => {
     renderAt("/");
     const expected = [
       ["Agency sign in", "rgb(16, 45, 77)"],
@@ -57,17 +61,17 @@ describe("PublicLandingPage", () => {
     for (const [name, color] of expected) {
       const card = screen.getByRole("link", { name });
       expect(card).toBeInTheDocument();
-      expect(card.querySelector("span[style]")).toHaveStyle({ backgroundColor: color });
+      expect(card.querySelector("span[style]")).toHaveStyle({ color });
+      expect(card.querySelectorAll("h3")).toHaveLength(1);
     }
     expect(screen.queryByRole("link", { name: /platform admin sign in/i })).not.toBeInTheDocument();
   });
-
 
   it("renders admin-managed hero and portal imagery and descriptions", () => {
     const config = structuredClone(DEFAULT_PUBLIC_SITE_CONFIG);
     config.hero.slides[0].image = "https://cdn.example.test/ridgeview-hero.webp";
     config.hero.slides[0].mobileImage = "https://cdn.example.test/ridgeview-mobile.webp";
-    config.hero.slides[0].imageAltText = "Ridgeview Estate Nairobi aerial view";
+    config.hero.slides[0].imageAltText = "Managed estate aerial view";
     const agency = config.portals.find((item) => item.id === "agency")!;
     agency.image = "https://cdn.example.test/agency-estate.webp";
     agency.imageAltText = "Landscaped Nairobi estate managed by an agency";
@@ -76,7 +80,7 @@ describe("PublicLandingPage", () => {
 
     renderAt("/");
 
-    expect(screen.getByAltText("Ridgeview Estate Nairobi aerial view")).toHaveAttribute(
+    expect(screen.getByAltText("Managed estate aerial view")).toHaveAttribute(
       "src",
       "https://cdn.example.test/ridgeview-hero.webp",
     );
@@ -107,7 +111,11 @@ describe("PublicLandingPage", () => {
     expect(screen.getByRole("link", { name: /property manager sign in/i })).toHaveAttribute("href", PUBLIC_ROUTES.managerSignIn);
     expect(screen.getByRole("link", { name: /landlord sign in/i })).toHaveAttribute("href", PUBLIC_ROUTES.landlordLogin);
     expect(screen.getByRole("link", { name: /tenant sign in/i })).toHaveAttribute("href", PUBLIC_ROUTES.tenantLogin);
-    expect(screen.getByRole("link", { name: /request access/i })).toHaveAttribute("href", PUBLIC_ROUTES.portalAccessSignUp);
+    const header = screen.getByRole("banner");
+    expect(within(header).getByRole("link", { name: /request access/i })).toHaveAttribute(
+      "href",
+      PUBLIC_ROUTES.portalAccessSignUp,
+    );
   });
 
   it("uses only working primary navigation in a compact order", () => {
@@ -127,6 +135,12 @@ describe("PublicLandingPage", () => {
     );
   });
 
+  it("marks the active navigation item for route and hash destinations", () => {
+    renderAt("/#portals");
+    const primary = screen.getByRole("navigation", { name: "Primary" });
+    expect(within(primary).getByRole("link", { name: "Workspaces" })).toHaveAttribute("aria-current", "page");
+    expect(within(primary).getByRole("link", { name: "Overview" })).not.toHaveAttribute("aria-current");
+  });
 
   it("keeps the pricing route reachable and free of fabricated prices on the homepage", () => {
     renderAt("/");
@@ -143,10 +157,23 @@ describe("PublicLandingPage", () => {
     expect(screen.getAllByText(/\/ property \/ month/i).length).toBeGreaterThan(0);
   });
 
-  it("renders operational work areas without fabricated live metrics", () => {
+  it("renders the core operations index with one footer and no trust band", () => {
     renderAt("/");
-    expect(screen.getByRole("heading", { name: /the work behind every property/i })).toBeInTheDocument();
-    expect(screen.getByText(/role-based access/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /everything behind a well-managed property/i })).toBeInTheDocument();
+    for (const title of [
+      /properties & units/i,
+      /tenants & leases/i,
+      /billing & payments/i,
+      /maintenance & service/i,
+      /payouts & approvals/i,
+      /reports & audit trail/i,
+    ]) {
+      expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+    }
+    expect(screen.getByText(/agency and landlord accounts are created by invitation/i)).toBeInTheDocument();
+    expect(screen.getAllByRole("contentinfo")).toHaveLength(1);
+    expect(screen.queryByText(/role-based access/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/built to scale/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /browse published listings/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /property search/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/all systems operational/i)).not.toBeInTheDocument();
@@ -174,6 +201,4 @@ describe("PublicLandingPage", () => {
     expect(screen.queryByText(/PCI/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /linkedin|facebook|instagram/i })).not.toBeInTheDocument();
   });
-
-
 });

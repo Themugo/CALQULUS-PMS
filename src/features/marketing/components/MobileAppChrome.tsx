@@ -3,41 +3,51 @@ import { Building2, Home, LogIn, Search, Settings2, Tag, TrendingUp, Users, Buil
 import type { LucideIcon } from "lucide-react";
 import { usePortalIdentity } from "@/core/product/PortalIdentityProvider";
 import { PUBLIC_ROUTES } from "@/features/marketing/publicConfig";
+import { useLocationHash } from "@/features/marketing/hooks/useLocationHash";
 import type { PublicSiteConfig } from "@/features/marketing/publicSiteConfig";
 import { CALQULUS_PORTAL_ACCENT } from "@/shared/theme/tokens";
 
-const TAB_FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-inset";
+const TAB_FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--public-teal)] focus-visible:ring-inset";
 
-interface Tab { id: string; label: string; href: string; icon: LucideIcon; match: (path: string) => boolean }
+interface Tab { id: "home" | "portals" | "pricing" | "signin" | "request"; label: string; href: string; icon: LucideIcon }
 
 const TABS: Tab[] = [
-  { id: "home", label: "Home", href: PUBLIC_ROUTES.home, icon: Home, match: (p) => p === "/" },
-  { id: "portals", label: "Workspaces", href: "/#portals", icon: LayoutGrid, match: () => false },
-  { id: "pricing", label: "Plans", href: PUBLIC_ROUTES.pricing, icon: Tag, match: (p) => p === PUBLIC_ROUTES.pricing },
-  { id: "signin", label: "Sign in", href: PUBLIC_ROUTES.portalAccessSignIn, icon: LogIn, match: () => false },
-  { id: "request", label: "Request", href: PUBLIC_ROUTES.portalAccessSignUp, icon: Users, match: () => false },
+  { id: "home", label: "Home", href: PUBLIC_ROUTES.home, icon: Home },
+  { id: "portals", label: "Workspaces", href: "/#portals", icon: LayoutGrid },
+  { id: "pricing", label: "Plans", href: PUBLIC_ROUTES.pricing, icon: Tag },
+  { id: "signin", label: "Sign in", href: PUBLIC_ROUTES.portalAccessSignIn, icon: LogIn },
+  { id: "request", label: "Request", href: PUBLIC_ROUTES.portalAccessSignUp, icon: Users },
 ];
 
 /** App-style bottom tab bar for phones. Hidden from `lg` up, where the header nav takes over. */
 export function MobileTabBar() {
   const { pathname } = useLocation();
+  const hash = useLocationHash();
+  const workspacesActive = pathname === PUBLIC_ROUTES.home && hash === "#portals";
   return (
     <nav
       aria-label="App navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(10,37,64,0.08)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--public-line)] bg-[var(--public-white)]/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(8,31,48,0.08)] backdrop-blur lg:hidden"
     >
       <ul className="mx-auto grid max-w-xl grid-cols-5">
         {TABS.map((tab) => {
-          const active = tab.match(pathname);
+          const active =
+            tab.id === "home"
+              ? pathname === PUBLIC_ROUTES.home && !workspacesActive
+              : tab.id === "portals"
+                ? workspacesActive
+                : tab.id === "pricing"
+                  ? pathname === PUBLIC_ROUTES.pricing
+                  : false;
           const Icon = tab.icon;
           return (
             <li key={tab.id}>
               <Link
                 to={tab.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium transition-colors active:bg-muted ${TAB_FOCUS} ${active ? "text-primary" : "text-muted-foreground"}`}
+                className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium transition-colors active:bg-[var(--public-porcelain)] ${TAB_FOCUS} ${active ? "text-[var(--public-navy)]" : "text-[var(--public-muted)]"}`}
               >
-                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${active ? "bg-primary/12" : ""}`}>
+                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${active ? "bg-[var(--public-teal)]/12" : ""}`}>
                   <Icon className="h-[22px] w-[22px]" strokeWidth={active ? 2.4 : 1.9} aria-hidden />
                 </span>
                 {tab.label}
