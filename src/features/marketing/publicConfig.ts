@@ -31,6 +31,14 @@ export const PUBLIC_ROUTES = {
   webhostLogin: "/webhost/login",
 } as const;
 
+/**
+ * Base path that hosts the public home view. Production serves it at "/";
+ * open-access dev mode serves it at /landing because "/" is the manager desk.
+ */
+export function publicHomeHref(pathname: string): string {
+  return pathname === "/landing" || pathname === "/welcome" ? pathname : PUBLIC_ROUTES.home;
+}
+
 
 /** Homepage hero copy — single source of truth. Approved message hierarchy. */
 export const HERO_CONTENT = {

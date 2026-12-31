@@ -52,7 +52,7 @@ const PRESET_ACCOUNTS: AccountPreset[] = DEV_PRESET_ACCOUNTS.map((preset) => ({
 }));
 
 const DIRECT_LINKS = [
-  { label: 'Landing Page', path: '/', icon: Globe2 },
+  { label: 'Landing Page', path: '/landing', icon: Globe2 },
   { label: 'Manager Overview', path: '/', icon: Building2 },
   { label: 'Water Billing', path: '/water-billing', icon: Droplet },
   { label: 'Tenant Invites', path: '/invites', icon: Mail },
@@ -231,7 +231,7 @@ export function DevPortalSwitcher() {
                 const isActive = location.pathname === link.path;
                 return (
                   <button
-                    key={link.path}
+                    key={link.label}
                     onClick={() => handleNavigate(link.path)}
                     className={`flex items-center gap-1.5 p-1.5 rounded-lg border text-[11px] text-left transition-all ${
                       isActive

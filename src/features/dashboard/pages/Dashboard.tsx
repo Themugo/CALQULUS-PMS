@@ -137,7 +137,7 @@ const Dashboard = () => {
     staleTime: STALE_TIMES.profile,
   });
 
-  const userName = profile?.full_name?.split(" ")[0] || "there";
+  const userName = profile?.full_name?.trim().split(/\s+/)[0] ?? "";
   const [searchParams, setSearchParams] = useSearchParams();
   const deskTabs = [
     { id: "overview" as const, label: "Command center", hint: "Today's priorities" },
@@ -249,7 +249,12 @@ const Dashboard = () => {
               CALQULUS · Management command center
             </p>
             <h1 className="font-heading text-2xl font-semibold tracking-[-0.025em] text-white sm:text-[2rem]">
-              {getGreeting()}, <span className="capitalize">{userName}</span>
+              {getGreeting()}
+              {userName ? (
+                <>
+                  , <span className="capitalize">{userName}</span>
+                </>
+              ) : null}
             </h1>
             <p className="mt-1 text-sm text-slate-100/85">
               {isEmptyPortfolio

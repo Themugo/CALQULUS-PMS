@@ -1,5 +1,6 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { BrandMark } from "@/shared/components/branding/BrandMark";
+import { publicHomeHref } from "@/features/marketing/publicConfig";
 import { usePublicSiteConfig } from "@/features/marketing/hooks/usePublicSiteConfig";
 import { DEFAULT_PUBLIC_SITE_CONFIG } from "@/features/marketing/publicSiteConfig";
 import { FOOTER_COPY, PUBLIC_WRAP } from "@/features/marketing/homeContent";
@@ -9,6 +10,8 @@ const FOOTER_LINK =
 
 export function PublicFooter() {
   const year = new Date().getFullYear();
+  const { pathname } = useLocation();
+  const homeHref = publicHomeHref(pathname);
   const { data } = usePublicSiteConfig();
   const config = data ?? DEFAULT_PUBLIC_SITE_CONFIG;
 
@@ -41,7 +44,11 @@ export function PublicFooter() {
                   {link.label}
                 </a>
               ) : (
-                <Link key={link.id} to={link.href} className={FOOTER_LINK}>
+                <Link
+                  key={link.id}
+                  to={link.href === "/#portals" ? `${homeHref}#portals` : link.href}
+                  className={FOOTER_LINK}
+                >
                   {link.label}
                 </Link>
               ),

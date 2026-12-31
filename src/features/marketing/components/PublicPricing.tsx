@@ -3,7 +3,7 @@ import { Check, ArrowRight } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { FALLBACK_COMMERCIAL_TIERS, formatKes, type CommercialTier } from "@/shared/lib/commercialCatalog";
-import { PUBLIC_ROUTES } from "@/features/marketing/publicConfig";
+import { CONTACT_EMAIL, PUBLIC_ROUTES } from "@/features/marketing/publicConfig";
 
 interface PublicPricingProps {
   tiers: CommercialTier[];
@@ -70,10 +70,17 @@ export function PublicPricing({ tiers }: PublicPricingProps) {
             className={cn("mt-5 min-h-11 w-full", !tier.customPricing && "btn-brand")}
             variant={tier.customPricing ? "outline" : "default"}
           >
-            <Link to={tier.customPricing ? `${PUBLIC_ROUTES.home}#cta` : PUBLIC_ROUTES.portalAccessSignUp}>
-              {tier.customPricing ? "Talk to us" : `Start with ${tier.displayName}`}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            {tier.customPricing ? (
+              <a href={`mailto:${CONTACT_EMAIL}`}>
+                Talk to us
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            ) : (
+              <Link to={PUBLIC_ROUTES.portalAccessSignUp}>
+                {`Start with ${tier.displayName}`}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            )}
           </Button>
         </article>
       ))}

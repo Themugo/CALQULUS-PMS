@@ -57,6 +57,7 @@ import {
 import { ImageUpload } from "@/shared/components/ui/image-upload";
 import { FormSection } from "@/shared/components/ui/form-section";
 import { useToast } from "@/shared/hooks/use-toast";
+import { successToast } from "@/shared/lib/feedbackToast";
 import { supabase } from "@/integrations/supabase/client";
 import { propertySchema, formatValidationErrors } from "@/shared/lib/validations";
 import { useActivityLog } from "@/shared/hooks/useActivityLog";

@@ -24,13 +24,13 @@ function renderAccess() {
 }
 
 describe("Unified portal access", () => {
-  it("shows all five dedicated workspaces with their existing login destinations", () => {
+  it("shows the four public workspaces with their existing login destinations", () => {
     renderAccess();
-    expect(screen.getByRole("heading", { name: /one platform\. five dedicated workspaces/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /one platform\. four dedicated workspaces/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /enter agency/i })).toHaveAttribute("href", PUBLIC_ROUTES.agencyLogin);
     expect(screen.getByRole("link", { name: /enter manager desk/i })).toHaveAttribute("href", PUBLIC_ROUTES.managerSignIn);
     expect(screen.getByRole("link", { name: /enter landlord view/i })).toHaveAttribute("href", PUBLIC_ROUTES.landlordLogin);
     expect(screen.getByRole("link", { name: /enter tenant portal/i })).toHaveAttribute("href", PUBLIC_ROUTES.tenantLogin);
-    expect(screen.getByRole("link", { name: /enter platform admin/i })).toHaveAttribute("href", PUBLIC_ROUTES.webhostLogin);
+    expect(screen.queryByRole("link", { name: /enter platform admin/i })).not.toBeInTheDocument();
   });
 });
