@@ -78,7 +78,7 @@ const WebhostAuth = () => {
       {...portalSurfaceProps("platform_admin")}
       className="calq-admin-login min-h-screen overflow-x-hidden bg-[#100B24] text-slate-950"
     >
-      <header className="relative z-20 flex min-h-[76px] items-center justify-between gap-4 border-b border-violet-100/70 bg-white px-4 py-3 shadow-[0_8px_30px_rgba(25,12,54,0.08)] sm:px-7 lg:px-10">
+      <header className="relative z-20 flex min-h-[76px] items-center justify-between gap-4 border-b border-[#EDE9FE]/70 bg-white px-4 py-3 shadow-[0_8px_30px_rgba(25,12,54,0.08)] sm:px-7 lg:px-10">
         <Link to={PUBLIC_ROUTES.home} aria-label="CALQULUS PMS home" className="flex min-w-0 items-center gap-3">
           <BrandMark size="md" forcePlatform />
           <span className="hidden min-w-0 sm:block">
@@ -87,12 +87,12 @@ const WebhostAuth = () => {
           </span>
         </Link>
         <div className="flex items-center gap-2 sm:gap-3">
-          <span className="hidden rounded-full border border-violet-200 bg-violet-50 px-4 py-2 text-xs font-bold text-violet-800 sm:inline-flex">Platform Admin</span>
-          <Link to={PUBLIC_ROUTES.portalAccess} className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-xs font-semibold text-slate-700 transition hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 sm:px-4 sm:text-sm">
+          <span className="hidden rounded-full border border-[#DDD6FE] bg-[#F5F3FF] px-4 py-2 text-xs font-bold text-[#5B21B6] sm:inline-flex">Platform Admin</span>
+          <Link to={PUBLIC_ROUTES.portalAccess} className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-xs font-semibold text-slate-700 transition hover:bg-[#F5F3FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] sm:px-4 sm:text-sm">
             <Grid3X3 className="h-4 w-4" /> <span className="hidden sm:inline">Change portal</span><ChevronDown className="h-3.5 w-3.5" />
           </Link>
           <span className="hidden h-7 w-px bg-slate-200 sm:block" />
-          <Link to={PUBLIC_ROUTES.home} className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-xs font-semibold text-slate-700 transition hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 sm:px-4 sm:text-sm">
+          <Link to={PUBLIC_ROUTES.home} className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-xs font-semibold text-slate-700 transition hover:bg-[#F5F3FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] sm:px-4 sm:text-sm">
             <Home className="h-4 w-4" /><span className="hidden sm:inline">Back to CALQULUS</span><span className="sm:hidden">Home</span>
           </Link>
         </div>
@@ -107,23 +107,23 @@ const WebhostAuth = () => {
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_78%_30%,rgba(190,144,255,.24),transparent_34%)]" />
             <div className="relative z-10 flex items-center gap-3">
               <BrandMark size="hero" forcePlatform />
-              <div><p className="font-heading text-lg font-extrabold leading-none tracking-[-0.04em] text-white sm:text-xl">CALQULUS<sup className="text-[9px]">®</sup> PMS</p><p className="mt-1 text-[10px] font-medium text-violet-100/80">PROPERTY OPERATIONS & FINANCIAL MANAGEMENT SYSTEM</p></div>
+              <div><p className="font-heading text-lg font-extrabold leading-none tracking-[-0.04em] text-white sm:text-xl">CALQULUS<sup className="text-[9px]">®</sup> PMS</p><p className="mt-1 text-[10px] font-medium text-[#EDE9FE]/80">PROPERTY OPERATIONS & FINANCIAL MANAGEMENT SYSTEM</p></div>
             </div>
             <div className="relative z-10 mt-8 sm:mt-12">
-              <div className="inline-flex items-center gap-2 rounded-full border border-violet-200/35 bg-violet-100/10 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-violet-100 backdrop-blur-md sm:text-xs"><ShieldCheck className="h-4 w-4" /> Platform Admin Portal</div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#DDD6FE]/35 bg-[#EDE9FE]/10 px-3.5 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#EDE9FE] backdrop-blur-md sm:text-xs"><ShieldCheck className="h-4 w-4" /> Platform Admin Portal</div>
               <h1 className="mt-5 max-w-[760px] font-heading text-[clamp(2.2rem,5.2vw,4.8rem)] font-extrabold leading-[0.98] tracking-[-0.055em] text-white">Platform Command Centre <span className="text-[#D8B9FF]">& Administration.</span></h1>
-              <p className="mt-5 max-w-[650px] text-sm leading-6 text-violet-50/90 sm:text-base sm:leading-7">Operate, configure and oversee the entire CALQULUS PMS platform — securely, efficiently and at scale.</p>
+              <p className="mt-5 max-w-[650px] text-sm leading-6 text-[#F5F3FF]/90 sm:text-base sm:leading-7">Operate, configure and oversee the entire CALQULUS PMS platform — securely, efficiently and at scale.</p>
             </div>
             <div className="relative z-10 mt-7 grid grid-cols-2 gap-2.5 sm:mt-9 sm:grid-cols-4 sm:gap-3">
-              {capabilityTiles.map(({ icon: Icon, label, sub }) => <div key={label} className="flex min-h-[88px] flex-col justify-between rounded-2xl border border-violet-200/35 bg-[#1b1039]/55 p-3 text-white shadow-[0_12px_30px_rgba(0,0,0,.12)] backdrop-blur-md sm:min-h-[105px] sm:p-4"><Icon className="h-5 w-5 text-[#D8B9FF] sm:h-6 sm:w-6" /><span className="mt-3 text-xs font-semibold leading-tight sm:text-sm">{label}<br />{sub}</span></div>)}
+              {capabilityTiles.map(({ icon: Icon, label, sub }) => <div key={label} className="flex min-h-[88px] flex-col justify-between rounded-2xl border border-[#DDD6FE]/35 bg-[#1b1039]/55 p-3 text-white shadow-[0_12px_30px_rgba(0,0,0,.12)] backdrop-blur-md sm:min-h-[105px] sm:p-4"><Icon className="h-5 w-5 text-[#D8B9FF] sm:h-6 sm:w-6" /><span className="mt-3 text-xs font-semibold leading-tight sm:text-sm">{label}<br />{sub}</span></div>)}
             </div>
             <div className="relative z-10 mt-7 flex flex-wrap gap-x-4 gap-y-2 border-t border-white/20 pt-5 sm:mt-9 sm:gap-x-6">
-              {trustItems.map(({ icon: Icon, label }) => <span key={label} className="inline-flex items-center gap-2 text-[10px] font-semibold text-violet-100/90 sm:text-xs"><Icon className="h-4 w-4 text-[#D8B9FF]" />{label}</span>)}
+              {trustItems.map(({ icon: Icon, label }) => <span key={label} className="inline-flex items-center gap-2 text-[10px] font-semibold text-[#EDE9FE]/90 sm:text-xs"><Icon className="h-4 w-4 text-[#D8B9FF]" />{label}</span>)}
             </div>
           </section>
 
           <aside className="relative mx-auto w-full max-w-[500px] lg:py-4" aria-label="Platform administrator sign in">
-            <div className="absolute -inset-5 rounded-[42px] bg-violet-400/20 blur-3xl" aria-hidden />
+            <div className="absolute -inset-5 rounded-[42px] bg-[#A78BFA]/20 blur-3xl" aria-hidden />
             <div className="relative rounded-[30px] border border-white/75 bg-white p-5 shadow-[0_32px_100px_rgba(0,0,0,.34)] sm:p-7 lg:p-8">
               <div className="mb-5 flex flex-col items-center text-center">
                 <BrandMark size="hero" forcePlatform />
@@ -138,24 +138,24 @@ const WebhostAuth = () => {
               <form onSubmit={handleLogin} className="mt-5 space-y-4">
                 <div className="space-y-1.5">
                   <Label htmlFor="platform-admin-email" className="text-sm font-semibold text-slate-700">Email address</Label>
-                  <div className="relative"><Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><Input id="platform-admin-email" type="email" autoComplete="username" inputMode="email" placeholder="admin@calqulus.site" value={email} onChange={(event) => setEmail(event.target.value)} required className="h-12 rounded-xl border-slate-200 bg-white pl-10 text-slate-900 placeholder:text-slate-400 focus-visible:border-violet-500 focus-visible:ring-violet-500/20" /></div>
+                  <div className="relative"><Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><Input id="platform-admin-email" type="email" autoComplete="username" inputMode="email" placeholder="admin@calqulus.site" value={email} onChange={(event) => setEmail(event.target.value)} required className="h-12 rounded-xl border-slate-200 bg-white pl-10 text-slate-900 placeholder:text-slate-400 focus-visible:border-[#8B5CF6] focus-visible:ring-[#8B5CF6]/20" /></div>
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="platform-admin-password" className="text-sm font-semibold text-slate-700">Password</Label>
-                  <div className="relative"><LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><Input id="platform-admin-password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" value={password} onChange={(event) => setPassword(event.target.value)} required className="h-12 rounded-xl border-slate-200 bg-white pl-10 pr-12 text-slate-900 placeholder:text-slate-400 focus-visible:border-violet-500 focus-visible:ring-violet-500/20" /><button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition hover:bg-violet-50 hover:text-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div>
+                  <div className="relative"><LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><Input id="platform-admin-password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" value={password} onChange={(event) => setPassword(event.target.value)} required className="h-12 rounded-xl border-slate-200 bg-white pl-10 pr-12 text-slate-900 placeholder:text-slate-400 focus-visible:border-[#8B5CF6] focus-visible:ring-[#8B5CF6]/20" /><button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-1 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition hover:bg-[#F5F3FF] hover:text-[#5B21B6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div>
                 </div>
                 <div className="flex items-center justify-end"><ForgotPasswordDialog variant="platform_admin" trigger={<button type="button" className="text-sm font-semibold text-[#713BC0] transition hover:text-[#4F238E] hover:underline">Forgot password?</button>} /></div>
-                <Button type="submit" disabled={isSubmitting} className="h-12 w-full rounded-xl bg-gradient-to-r from-[#713BC0] to-[#54249D] text-sm font-bold text-white shadow-[0_10px_24px_rgba(91,42,164,.25)] transition hover:from-[#602EAA] hover:to-[#431B83] focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2">
+                <Button type="submit" disabled={isSubmitting} className="h-12 w-full rounded-xl bg-gradient-to-r from-[#713BC0] to-[#54249D] text-sm font-bold text-white shadow-[0_10px_24px_rgba(91,42,164,.25)] transition hover:from-[#602EAA] hover:to-[#431B83] focus-visible:ring-2 focus-visible:ring-[#8B5CF6] focus-visible:ring-offset-2">
                   {isSubmitting ? <><span className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />Signing in…</> : <><KeyRound className="mr-2 h-4 w-4" />Sign in to Platform Admin<ArrowRight className="ml-2 h-4 w-4" /></>}
                 </Button>
               </form>
 
-              <div className="mt-5 rounded-2xl border border-violet-200 bg-[#F7F1FF] p-4">
+              <div className="mt-5 rounded-2xl border border-[#DDD6FE] bg-[#F7F1FF] p-4">
                 <div className="flex items-start gap-3"><Shield className="mt-0.5 h-5 w-5 shrink-0 text-[#713BC0]" /><p className="text-xs leading-5 text-[#3D2B58]">Authorised platform administrators only. If you do not have admin access, contact your system administrator.</p></div>
               </div>
               <div className="mt-4 flex items-center justify-center gap-2 text-[11px] font-medium text-slate-500"><LockKeyhole className="h-3.5 w-3.5 text-[#713BC0]" /> Secure access <span className="text-slate-300">•</span> Role verified <span className="text-slate-300">•</span> Activity audited</div>
             </div>
-            <p className="relative mt-4 text-center text-[11px] text-violet-100/65">© {new Date().getFullYear()} CALQULUS Limited · Platform administration workspace</p>
+            <p className="relative mt-4 text-center text-[11px] text-[#EDE9FE]/65">© {new Date().getFullYear()} CALQULUS Limited · Platform administration workspace</p>
           </aside>
         </div>
       </main>

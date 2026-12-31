@@ -168,7 +168,7 @@ export default function PortalAccessPage() {
           </div>
 
           <div className="mx-auto mt-4 flex max-w-4xl flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-xl border border-slate-200/80 bg-white/75 px-4 py-2.5 text-center text-[10px] font-medium text-slate-500 shadow-sm sm:text-[11px]">
-            <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden /> Role-based access</span>
+            <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-success" aria-hidden /> Role-based access</span>
             <span className="hidden text-slate-300 sm:inline">•</span>
             <span className="inline-flex items-center gap-1.5"><UsersRound className="h-3.5 w-3.5 text-[#1769D2]" aria-hidden /> Separate stakeholder workspaces</span>
             <span className="hidden text-slate-300 sm:inline">•</span>

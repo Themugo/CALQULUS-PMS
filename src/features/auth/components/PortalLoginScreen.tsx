@@ -77,7 +77,8 @@ export function PortalLoginLayout({
   const resolvedAccent = identity?.primaryHex || accentHex;
   const resolvedBackgroundImage = identity?.backgroundImageUrl || backgroundImage;
   const resolvedPortalName = identity?.shortName || portalName;
-  const resolvedSlogan = identity?.tagline || slogan || description;
+  const resolvedDescription = identity?.tagline || description;
+  const resolvedSlogan = slogan || resolvedDescription;
   const isLandlordLayout = layoutVariant === "landlord";
   const isTenantLayout = layoutVariant === "tenant";
   return (

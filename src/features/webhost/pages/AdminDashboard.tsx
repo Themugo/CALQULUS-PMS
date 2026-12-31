@@ -432,8 +432,8 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.35fr_1fr]">
           <section className="overflow-hidden rounded-2xl border border-[#0b5260]/30 bg-gradient-to-br from-[#07384a] via-[#075568] to-[#087d78] text-white shadow-sm">
             <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
-              <div className="flex items-center gap-2"><BarChart3 className="h-5 w-5 text-teal-200"/><div><h2 className="font-heading text-sm font-semibold">Paid invoice trend</h2><p className="text-[11px] text-white/65">Manager invoice records · six months</p></div></div>
-              <Link to={WEBHOST_ROUTES.subscriptions} className="inline-flex items-center gap-1 text-xs font-medium text-teal-100 hover:text-white">Commercial <ArrowUpRight className="h-3.5 w-3.5"/></Link>
+              <div className="flex items-center gap-2"><BarChart3 className="h-5 w-5 text-[#99F6E4]"/><div><h2 className="font-heading text-sm font-semibold">Paid invoice trend</h2><p className="text-[11px] text-white/65">Manager invoice records · six months</p></div></div>
+              <Link to={WEBHOST_ROUTES.subscriptions} className="inline-flex items-center gap-1 text-xs font-medium text-[#CCFBF1] hover:text-white">Commercial <ArrowUpRight className="h-3.5 w-3.5"/></Link>
             </div>
             <div className="grid gap-3 px-5 pt-4 sm:grid-cols-2">
               <div><p className="text-[10px] font-semibold uppercase tracking-wider text-white/65">Paid invoice value · MTD</p><p className="mt-1 font-heading text-2xl font-bold tabular-nums">{billingLoading ? "…" : fmtKES(billing?.revenueMTD ?? 0)}</p></div>

@@ -205,6 +205,7 @@ export const TENANT_MOBILE_NAV: PortalDeskNavItem[] = [
   { label: "Bills", href: TENANT_ROUTES.payments, icon: CreditCard },
   { label: "Fix", href: TENANT_ROUTES.maintenance, icon: Wrench },
   { label: "Docs", href: TENANT_ROUTES.documents, icon: FileText },
+  { label: "Inbox", href: TENANT_OPS_ROUTES.inbox, icon: Mail },
   { label: "Me", href: TENANT_ROUTES.profile, icon: User },
 ];
 

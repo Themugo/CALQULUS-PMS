@@ -89,5 +89,5 @@ export const WEBHOST_SURFACE_IDENTITY = {
   },
 } as const;
 
-/** Legacy name retained for callers that only need the Admin accent. */
-export const ADMIN_SURFACE_ACCENT = WEBHOST_SURFACE_IDENTITY.admin.accent;
+/** Legacy name retained for callers that only need the Admin accent (matches --calqulus-admin). */
+export const ADMIN_SURFACE_ACCENT = "#123B5D";
