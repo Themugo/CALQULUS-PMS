@@ -9,7 +9,7 @@ import { Input } from '@/shared/components/ui/input';
 import {
   ShieldCheck, FileText, AlertTriangle, CheckCircle, Clock,
   Download, Upload, Search, Filter, TrendingUp, Calendar,
-  User, Activity, Target, AlertCircle, Risk, Shield
+  User, Activity, Target, AlertCircle, ShieldAlert, Shield
 } from 'lucide-react';
 
 interface ISO27001Control {
@@ -407,7 +407,7 @@ const ISO27001ComplianceDashboard = () => {
       <Card className="bg-card border-warning/15">
         <CardHeader>
           <CardTitle className="text-foreground flex items-center gap-2">
-            <Risk className="h-5 w-5 text-warning" />
+            <ShieldAlert className="h-5 w-5 text-warning" />
             Risk Overview
           </CardTitle>
         </CardHeader>
@@ -452,7 +452,7 @@ const ISO27001ComplianceDashboard = () => {
             Controls
           </TabsTrigger>
           <TabsTrigger value="risks" className="data-[state=active]:bg-primary data-[state=active]:text-white text-warning/70">
-            <Risk className="h-4 w-4 mr-2" />
+            <ShieldAlert className="h-4 w-4 mr-2" />
             Risks
           </TabsTrigger>
           <TabsTrigger value="assets" className="data-[state=active]:bg-primary data-[state=active]:text-white text-warning/70">

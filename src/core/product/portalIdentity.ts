@@ -27,7 +27,7 @@ export const DEFAULT_PORTAL_IDENTITIES: Record<PortalId, PortalIdentity> = {
     shortName: "Landlord",
     tagline: "Protect your property. Grow your return.",
     primaryHex: CALQULUS_PORTAL_ACCENT.landlord.hex,
-    backgroundImageUrl: PROPERTY_IMAGES.commercial,
+    backgroundImageUrl: PROPERTY_IMAGES.residential,
   },
   agency: {
     portalId: "agency",

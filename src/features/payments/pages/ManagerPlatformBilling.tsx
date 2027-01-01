@@ -691,6 +691,38 @@ const ManagerPlatformBilling = () => {
     return invoice.invoice_number.replace("INV-", "RCP-");
   };
 
+  // Download invoice as text (simple implementation)
+  const handleDownloadInvoice = (invoice: ManagerInvoice) => {
+    const invoiceContent = `
+=======================================
+           PLATFORM INVOICE
+=======================================
+
+Invoice Number: ${invoice.invoice_number}
+Invoice Date: ${format(new Date(invoice.created_at), "dd/MM/yy")}
+Due Date: ${invoice.due_date ? format(new Date(invoice.due_date), "dd/MM/yy") : "N/A"}
+
+Description: ${invoice.description || "Platform subscription fee"}
+Properties: ${invoice.property_count} @ ${formatCurrency(invoice.rate_per_property)} per property
+Amount: ${formatCurrency(invoice.amount)}
+Status: ${String(invoice.status || "pending").toUpperCase()}
+
+=======================================
+    `.trim();
+
+    const blob = new Blob([invoiceContent], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `invoice-${invoice.invoice_number}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    toast({ title: "Invoice Downloaded", description: `Invoice ${invoice.invoice_number} has been downloaded.` });
+  };
+
   // Download receipt as text (simple implementation)
   const handleDownloadReceipt = (invoice: ManagerInvoice) => {
     const receiptContent = `

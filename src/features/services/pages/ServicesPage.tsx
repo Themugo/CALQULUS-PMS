@@ -3,6 +3,7 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth/AuthContext';
+import { useToast } from '@/shared/hooks/use-toast';
 import TenantLayout from '@/features/tenant-portal/components/TenantLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
@@ -27,6 +28,7 @@ const STATUS_COLORS: Record<string, string> = {
 
 const ServicesPage: React.FC = () => {
   const { user } = useAuth();
+  const { toast } = useToast();
 
   // Check if this user has a provider profile
   const { data: myProvider, isLoading: providerLoading } = useQuery({

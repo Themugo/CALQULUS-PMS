@@ -137,7 +137,7 @@ const Dashboard = () => {
     staleTime: STALE_TIMES.profile,
   });
 
-  const userName = profile?.full_name?.split(" ")[0] || "there";
+  const userName = profile?.full_name?.trim().split(/\s+/)[0] ?? "";
   const [searchParams, setSearchParams] = useSearchParams();
   const deskTabs = [
     { id: "overview" as const, label: "Command center", hint: "Today's priorities" },
@@ -242,14 +242,19 @@ const Dashboard = () => {
         aria-label="Portfolio overview"
         className="relative mb-6 overflow-hidden rounded-2xl border border-[#0d5362]/30 bg-[linear-gradient(115deg,#082b49_0%,#0d465d_58%,#087f79_100%)] text-white shadow-[0_18px_48px_-30px_rgba(4,35,58,0.75)]"
       >
-        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-1.5 bg-gradient-to-b from-teal-200/80 via-teal-400/70 to-transparent lg:block" aria-hidden />
+        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-1.5 bg-gradient-to-b from-[#99F6E4]/80 via-[#2DD4BF]/70 to-transparent lg:block" aria-hidden />
         <div className="relative z-10 flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
           <div className="min-w-0">
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-teal-100/90">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#CCFBF1]/90">
               CALQULUS · Management command center
             </p>
             <h1 className="font-heading text-2xl font-semibold tracking-[-0.025em] text-white sm:text-[2rem]">
-              {getGreeting()}, <span className="capitalize">{userName}</span>
+              {getGreeting()}
+              {userName ? (
+                <>
+                  , <span className="capitalize">{userName}</span>
+                </>
+              ) : null}
             </h1>
             <p className="mt-1 text-sm text-slate-100/85">
               {isEmptyPortfolio
@@ -259,7 +264,7 @@ const Dashboard = () => {
                   : "A snapshot of how your portfolio is performing today."}
             </p>
             {scopedPropertyId && (
-              <p className="mt-2 inline-flex rounded-full border border-teal-200/25 bg-white/10 px-3 py-1 text-xs font-medium text-teal-50" data-testid="property-scope-notice">
+              <p className="mt-2 inline-flex rounded-full border border-[#99F6E4]/25 bg-white/10 px-3 py-1 text-xs font-medium text-[#F0FDFA]" data-testid="property-scope-notice">
                 Showing {scopedPropertyName ?? "one property"} only. Today, ageing and approvals cards still cover your whole portfolio.
               </p>
             )}
@@ -267,7 +272,7 @@ const Dashboard = () => {
           <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
-              className="min-h-11 border border-white/15 bg-white text-[#082b49] shadow-sm hover:bg-teal-50"
+              className="min-h-11 border border-white/15 bg-white text-[#082b49] shadow-sm hover:bg-[#F0FDFA]"
               onClick={() => navigate("/properties")}
               aria-label="Add property"
             >
@@ -450,11 +455,11 @@ const Dashboard = () => {
                       document.getElementById(`manager-workspace-tab-${nextTab.id}`)?.focus();
                     }}
                     className={activeDeskTab === tab.id
-                      ? "min-h-12 min-w-[8.5rem] snap-start rounded-xl border border-teal-300/25 bg-[linear-gradient(135deg,#087f79,#0b6470)] px-3 py-2 text-left text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                      ? "min-h-12 min-w-[8.5rem] snap-start rounded-xl border border-[#5EEAD4]/25 bg-[linear-gradient(135deg,#087f79,#0b6470)] px-3 py-2 text-left text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                       : "min-h-12 min-w-[8.5rem] snap-start rounded-xl border border-transparent bg-muted/35 px-3 py-2 text-left text-muted-foreground transition hover:border-border hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"}
                   >
                     <span className="block text-xs font-semibold">{tab.label}</span>
-                    <span className={activeDeskTab === tab.id ? "block text-[10px] text-teal-50/85" : "block text-[10px] opacity-70"}>{tab.hint}</span>
+                    <span className={activeDeskTab === tab.id ? "block text-[10px] text-[#F0FDFA]/85" : "block text-[10px] opacity-70"}>{tab.hint}</span>
                   </button>
                 ))}
               </div>

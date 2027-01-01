@@ -95,7 +95,7 @@ function PortalCard({ portal, mode, identities, configuredPortal }: {
         <p className="text-[9px] font-extrabold tracking-[0.17em]" style={{ color: accent }}>{portal === "manager" ? "PROPERTY OPERATIONS" : portal.toUpperCase()}</p>
         <h2 className="mt-1 font-heading text-[17px] font-bold leading-tight tracking-[-0.025em] text-[#102D49] sm:text-lg">{title}</h2>
         <p className="mt-1.5 min-h-[58px] text-[12px] leading-[1.45] text-slate-600 sm:text-[13px]">{description}</p>
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-1 flex-wrap content-start gap-1.5">
           {meta.features.map((feature) => (
             <span key={feature} className="rounded-full border px-2 py-1 text-[9px] font-semibold leading-none" style={{ borderColor: `${accent}25`, backgroundColor: `${accent}0A`, color: accent }}>{feature}</span>
           ))}
@@ -153,7 +153,7 @@ export default function PortalAccessPage() {
             </p>
           </div>
 
-          <div className="mx-auto mt-4 grid w-full max-w-[1400px] grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <div className="mx-auto mt-4 grid w-full max-w-[1400px] grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {portalOrder.map((id) => {
               return (
                 <PortalCard
@@ -168,7 +168,7 @@ export default function PortalAccessPage() {
           </div>
 
           <div className="mx-auto mt-4 flex max-w-4xl flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-xl border border-slate-200/80 bg-white/75 px-4 py-2.5 text-center text-[10px] font-medium text-slate-500 shadow-sm sm:text-[11px]">
-            <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden /> Role-based access</span>
+            <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-success" aria-hidden /> Role-based access</span>
             <span className="hidden text-slate-300 sm:inline">•</span>
             <span className="inline-flex items-center gap-1.5"><UsersRound className="h-3.5 w-3.5 text-[#1769D2]" aria-hidden /> Separate stakeholder workspaces</span>
             <span className="hidden text-slate-300 sm:inline">•</span>

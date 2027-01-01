@@ -100,10 +100,10 @@ function displayDate(value: string | null | undefined) {
 
 function StatusPill({ children, tone = "neutral" }: { children: ReactNode; tone?: "success" | "warning" | "danger" | "neutral" | "info" }) {
   const tones = {
-    success: "bg-emerald-100 text-emerald-800 ring-emerald-200",
+    success: "bg-[#D1FAE5] text-[#065F46] ring-[#A7F3D0]",
     warning: "bg-amber-100 text-amber-800 ring-amber-200",
     danger: "bg-rose-100 text-rose-800 ring-rose-200",
-    info: "bg-sky-100 text-sky-800 ring-sky-200",
+    info: "bg-[#E0F2FE] text-[#075985] ring-[#BAE6FD]",
     neutral: "bg-slate-100 text-slate-700 ring-slate-200",
   };
   return <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset", tones[tone])}>{children}</span>;
@@ -161,10 +161,10 @@ export default function TenantHome({
         <div className="min-w-0 space-y-5 md:space-y-6">
           <section aria-labelledby="rent-overview-heading" className="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b2946] via-[#0c3c52] to-[#075b68] p-5 text-white shadow-[0_18px_45px_rgba(8,47,73,0.18)] sm:p-6">
             <div className="pointer-events-none absolute -right-10 -top-12 h-52 w-52 rounded-full border-[28px] border-white/[0.055]" aria-hidden />
-            <div className="pointer-events-none absolute -bottom-20 right-1/3 h-44 w-44 rounded-full bg-teal-300/[0.08] blur-2xl" aria-hidden />
+            <div className="pointer-events-none absolute -bottom-20 right-1/3 h-44 w-44 rounded-full bg-[#5EEAD4]/[0.08] blur-2xl" aria-hidden />
             <div className="relative flex flex-wrap items-center justify-between gap-3">
               <h2 id="rent-overview-heading" className="flex items-center gap-2.5 text-lg font-semibold tracking-tight sm:text-xl">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><CreditCard className="h-5 w-5 text-teal-200" /></span>
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><CreditCard className="h-5 w-5 text-[#99F6E4]" /></span>
                 Rent overview
               </h2>
               <StatusPill tone={overdue ? "danger" : hasBalance ? "warning" : "success"}>{overdue ? "Overdue" : hasBalance ? "Payment due" : "Up to date"}</StatusPill>
@@ -174,7 +174,7 @@ export default function TenantHome({
                 <p className="text-sm text-white/75">{hasBalance ? "Outstanding balance" : "Current balance"}</p>
                 <p className="amount-display mt-1 break-words text-3xl font-bold tracking-tight sm:text-4xl">{formatCurrency(amountDue)}</p>
                 <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/80">
-                  <CalendarDays className="h-4 w-4 text-teal-200" />
+                  <CalendarDays className="h-4 w-4 text-[#99F6E4]" />
                   {displayDate(dueDate) ? <>Due {displayDate(dueDate)}{overdue ? <span className="font-semibold text-rose-200"> · Overdue</span> : null}</> : "No upcoming due date"}
                 </div>
                 <div className="mt-5 flex flex-col gap-2 sm:flex-row">
@@ -189,7 +189,7 @@ export default function TenantHome({
               <div className="grid grid-cols-2 gap-3 border-t border-white/15 pt-4 md:grid-cols-1 md:border-l md:border-t-0 md:pl-5 md:pt-0">
                 <div>
                   <p className="text-xs font-medium uppercase tracking-wider text-white/55">Payment status</p>
-                  <p className="mt-1 flex items-center gap-2 text-sm font-semibold">{hasBalance ? <AlertTriangle className="h-4 w-4 text-amber-200" /> : <CheckCircle2 className="h-4 w-4 text-emerald-300" />}{hasBalance ? "Balance outstanding" : "No balance due"}</p>
+                  <p className="mt-1 flex items-center gap-2 text-sm font-semibold">{hasBalance ? <AlertTriangle className="h-4 w-4 text-amber-200" /> : <CheckCircle2 className="h-4 w-4 text-[#6EE7B7]" />}{hasBalance ? "Balance outstanding" : "No balance due"}</p>
                 </div>
                 <div>
                   <p className="text-xs font-medium uppercase tracking-wider text-white/55">Last confirmed payment</p>
@@ -197,7 +197,7 @@ export default function TenantHome({
                     <>
                       <p className="mt-1 text-sm font-semibold">{formatCurrency(lastPayment.amount)}</p>
                       <p className="text-xs text-white/70">{displayDate(lastPayment.paidDate) ?? lastPayment.invoiceNumber}</p>
-                      <Link to={TENANT_ROUTES.receipts} className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-teal-200 hover:underline">View receipt <ArrowRight className="h-3 w-3" /></Link>
+                      <Link to={TENANT_ROUTES.receipts} className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#99F6E4] hover:underline">View receipt <ArrowRight className="h-3 w-3" /></Link>
                     </>
                   ) : <p className="mt-1 text-sm font-semibold">No confirmed payment yet</p>}
                 </div>
@@ -216,7 +216,7 @@ export default function TenantHome({
                   <img src={propertyImage} alt={propertyName ? `${propertyName} property` : "Your property"} className="h-full w-full object-cover" loading="lazy" />
                 </div>
               ) : (
-                <div className="flex h-28 items-center justify-center rounded-xl bg-gradient-to-br from-slate-100 to-teal-50 text-teal-800 sm:h-full sm:min-h-36"><Building2 className="h-10 w-10 opacity-60" /></div>
+                <div className="flex h-28 items-center justify-center rounded-xl bg-gradient-to-br from-slate-100 to-[#F0FDFA] text-[#115E59] sm:h-full sm:min-h-36"><Building2 className="h-10 w-10 opacity-60" /></div>
               )}
               <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Your property</p>
@@ -228,7 +228,7 @@ export default function TenantHome({
                   <StatusPill tone={leaseSummary?.status === "active" ? "success" : "neutral"}>{leaseSummary?.status === "active" ? "Active tenancy" : "Property linked"}</StatusPill>
                 </div>
                 <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                  <ShieldCheck className="h-4 w-4 text-[#047857]" />
                   Property information is shown from your tenant record.
                 </div>
               </div>
@@ -250,7 +250,7 @@ export default function TenantHome({
               <ul className="divide-y divide-border">
                 {recentActivity.slice(0, 5).map((item) => (
                   <li key={item.id} className="flex min-w-0 items-center gap-3 px-4 py-3.5 sm:px-5">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-800"><CreditCard className="h-4 w-4" /></span>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#115E59]"><CreditCard className="h-4 w-4" /></span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">{item.label}</p>
                       <p className="truncate text-xs text-muted-foreground">{item.detail}</p>
@@ -271,7 +271,7 @@ export default function TenantHome({
             </div>
             {urgentItems.length === 0 ? (
               <div className="flex items-center gap-3 px-5 py-6">
-                <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-600" />
+                <CheckCircle2 className="h-6 w-6 shrink-0 text-[#047857]" />
                 <div><p className="text-sm font-semibold">You are all caught up</p><p className="text-xs text-muted-foreground">No urgent tenant actions are currently reported.</p></div>
               </div>
             ) : (
@@ -279,7 +279,7 @@ export default function TenantHome({
                 {urgentItems.map((item) => {
                   const Icon = item.icon;
                   return <li key={item.key} className="flex min-w-0 items-center gap-3 px-4 py-3.5 sm:px-5">
-                    <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", item.tone === "danger" ? "bg-rose-100 text-rose-700" : item.tone === "warning" ? "bg-amber-100 text-amber-800" : "bg-sky-100 text-sky-800")}><Icon className="h-5 w-5" /></span>
+                    <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", item.tone === "danger" ? "bg-rose-100 text-rose-700" : item.tone === "warning" ? "bg-amber-100 text-amber-800" : "bg-[#E0F2FE] text-[#075985]")}><Icon className="h-5 w-5" /></span>
                     <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{item.title}</p><p className="text-xs text-muted-foreground">{item.detail}</p></div>
                     <Button asChild size="sm" variant="outline" className="shrink-0"><Link to={item.href}>{item.action}</Link></Button>
                   </li>;
@@ -334,7 +334,7 @@ export default function TenantHome({
               <ul className="divide-y divide-border">
                 {recentNotices.slice(0, 3).map((notice) => (
                   <li key={notice.id} className="flex min-w-0 items-start gap-3 px-4 py-3.5 sm:px-5">
-                    <span className={cn("mt-1 h-2.5 w-2.5 shrink-0 rounded-full", notice.unread ? "bg-teal-600" : "bg-slate-300")} />
+                    <span className={cn("mt-1 h-2.5 w-2.5 shrink-0 rounded-full", notice.unread ? "bg-[#0D9488]" : "bg-slate-300")} />
                     <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{notice.title}</p><p className="mt-0.5 text-xs text-muted-foreground">{NOTICE_LABEL[notice.notice_type] ?? "Notice"}{displayDate(notice.created_at) ? ` · ${displayDate(notice.created_at)}` : ""}</p></div>
                     <Link to={TENANT_OPS_ROUTES.inbox} className="shrink-0 text-xs font-semibold text-[var(--portal-accent)] hover:underline">View</Link>
                   </li>

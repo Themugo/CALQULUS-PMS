@@ -15,7 +15,7 @@ import { useToast } from '@/shared/hooks/use-toast';
 import { useAuth } from '@/features/auth/AuthContext';
 import { Trash2, UserPlus, Mail, Shield, Crown, User, Settings, ArrowRightLeft } from 'lucide-react';
 import { signupSchema, formatValidationErrors } from '@/shared/lib/validations';
-import { useAdminPermissions } from '@/shared/hooks/useAdminPermissions';
+import { useAdminPermissions, type AdminPermissions } from '@/shared/hooks/useAdminPermissions';
 import { useActivityLog } from '@/shared/hooks/useActivityLog';
 import AdminPermissionsEditor from './AdminPermissionsEditor';
 import { errorToast } from "@/shared/lib/errorToast";

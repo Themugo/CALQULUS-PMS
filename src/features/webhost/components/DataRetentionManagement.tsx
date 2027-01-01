@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import {
   Database, FileText, Trash2, Clock, AlertTriangle, CheckCircle,
   Download, Upload, Plus, Search, Filter, Calendar, Lock,
-  Shield, Archive, AlertCircle, Ban
+  Shield, Archive, AlertCircle, Ban, User
 } from 'lucide-react';
 
 interface RetentionPolicy {

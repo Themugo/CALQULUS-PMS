@@ -37,6 +37,7 @@ import {
   FileText,
   ShieldCheck,
   Link2,
+  Wrench,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Link } from 'react-router-dom';
@@ -386,7 +387,7 @@ const OrphanTenantHome: React.FC = () => {
       {/* Orphan banner */}
       <div className="rounded-xl border border-warning/40 bg-warning/20 p-4">
         <div className="flex items-start gap-3">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-teal-200" />
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#99F6E4]" />
           <div className="flex-1">
             <p className="text-sm font-semibold text-white">Independent rental record — portable by design</p>
             <p className="mt-0.5 text-xs text-white/75">

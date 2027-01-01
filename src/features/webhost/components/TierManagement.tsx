@@ -271,7 +271,6 @@ const TierManagement: React.FC = () => {
   const deleteTier = useMutation({
     mutationFn: async (tier: TierRow) => {
       throw new Error('Tier deletion is disabled; deactivate the tier instead to preserve subscription history.');
-      if (error) throw error;
     },
     onSuccess: () => {
       toast({ title: 'Tier deleted' });

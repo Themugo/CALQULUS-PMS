@@ -10,7 +10,7 @@ import {
   Workflow, Search, Filter, Download, RefreshCw, Play, Pause,
   CheckCircle, AlertTriangle, Clock, Activity, TrendingUp, Award,
   FileText, Building2, Target, Zap, ArrowRight, Settings, Layers,
-  GitBranch, Circle, MoreHorizontal, ChevronRight
+  GitBranch, Circle, MoreHorizontal, ChevronRight, User, Calendar
 } from 'lucide-react';
 
 interface WorkflowTemplate {

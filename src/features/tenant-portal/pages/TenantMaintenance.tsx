@@ -112,7 +112,7 @@ const priorityConfig: Record<RequestPriority, { label: string }> = {
 };
 
 const TenantMaintenance = () => {
-  const { userRole } = useAuth();
+  const { user, userRole } = useAuth();
   const { toast } = useToast();
 
   const [requests, setRequests] = useState<MaintenanceRequest[]>([]);
