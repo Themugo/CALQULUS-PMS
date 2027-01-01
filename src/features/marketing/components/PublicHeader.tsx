@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Menu } from "lucide-react";
 import { BrandMark } from "@/shared/components/branding/BrandMark";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/shared/components/ui/sheet";
-import { PUBLIC_ROUTES } from "@/features/marketing/publicConfig";
+import { PUBLIC_ROUTES, publicHomeHref } from "@/features/marketing/publicConfig";
 import { usePublicSiteConfig } from "@/features/marketing/hooks/usePublicSiteConfig";
 import { useLocationHash } from "@/features/marketing/hooks/useLocationHash";
 import { DEFAULT_PUBLIC_SITE_CONFIG } from "@/features/marketing/publicSiteConfig";
@@ -76,9 +76,16 @@ export function PublicHeader() {
   const { data } = usePublicSiteConfig();
   const config = data ?? DEFAULT_PUBLIC_SITE_CONFIG;
 
+  const homeHref = publicHomeHref(pathname);
+  const navItems = NAV_ITEMS.map((item) => {
+    if (item.id === "home") return { ...item, href: homeHref };
+    if (item.id === "workspaces") return { ...item, href: `${homeHref}#portals` };
+    return item;
+  });
+
   const isActive = (id: string) => {
-    if (id === "home") return pathname === PUBLIC_ROUTES.home && hash !== "#portals";
-    if (id === "workspaces") return pathname === PUBLIC_ROUTES.home && hash === "#portals";
+    if (id === "home") return pathname === homeHref && hash !== "#portals";
+    if (id === "workspaces") return pathname === homeHref && hash === "#portals";
     if (id === "pricing") return pathname === PUBLIC_ROUTES.pricing;
     return false;
   };
@@ -87,7 +94,7 @@ export function PublicHeader() {
     <header className="sticky top-0 z-40 border-b border-[var(--public-line)] bg-[var(--public-white)]/95 pt-[env(safe-area-inset-top)] text-[var(--public-ink)] backdrop-blur">
       <div className="mx-auto flex h-[58px] w-full max-w-[1216px] items-center justify-between gap-3 px-5 sm:h-16 sm:gap-6 sm:px-7 lg:px-8">
         <Link
-          to={PUBLIC_ROUTES.home}
+          to={homeHref}
           aria-label={`${config.brand.name} home`}
           className={`flex min-w-0 items-center gap-2.5 rounded-lg ${FOCUS}`}
         >
@@ -111,7 +118,7 @@ export function PublicHeader() {
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-[30px] lg:flex">
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <HeaderLink key={item.id} href={item.href} label={item.label} active={isActive(item.id)} />
           ))}
         </nav>
@@ -133,7 +140,7 @@ export function PublicHeader() {
                 <SheetDescription className="text-left text-[var(--public-muted)]">Property operations access</SheetDescription>
               </SheetHeader>
               <nav aria-label="Mobile" className="mt-6 flex flex-col gap-1">
-                {NAV_ITEMS.map((item) => (
+                {navItems.map((item) => (
                   <HeaderLink
                     key={item.id}
                     href={item.href}

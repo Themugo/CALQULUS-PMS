@@ -249,6 +249,26 @@ export const publicRoutes: RouteDef[] = [
   { path: "*", redirect: "/" },
 ];
 
+// ── Open-access dev mode public pages ───────────────────────────────
+// In dev mode "/" renders the manager desk, so the marketing pages are also
+// served at their real paths plus the landing page at /landing.
+export const DEV_PUBLIC_PATH_PREFIXES = [
+  "/landing",
+  "/welcome",
+  "/pricing",
+  "/portal-access",
+  "/discover",
+  "/register",
+  "/health",
+  "/install",
+] as const;
+
+export const devPublicRoutes: RouteDef[] = [
+  { path: "/landing", element: PublicLandingPage },
+  { path: "/welcome", element: PublicLandingPage },
+  ...publicRoutes.filter((route) => route.path !== "/landing" && route.path !== "/welcome"),
+];
+
 // ── Admin domain routes (when not logged in on admin.* subdomain) ───
 export const adminDomainRoutes: RouteDef[] = [
   { path: "/webhost/login", element: WebhostAuth },

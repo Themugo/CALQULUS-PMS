@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { PublicFooter } from "@/features/marketing/components/PublicFooter";
 import { MobileTabBar } from "@/features/marketing/components/MobileAppChrome";
@@ -11,10 +11,22 @@ interface PublicShellProps {
 /** Scroll to in-page anchors after router navigation (pushState does not scroll natively). */
 function useHashScroll() {
   const { pathname, hash } = useLocation();
+  const previous = useRef({ pathname, hash });
+
   useEffect(() => {
-    if (!hash) return;
-    const target = document.getElementById(decodeURIComponent(hash.slice(1)));
-    if (typeof target?.scrollIntoView === "function") target.scrollIntoView({ block: "start" });
+    const changedPath = previous.current.pathname !== pathname;
+    const clearedHash = Boolean(previous.current.hash) && !hash;
+    previous.current = { pathname, hash };
+
+    if (hash) {
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (typeof target?.scrollIntoView === "function") target.scrollIntoView({ block: "start" });
+      return;
+    }
+
+    // pushState keeps the old scroll offset: return to the top for a new page
+    // or when an in-page anchor (e.g. /#portals → /) is cleared.
+    if (changedPath || clearedHash) window.scrollTo({ top: 0 });
   }, [pathname, hash]);
 }
 

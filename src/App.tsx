@@ -19,6 +19,8 @@ import {
   designPreviewPublicRoutes,
   roleRouteConfigs,
   publicRoutes,
+  devPublicRoutes,
+  DEV_PUBLIC_PATH_PREFIXES,
   adminDomainRoutes,
   authOnlyRoutes,
   fallbackRoutes,
@@ -232,14 +234,16 @@ const AppRoutes = () => {
   // which portal's routes are shown.
   if (devAccessEnabled) {
     const path = location.pathname;
-    if (path === "/landing" || path === "/welcome") {
-      return <Routes>{publicRoutes.map(r => renderRoute(r))}</Routes>;
+    // Public marketing pages stay reachable so the public site can be reviewed
+    // next to the portals; "/" itself remains the manager desk.
+    if (DEV_PUBLIC_PATH_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) {
+      return <Routes>{devPublicRoutes.map((route) => renderRoute(route))}</Routes>;
     }
     const devRole =
+      path === "/landlord" || path.startsWith("/landlord/") ? "landlord" :
       path.startsWith("/webhost") ? "webhost" :
       path.startsWith("/agency") ? "agency" :
       path.startsWith("/portal") ? "tenant" :
-      path.startsWith("/landlord") ? "landlord" :
       "manager";
     return <RoleRoutes role={devRole} allowedRoles={[devRole as AppRole]} />;
   }

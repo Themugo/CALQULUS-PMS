@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Building2, Home, LogIn, Search, Settings2, Tag, TrendingUp, Users, Building, LayoutGrid } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { usePortalIdentity } from "@/core/product/PortalIdentityProvider";
-import { PUBLIC_ROUTES } from "@/features/marketing/publicConfig";
+import { PUBLIC_ROUTES, publicHomeHref } from "@/features/marketing/publicConfig";
 import { useLocationHash } from "@/features/marketing/hooks/useLocationHash";
 import type { PublicSiteConfig } from "@/features/marketing/publicSiteConfig";
 import { CALQULUS_PORTAL_ACCENT } from "@/shared/theme/tokens";
@@ -23,17 +23,23 @@ const TABS: Tab[] = [
 export function MobileTabBar() {
   const { pathname } = useLocation();
   const hash = useLocationHash();
-  const workspacesActive = pathname === PUBLIC_ROUTES.home && hash === "#portals";
+  const homeHref = publicHomeHref(pathname);
+  const tabs = TABS.map((tab) => {
+    if (tab.id === "home") return { ...tab, href: homeHref };
+    if (tab.id === "portals") return { ...tab, href: `${homeHref}#portals` };
+    return tab;
+  });
+  const workspacesActive = pathname === homeHref && hash === "#portals";
   return (
     <nav
       aria-label="App navigation"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--public-line)] bg-[var(--public-white)]/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgba(8,31,48,0.08)] backdrop-blur lg:hidden"
     >
       <ul className="mx-auto grid max-w-xl grid-cols-5">
-        {TABS.map((tab) => {
+        {tabs.map((tab) => {
           const active =
             tab.id === "home"
-              ? pathname === PUBLIC_ROUTES.home && !workspacesActive
+              ? pathname === homeHref && !workspacesActive
               : tab.id === "portals"
                 ? workspacesActive
                 : tab.id === "pricing"
