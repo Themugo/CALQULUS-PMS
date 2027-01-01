@@ -12,7 +12,7 @@ const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:rin
 const NAV_ITEM = "relative inline-flex min-h-10 items-center px-1 text-sm font-medium text-[#3F5465] transition-colors hover:text-[var(--public-ink)]";
 const NAV_ACTIVE = "font-semibold text-[var(--public-navy)]";
 const SIGN_IN = `hidden h-10 items-center rounded-[10px] border border-[#CBD9E1] bg-[var(--public-white)] px-4 text-sm font-semibold text-[var(--public-ink)] transition-colors hover:border-[var(--public-navy-600)] sm:inline-flex ${FOCUS}`;
-const REQUEST_ACCESS = `inline-flex h-9 items-center rounded-[9px] bg-[var(--public-navy)] px-3 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--public-navy-700)] sm:h-10 sm:rounded-[10px] sm:px-4 sm:text-sm ${FOCUS}`;
+const REQUEST_ACCESS = `inline-flex h-9 items-center whitespace-nowrap rounded-[9px] bg-[var(--public-navy)] px-3 text-[13px] font-semibold text-white transition-colors hover:bg-[var(--public-navy-700)] sm:h-10 sm:rounded-[10px] sm:px-4 sm:text-sm ${FOCUS}`;
 const MENU_BUTTON = `inline-flex h-9 w-9 items-center justify-center rounded-[9px] border border-[#CBD9E1] bg-[var(--public-white)] text-[var(--public-navy)] sm:h-10 sm:w-10 sm:rounded-[10px] ${FOCUS}`;
 
 const NAV_ITEMS = [
@@ -98,11 +98,11 @@ export function PublicHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--public-line)] bg-[var(--public-white)]/95 pt-[env(safe-area-inset-top)] text-[var(--public-ink)] backdrop-blur">
-      <div className="mx-auto flex h-[58px] w-full max-w-[1216px] items-center justify-between gap-3 px-5 sm:h-16 sm:gap-6 sm:px-7 lg:px-8">
+      <div className="mx-auto flex h-[58px] w-full max-w-[1216px] items-center justify-between gap-2 px-4 min-[360px]:gap-3 min-[360px]:px-5 sm:h-16 sm:gap-6 sm:px-7 lg:px-8">
         <Link
           to={homeHref}
           aria-label={`${config.brand.name} home`}
-          className={`flex min-w-0 items-center gap-2.5 rounded-lg ${FOCUS}`}
+          className={`flex min-w-0 items-center gap-2 rounded-lg min-[360px]:gap-2.5 ${FOCUS}`}
         >
           <BrandMark
             size="nav"
@@ -111,10 +111,10 @@ export function PublicHeader() {
             logoUrl={config.brand.logoUrl}
             fetchPriority="high"
             forcePlatform
-            imgClassName="h-7 w-7 sm:h-8 sm:w-8"
+            imgClassName="h-6 w-6 min-[360px]:h-7 min-[360px]:w-7 sm:h-8 sm:w-8"
           />
           <span className="flex min-w-0 flex-col">
-            <span className="truncate font-heading text-base font-bold leading-none tracking-[0.01em] text-[var(--public-navy)] sm:text-lg">
+            <span className="truncate font-heading text-[15px] font-bold leading-none tracking-[0.01em] text-[var(--public-navy)] min-[360px]:text-base sm:text-lg">
               {config.brand.name}
             </span>
             <span className="mt-[3px] hidden text-[8px] font-semibold uppercase leading-none tracking-[0.2em] text-[#6C8294] sm:block">
@@ -133,7 +133,7 @@ export function PublicHeader() {
           <Link to={PUBLIC_ROUTES.portalAccessSignIn} className={SIGN_IN}>
             Sign in
           </Link>
-          <Link to={PUBLIC_ROUTES.portalAccessSignUp} className={REQUEST_ACCESS}>
+          <Link to={PUBLIC_ROUTES.portalAccessSignUp} className={`${REQUEST_ACCESS} max-[359px]:px-2.5 max-[359px]:text-xs`}>
             Request access
           </Link>
           <Sheet open={open} onOpenChange={setOpen}>

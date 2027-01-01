@@ -54,7 +54,7 @@ export function HomeHero({ hero }: { hero: PublicSiteConfig["hero"] }) {
               <span aria-hidden="true" className="h-0.5 w-[18px] shrink-0 rounded-full bg-[var(--public-mint)]" />
               {HOME_HERO.eyebrow}
             </p>
-            <h1 className="mt-3.5 text-balance font-heading text-[33px] font-semibold leading-[1.06] tracking-[-0.042em] sm:mt-[18px] sm:text-[44px] sm:leading-[1.05] lg:text-[48px]">
+            <h1 className="mt-3.5 text-balance font-heading text-[min(33px,calc((100vw_-_40px)/10.6))] font-semibold leading-[1.06] tracking-[-0.042em] sm:mt-[18px] sm:text-[44px] sm:leading-[1.05] lg:text-[48px]">
               {HOME_HERO.titleLead[0]}
               <br />
               {HOME_HERO.titleLead[1]}
