@@ -31,11 +31,13 @@ function HeaderLink({
   label,
   active,
   onClick,
+  className,
 }: {
   href: string;
   label: string;
   active: boolean;
   onClick?: () => void;
+  className?: string;
 }) {
   const content = (
     <>
@@ -45,7 +47,11 @@ function HeaderLink({
       ) : null}
     </>
   );
-  const shared = { onClick, className: navLinkClass(active), "aria-current": active ? ("page" as const) : undefined };
+  const shared = {
+    onClick,
+    className: className ? `${navLinkClass(active)} ${className}` : navLinkClass(active),
+    "aria-current": active ? ("page" as const) : undefined,
+  };
 
   if (href.startsWith("#")) {
     return (
@@ -147,6 +153,7 @@ export function PublicHeader() {
                     label={item.label}
                     active={isActive(item.id)}
                     onClick={() => setOpen(false)}
+                    className="self-start"
                   />
                 ))}
                 <div className="mt-4 flex flex-col gap-2 border-t border-[var(--public-line)] pt-4">

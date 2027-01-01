@@ -48,13 +48,13 @@ export function HomeHero({ hero }: { hero: PublicSiteConfig["hero"] }) {
       </div>
 
       <div className={`${PUBLIC_WRAP} relative z-10`}>
-        <div className="grid items-center gap-[34px] py-11 lg:min-h-[600px] lg:grid-cols-[minmax(0,500px)_minmax(0,1fr)] lg:gap-9 lg:pb-11 lg:pt-12">
+        <div className="grid items-center gap-[34px] py-11 lg:min-h-[600px] lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] lg:gap-9 lg:pb-11 lg:pt-12">
           <div className="max-w-[560px] lg:max-w-none">
             <p className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--public-mint)]">
               <span aria-hidden="true" className="h-0.5 w-[18px] shrink-0 rounded-full bg-[var(--public-mint)]" />
               {HOME_HERO.eyebrow}
             </p>
-            <h1 className="mt-3.5 text-balance font-heading text-[33px] font-semibold leading-[1.06] tracking-[-0.036em] sm:mt-[18px] sm:text-[44px] sm:leading-[1.05] lg:text-[48px] lg:tracking-[-0.042em]">
+            <h1 className="mt-3.5 text-balance font-heading text-[33px] font-semibold leading-[1.06] tracking-[-0.042em] sm:mt-[18px] sm:text-[44px] sm:leading-[1.05] lg:text-[48px]">
               {HOME_HERO.titleLead[0]}
               <br />
               {HOME_HERO.titleLead[1]}
